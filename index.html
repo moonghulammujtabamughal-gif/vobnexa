@@ -1,569 +1,371 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b1d35">
-<title>VOBNEXA | Benefits & Revenue Workspace</title>
-<style>
-:root{--navy:#0b1d35;--navy2:#102947;--blue:#2478e5;--blue2:#eaf3ff;--bg:#f4f7fb;--ink:#17283f;--muted:#718096;--line:#e4eaf2;--white:#fff;--green:#159b72;--orange:#d98222;--red:#d84c58;--shadow:0 8px 28px rgba(23,40,63,.07)}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:flex}.sidebar{width:248px;background:var(--navy);color:#d9e6f5;padding:22px 14px;display:flex;flex-direction:column;flex-shrink:0}.brand{display:flex;align-items:center;gap:10px;padding:5px 10px 26px}.brandmark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#3a9bff,#1762c5);display:grid;place-items:center;color:#fff;font-weight:900;font-size:19px}.brand strong{font-size:18px;letter-spacing:.4px;color:#fff}.brand small{display:block;color:#94aac4;font-size:10px;letter-spacing:1.4px;margin-top:2px}.navlabel{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#7e96b4;padding:12px 12px 7px}.nav button{width:100%;border:0;background:transparent;color:#c4d3e5;text-align:left;padding:11px 12px;border-radius:9px;margin:2px 0;display:flex;gap:12px;align-items:center;font-size:13px}.nav button:hover,.nav button.active{background:#183b62;color:#fff}.nav .ico{width:18px;text-align:center;font-size:16px}.sidefoot{margin-top:auto;padding:14px 10px;color:#91a8c4;font-size:11px;line-height:1.6;border-top:1px solid #24405f}.main{min-width:0;flex:1}.topbar{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:5}.crumb{font-size:13px;color:var(--muted)}.crumb b{color:var(--ink)}.topright{display:flex;align-items:center;gap:15px}.search{border:1px solid var(--line);border-radius:9px;padding:9px 12px;width:220px;background:#fbfcfe}.avatar{width:34px;height:34px;border-radius:50%;background:#e5f0ff;color:#1e66bd;display:grid;place-items:center;font-weight:800;font-size:12px}.content{padding:28px 30px;max-width:1500px;margin:auto}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}.pagehead h1{margin:0;font-size:24px;letter-spacing:-.5px}.pagehead p{margin:7px 0 0;color:var(--muted);font-size:13px}.btn{border:0;border-radius:9px;background:var(--blue);color:#fff;padding:10px 15px;font-weight:650;font-size:12px;box-shadow:0 4px 10px #2478e522}.btn.secondary{background:#fff;color:#2c4c70;border:1px solid var(--line);box-shadow:none}.btn.dark{background:var(--navy2)}.btn.danger{background:var(--red)}.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:var(--shadow);min-width:0}.statlabel{color:var(--muted);font-size:12px}.statvalue{font-size:27px;font-weight:800;margin:9px 0 5px}.statnote{font-size:11px;color:var(--green)}.two{grid-template-columns:1.4fr 1fr}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.cardtitle{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.cardtitle h3{font-size:14px;margin:0}.muted{color:var(--muted)}.small{font-size:11px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:12px}th{text-align:left;color:#7a8ba0;font-weight:650;background:#f8fafd;padding:11px 12px;border-bottom:1px solid var(--line)}td{padding:12px;border-bottom:1px solid #edf1f6}tr:last-child td{border-bottom:0}.status{display:inline-flex;padding:5px 8px;border-radius:30px;font-size:10px;font-weight:700;background:#eef3f8;color:#61758d}.status.active,.status.verified,.status.paid{background:#e5f7f0;color:#13815e}.status.pending,.status.review{background:#fff4e5;color:#b66b13}.status.denied,.status.inactive{background:#ffebed;color:#bd3f4a}.status.draft{background:#edf2ff;color:#526bb0}.barrow{display:flex;align-items:center;gap:12px;margin:15px 0;font-size:12px}.barlabel{width:110px;color:#65778e}.bar{height:8px;border-radius:20px;background:#edf2f8;flex:1;overflow:hidden}.bar span{display:block;height:100%;background:var(--blue);border-radius:20px}.barval{width:30px;text-align:right;font-weight:700}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.quick button{padding:14px 10px;border:1px solid var(--line);background:#fbfdff;border-radius:10px;text-align:left;color:var(--ink)}.quick b{display:block;font-size:12px;margin:6px 0 3px}.quick span{font-size:10px;color:var(--muted)}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:#60738b;font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid #dce4ee;border-radius:8px;padding:10px 11px;background:#fff;color:var(--ink);outline:none;font-size:12px}.field input:focus,.field select:focus,.field textarea:focus{border-color:#6aa6ef;box-shadow:0 0 0 3px #2478e515}.field textarea{min-height:75px;resize:vertical}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.notice{border:1px solid #f0dcae;background:#fff9e9;color:#8b621c;border-radius:10px;padding:12px 14px;font-size:11px;line-height:1.6;margin-bottom:16px}.bluebox{background:var(--blue2);border:1px solid #d6e8ff;border-radius:11px;padding:14px;font-size:12px;line-height:1.7}.hidden{display:none!important}.empty{padding:28px;text-align:center;color:var(--muted);font-size:12px}.mobilehead{display:none}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#132d4b;color:#fff;padding:11px 16px;border-radius:9px;font-size:12px;box-shadow:var(--shadow);z-index:20}.rolegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.role{border:1px solid var(--line);border-radius:10px;padding:15px}.role strong{font-size:12px;display:block;margin:7px 0}.role p{font-size:10px;color:var(--muted);line-height:1.5;margin:0}.footer{text-align:center;color:#98a5b5;font-size:10px;padding:25px}
-@media(max-width:900px){.sidebar{width:210px}.content{padding:22px 18px}.topbar{padding:0 18px}.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.rolegrid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:650px){.app{display:block}.sidebar{width:100%;height:auto;padding:10px 12px;display:block}.brand{padding:4px 6px 10px}.navlabel,.sidefoot{display:none}.nav{display:flex;overflow-x:auto;gap:4px;padding-bottom:3px}.nav button{width:auto;white-space:nowrap;padding:9px 11px;font-size:11px}.nav .ico{display:none}.topbar{height:54px;padding:0 14px}.search{width:135px;padding:8px;font-size:11px}.content{padding:20px 13px}.pagehead h1{font-size:21px}.pagehead{align-items:center}.stats{gap:10px}.card{padding:14px}.statvalue{font-size:23px}.three{grid-template-columns:1fr}.quick{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.rolegrid{grid-template-columns:1fr 1fr}.pagehead .btn{padding:9px 10px}.crumb{font-size:11px}}
-</style>
-</head>
-<body>
-<div class="app">
-<aside class="sidebar">
-  <div class="brand"><div class="brandmark">V</div><div><strong>VOBNEXA</strong><small>BENEFITS & REVENUE WORKSPACE</small></div></div>
-  <div class="navlabel">Workspace</div>
-  <nav class="nav" id="nav">
-    <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
-    <button data-page="vob"><span class="ico">✓</span>VOB Verification</button>
-    <button data-page="patients"><span class="ico">♙</span>Patients</button>
-    <button data-page="claims"><span class="ico">▤</span>Claims</button>
-    <button data-page="denials"><span class="ico">!</span>Denials</button>
-    <button data-page="authorizations"><span class="ico">▣</span>Authorizations</button>
-    <button data-page="calling"><span class="ico">☎</span>AI Calling</button>
-    <button data-page="team"><span class="ico">♧</span>Team</button>
-    <button data-page="reports"><span class="ico">▥</span>Reports</button>
-    <button data-page="settings"><span class="ico">⚙</span>Settings</button>
-  </nav>
-  <div class="sidefoot">VOBNEXA Demo Workspace<br>Version 1.0 • Fictional sample data only</div>
-</aside>
-<main class="main">
-<header class="topbar"><div class="crumb">Workspace / <b id="crumb">Dashboard</b></div><div class="topright"><input class="search" id="globalSearch" placeholder="Search this page..." aria-label="Search this page"><div class="avatar">GM</div></div></header>
-<div class="content">
-<section id="dashboard" class="page">
- <div class="pagehead"><div><h1>Good day, Admin 👋</h1><p>Here is your benefits and revenue operations overview.</p></div><button class="btn" onclick="showPage('vob')">＋ New VOB Case</button></div>
- <div class="notice"><b>Demo mode:</b> This prototype uses fictional sample records and browser-only storage. Do not enter real patient information or protected health information (PHI).</div>
- <div class="grid stats">
-  <div class="card"><div class="statlabel">Total VOB Cases</div><div class="statvalue" id="statVob">128</div><div class="statnote">↑ Sample workspace total</div></div>
-  <div class="card"><div class="statlabel">Verified This Month</div><div class="statvalue">86</div><div class="statnote">67% sample completion</div></div>
-  <div class="card"><div class="statlabel">Claims In Process</div><div class="statvalue">42</div><div class="statnote">Across sample queues</div></div>
-  <div class="card"><div class="statlabel">Pending Follow-ups</div><div class="statvalue" id="statPending">17</div><div class="statnote" style="color:var(--orange)">Needs team review</div></div>
- </div>
- <div class="grid two">
-  <div class="card"><div class="cardtitle"><h3>Recent VOB Cases</h3><button class="btn secondary" onclick="showPage('vob')">View workspace</button></div><div class="tablewrap"><table><thead><tr><th>Case ID</th><th>Patient</th><th>Payer</th><th>Status</th><th>Updated</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
-  <div class="card"><div class="cardtitle"><h3>Quick Actions</h3><span class="muted small">Common tasks</span></div><div class="quick"><button onclick="showPage('vob')">✓<b>Verify benefits</b><span>Create a VOB case</span></button><button onclick="showPage('patients')">♙<b>Add patient</b><span>Demo patient record</span></button><button onclick="showPage('claims')">▤<b>Review claims</b><span>Open claim queue</span></button><button onclick="showPage('authorizations')">▣<b>Authorization</b><span>Track a request</span></button><button onclick="showPage('calling')">☎<b>AI calling demo</b><span>View call workflow</span></button><button onclick="showPage('reports')">▥<b>View reports</b><span>Sample analytics</span></button></div></div>
- </div>
- </section>
+create extension if not exists pgcrypto;
 
-<section id="vob" class="page hidden">
- <div class="pagehead">
-  <div><h1>VOB Verification</h1><p>Benefits verification case management workspace.</p></div>
-  <button class="btn secondary" onclick="showPage('dashboard')">← Dashboard</button>
- </div>
- <div class="notice">Demo only: Insurance benefits neeche manually enter kiye ja rahe hain. System kisi payer se live verification nahi karta.</div>
- <div class="grid two">
-  <div class="card">
-   <div class="cardtitle"><h3>New Verification Case</h3><span class="status draft">New case</span></div>
-   <form id="vobForm">
-    <div class="formgrid">
-     <div class="field"><label>Patient Name *</label><input id="vPatient" required placeholder="Demo Patient"></div>
-     <div class="field"><label>Member ID *</label><input id="vMember" required placeholder="DEMO-0001"></div>
-     <div class="field"><label>Insurance Payer *</label><input id="vPayer" required placeholder="Example Insurance"></div>
-     <div class="field"><label>Provider Name</label><input id="vProvider" placeholder="Provider name"></div>
-     <div class="field"><label>Policy Effective Date</label><input id="vEffective" type="date"></div>
-     <div class="field"><label>Policy Termination Date</label><input id="vTermination" type="date"></div>
-     <div class="field"><label>Member Active?</label><select id="vActive"><option>Not confirmed</option><option>Yes</option><option>No</option></select></div>
-     <div class="field"><label>Provider In-Network?</label><select id="vNetwork"><option>Not confirmed</option><option>In-network</option><option>Out-of-network</option></select></div>
-     <div class="field"><label>Copay per Visit ($)</label><input id="vCopay" type="number" min="0" placeholder="0"></div>
-     <div class="field"><label>Total Deductible ($)</label><input id="vDeductible" type="number" min="0" placeholder="0"></div>
-     <div class="field"><label>Deductible Met ($)</label><input id="vMet" type="number" min="0" placeholder="0"></div>
-     <div class="field"><label>Coinsurance (%)</label><input id="vCoinsurance" type="number" min="0" max="100" placeholder="0"></div>
-     <div class="field"><label>Out-of-Pocket Maximum ($)</label><input id="vOop" type="number" min="0" placeholder="0"></div>
-     <div class="field"><label>Prior Authorization Required?</label><select id="vAuth"><option>Not confirmed</option><option>Yes</option><option>No</option></select></div>
-     <div class="field"><label>Visit Limit</label><input id="vVisits" placeholder="Not confirmed"></div>
-     <div class="field"><label>Referral Required?</label><select id="vReferral"><option>Not confirmed</option><option>Yes</option><option>No</option></select></div>
-     <div class="field full"><label>Covered Services / Notes</label><textarea id="vNotes" placeholder="Enter fictional demo information..."></textarea></div>
-     <div class="field full"><label>Verification Source</label><input id="vSource" placeholder="Demo portal / sample source"></div>
-    </div>
-    <div class="actions"><button class="btn" type="submit">Save VOB Case</button><button class="btn secondary" type="reset">Clear Form</button></div>
-   </form>
-  </div>
-  <div class="card">
-   <div class="cardtitle"><h3>Verification Checklist</h3><span class="status pending">Review required</span></div>
-   <div class="bluebox"><b>Before marking a case verified:</b><br>Confirm active membership, policy dates, provider network, copay, deductible, coinsurance, out-of-pocket maximum, authorization, visit limits and referral requirements. Unconfirmed items must remain unconfirmed.</div>
-   <div style="margin-top:18px">
-    <div class="barrow"><span class="barlabel">Eligibility</span><div class="bar"><span style="width:100%"></span></div></div>
-    <div class="barrow"><span class="barlabel">Cost sharing</span><div class="bar"><span style="width:70%"></span></div></div>
-    <div class="barrow"><span class="barlabel">Authorization</span><div class="bar"><span style="width:45%"></span></div></div>
-   </div>
-   <p class="muted small">These bars are illustrative only and do not represent actual payer verification.</p>
-  </div>
- </div>
- <div class="card" style="margin-top:17px">
-  <div class="cardtitle"><h3>VOB Case Records</h3><input id="vobSearch" placeholder="Search cases..." style="max-width:180px;padding:8px;border:1px solid var(--line);border-radius:8px"></div>
-  <div class="tablewrap"><table><thead><tr><th>Case ID</th><th>Patient</th><th>Payer</th><th>Member Active</th><th>Network</th><th>Status</th></tr></thead><tbody id="vobRows"></tbody></table></div>
- </div>
-</section>
+-- Companies
+create table if not exists public.companies (
+ id uuid primary key default gen_random_uuid(),
+ company_name text not null,
+ business_email text not null,
+ status text not null default 'active'
+   check(status in ('active','suspended')),
+ created_at timestamptz default now()
+);
 
-<section id="patients" class="page hidden">
- <div class="pagehead"><div><h1>Patient Management</h1><p>Manage fictional demo patient records.</p></div><button class="btn" onclick="document.getElementById('patientForm').scrollIntoView({behavior:'smooth'})">＋ Add Patient</button></div>
- <div class="notice">Use fictional information only. This is not a secure patient record system.</div>
- <div class="card">
-  <div class="cardtitle"><h3>Patient Directory</h3><span class="status draft" id="patientCount">Demo records</span></div>
-  <div class="tablewrap"><table><thead><tr><th>Patient ID</th><th>Name</th><th>Insurance</th><th>Member ID</th><th>Status</th></tr></thead><tbody id="patientRows"></tbody></table></div>
- </div>
- <div class="card" style="margin-top:17px">
-  <div class="cardtitle"><h3>Add Demo Patient</h3></div>
-  <form id="patientForm"><div class="formgrid">
-   <div class="field"><label>Patient Name *</label><input id="pName" required placeholder="Demo Patient"></div>
-   <div class="field"><label>Patient ID</label><input id="pId" placeholder="Auto-generated"></div>
-   <div class="field"><label>Insurance Payer</label><input id="pPayer" placeholder="Example Insurance"></div>
-   <div class="field"><label>Member ID</label><input id="pMember" placeholder="DEMO-0001"></div>
-   <div class="field"><label>Record Status</label><select id="pStatus"><option>Active</option><option>Inactive</option><option>Pending</option></select></div>
-  </div><div class="actions"><button class="btn" type="submit">Save Patient</button></div></form>
- </div>
-</section>
+-- User profiles
+create table if not exists public.profiles (
+ id uuid primary key references auth.users(id) on delete cascade,
+ email text not null,
+ full_name text,
+ role text not null default 'company_staff'
+   check(role in ('super_admin','company_admin','company_staff')),
+ company_id uuid references public.companies(id),
+ status text not null default 'pending'
+   check(status in ('active','pending','suspended')),
+ created_at timestamptz default now()
+);
 
-<section id="claims" class="page hidden">
- <div class="pagehead"><div><h1>Claims Management</h1><p>Track sample claim workflow and status.</p></div><button class="btn" onclick="document.getElementById('claimForm').scrollIntoView({behavior:'smooth'})">＋ New Claim</button></div>
- <div class="grid stats">
-  <div class="card"><div class="statlabel">Total Claims</div><div class="statvalue" id="claimTotal">42</div></div>
-  <div class="card"><div class="statlabel">Submitted</div><div class="statvalue">21</div></div>
-  <div class="card"><div class="statlabel">Under Review</div><div class="statvalue">13</div></div>
-  <div class="card"><div class="statlabel">Paid</div><div class="statvalue">8</div></div>
- </div>
- <div class="card"><div class="cardtitle"><h3>Claim Queue</h3><span class="status pending">Demo data</span></div>
-  <div class="tablewrap"><table><thead><tr><th>Claim ID</th><th>Patient</th><th>Payer</th><th>Amount</th><th>Status</th></tr></thead><tbody id="claimRows"></tbody></table></div>
- </div>
- <div class="card" id="claimForm" style="margin-top:17px"><div class="cardtitle"><h3>Create Demo Claim</h3></div>
-  <form id="newClaimForm"><div class="formgrid">
-   <div class="field"><label>Patient Name *</label><input id="cPatient" required placeholder="Demo Patient"></div>
-   <div class="field"><label>Payer</label><input id="cPayer" placeholder="Example Insurance"></div>
-   <div class="field"><label>Claim Amount ($)</label><input id="cAmount" type="number" min="0" required placeholder="100"></div>
-   <div class="field"><label>Claim Status</label><select id="cStatus"><option>Draft</option><option>Submitted</option><option>Under Review</option><option>Paid</option><option>Denied</option></select></div>
-  </div><div class="actions"><button class="btn" type="submit">Save Claim</button></div></form>
- </div>
-</section>
-<section id="denials" class="page hidden">
- <div class="pagehead">
-  <div><h1>Denial Management</h1><p>Track denied claims and follow-up activities.</p></div>
-  <button class="btn" onclick="document.getElementById('denialForm').scrollIntoView({behavior:'smooth'})">＋ Add Denial</button>
- </div>
- <div class="grid stats">
-  <div class="card"><div class="statlabel">Total Denials</div><div class="statvalue" id="denialTotal">3</div></div>
-  <div class="card"><div class="statlabel">Under Review</div><div class="statvalue">2</div></div>
-  <div class="card"><div class="statlabel">Appeal Pending</div><div class="statvalue">1</div></div>
-  <div class="card"><div class="statlabel">Resolved</div><div class="statvalue">0</div></div>
- </div>
- <div class="card">
-  <div class="cardtitle"><h3>Denial Queue</h3><span class="status pending">Sample records</span></div>
-  <div class="tablewrap"><table><thead><tr><th>Denial ID</th><th>Claim ID</th><th>Reason</th><th>Amount</th><th>Status</th></tr></thead><tbody id="denialRows"></tbody></table></div>
- </div>
- <div class="card" id="denialForm" style="margin-top:17px">
-  <div class="cardtitle"><h3>Add Demo Denial</h3></div>
-  <form id="newDenialForm"><div class="formgrid">
-   <div class="field"><label>Claim ID *</label><input id="dClaim" required placeholder="CLM-1001"></div>
-   <div class="field"><label>Denial Reason *</label><select id="dReason"><option>Eligibility issue</option><option>Authorization missing</option><option>Incorrect coding</option><option>Duplicate claim</option><option>Medical necessity</option><option>Other / Not confirmed</option></select></div>
-   <div class="field"><label>Denied Amount ($)</label><input id="dAmount" type="number" min="0" placeholder="100"></div>
-   <div class="field"><label>Follow-up Status</label><select id="dStatus"><option>Under Review</option><option>Appeal Pending</option><option>Resolved</option></select></div>
-   <div class="field full"><label>Notes</label><textarea id="dNotes" placeholder="Fictional demo notes"></textarea></div>
-  </div><div class="actions"><button class="btn" type="submit">Save Denial</button></div></form>
- </div>
-</section>
+-- Company access requests
+create table if not exists public.company_requests (
+ id uuid primary key default gen_random_uuid(),
+ company_name text not null,
+ business_email text not null,
+ contact_person text not null,
+ message text,
+ status text not null default 'pending'
+   check(status in ('pending','approved','rejected')),
+ created_at timestamptz default now()
+);
 
-<section id="authorizations" class="page hidden">
- <div class="pagehead">
-  <div><h1>Prior Authorizations</h1><p>Track authorization requests and their status.</p></div>
-  <button class="btn" onclick="document.getElementById('authForm').scrollIntoView({behavior:'smooth'})">＋ New Request</button>
- </div>
- <div class="notice">Authorization status must be confirmed directly with the relevant payer. This demo does not submit requests to insurers.</div>
- <div class="card">
-  <div class="cardtitle"><h3>Authorization Tracker</h3><span class="status pending">Demo records</span></div>
-  <div class="tablewrap"><table><thead><tr><th>Request ID</th><th>Patient</th><th>Service</th><th>Payer</th><th>Status</th></tr></thead><tbody id="authRows"></tbody></table></div>
- </div>
- <div class="card" id="authForm" style="margin-top:17px">
-  <div class="cardtitle"><h3>Create Authorization Request</h3></div>
-  <form id="newAuthForm"><div class="formgrid">
-   <div class="field"><label>Patient Name *</label><input id="aPatient" required placeholder="Demo Patient"></div>
-   <div class="field"><label>Insurance Payer</label><input id="aPayer" placeholder="Example Insurance"></div>
-   <div class="field"><label>Service / Procedure</label><input id="aService" placeholder="Demo service"></div>
-   <div class="field"><label>Authorization Status</label><select id="aStatus"><option>Pending</option><option>Approved</option><option>Denied</option><option>More Information Needed</option></select></div>
-   <div class="field"><label>Reference Number</label><input id="aReference" placeholder="DEMO-REF-001"></div>
-   <div class="field"><label>Requested Date</label><input id="aDate" type="date"></div>
-  </div><div class="actions"><button class="btn" type="submit">Save Request</button></div></form>
- </div>
-</section>
+-- Healthcare workspace tables
+create table if not exists public.patients (
+ id uuid primary key default gen_random_uuid(),
+ company_id uuid not null references public.companies(id),
+ patient_name text not null,
+ date_of_birth text,
+ phone text,
+ email text,
+ created_at timestamptz default now()
+);
 
-<section id="calling" class="page hidden">
- <div class="pagehead">
-  <div><h1>AI Calling Workspace</h1><p>Prepare insurance verification calls and review call notes.</p></div>
-  <span class="status pending">Simulation only</span>
- </div>
- <div class="notice"><b>Important:</b> Live AI calling is not connected. This page only prepares a sample call script. It cannot dial phone numbers, access payer systems, record calls or verify benefits.</div>
- <div class="grid two">
-  <div class="card">
-   <div class="cardtitle"><h3>Prepare a Verification Call</h3></div>
-   <form id="callForm">
-    <div class="formgrid">
-     <div class="field full"><label>Insurance Company</label><input id="callPayer" placeholder="Example Insurance"></div>
-     <div class="field"><label>Provider Name</label><input id="callProvider" placeholder="Demo Provider"></div>
-     <div class="field"><label>Call Purpose</label><select id="callPurpose"><option>Eligibility and benefits</option><option>Authorization status</option><option>Claim status</option><option>Other inquiry</option></select></div>
-     <div class="field full"><label>Questions to Confirm</label><textarea id="callQuestions">Member active status, effective date, termination date, network status, copay, deductible, coinsurance, authorization and visit limits.</textarea></div>
-    </div>
-    <div class="actions"><button class="btn" type="submit">Generate Call Script</button></div>
-   </form>
-  </div>
-  <div class="card">
-   <div class="cardtitle"><h3>Generated Call Script</h3><span class="status draft">Draft</span></div>
-   <div id="callOutput" class="bluebox">Your prepared call script will appear here. It is a draft for human review, not an automated call.</div>
-   <div class="actions"><button class="btn secondary" onclick="copyCallScript()">Copy Script</button></div>
-  </div>
- </div>
- <div class="card" style="margin-top:17px">
-  <div class="cardtitle"><h3>Human Review Checklist</h3></div>
-  <p class="muted small">Before a VOB is marked verified, staff should confirm each benefit with an authorized source and record the source and date.</p>
-  <div class="bluebox">AI-generated text must not be treated as confirmed insurance information. Any unclear or conflicting answer must be escalated to a trained human reviewer.</div>
- </div>
-</section>
-<section id="team" class="page hidden">
- <div class="pagehead">
-  <div><h1>Team Management</h1><p>Manage workspace members and demo roles.</p></div>
-  <button class="btn" onclick="document.getElementById('teamForm').scrollIntoView({behavior:'smooth'})">＋ Add Member</button>
- </div>
- <div class="notice">Demo role display only. Real login, invitations and access restrictions are not implemented yet.</div>
- <div class="card">
-  <div class="cardtitle"><h3>Workspace Team</h3><span class="status active">Sample team</span></div>
-  <div class="tablewrap"><table><thead><tr><th>Member</th><th>Email</th><th>Role</th><th>Status</th></tr></thead><tbody id="teamRows"></tbody></table></div>
- </div>
- <div class="card" id="teamForm" style="margin-top:17px">
-  <div class="cardtitle"><h3>Add Demo Team Member</h3></div>
-  <form id="newTeamForm"><div class="formgrid">
-   <div class="field"><label>Full Name *</label><input id="tName" required placeholder="Demo Team Member"></div>
-   <div class="field"><label>Email</label><input id="tEmail" type="email" placeholder="demo@example.com"></div>
-   <div class="field"><label>Role</label><select id="tRole"><option>VOB Specialist</option><option>Team Manager</option><option>Billing Specialist</option><option>Reviewer</option></select></div>
-   <div class="field"><label>Status</label><select id="tStatus"><option>Active</option><option>Pending</option><option>Inactive</option></select></div>
-  </div><div class="actions"><button class="btn" type="submit">Save Member</button></div></form>
- </div>
- <div class="card" style="margin-top:17px">
-  <div class="cardtitle"><h3>Planned Access Roles</h3></div>
-  <div class="rolegrid">
-   <div class="role"><span>👑</span><strong>Super Admin</strong><p>Platform-wide administration and company oversight.</p></div>
-   <div class="role"><span>👥</span><strong>Internal Team</strong><p>Assigned VOB and billing operations.</p></div>
-   <div class="role"><span>🏢</span><strong>Client Company</strong><p>Own company workspace and staff.</p></div>
-   <div class="role"><span>♙</span><strong>Patient Portal</strong><p>Limited access to the patient's own permitted records.</p></div>
-  </div>
- </div>
-</section>
+create table if not exists public.vob_records (
+ id uuid primary key default gen_random_uuid(),
+ company_id uuid not null references public.companies(id),
+ patient_name text,
+ payer_name text,
+ member_id text,
+ verification_status text,
+ created_at timestamptz default now()
+);
 
-<section id="reports" class="page hidden">
- <div class="pagehead">
-  <div><h1>Reports & Analytics</h1><p>Sample operational performance overview.</p></div>
-  <button class="btn secondary" onclick="window.print()">Print Report</button>
- </div>
- <div class="grid stats">
-  <div class="card"><div class="statlabel">VOB Cases</div><div class="statvalue" id="reportVob">128</div><div class="statnote">Sample total</div></div>
-  <div class="card"><div class="statlabel">Claims Processed</div><div class="statvalue">42</div><div class="statnote">Sample total</div></div>
-  <div class="card"><div class="statlabel">Denials Logged</div><div class="statvalue" id="reportDenial">3</div><div class="statnote">Sample total</div></div>
-  <div class="card"><div class="statlabel">Team Members</div><div class="statvalue" id="reportTeam">3</div><div class="statnote">Sample total</div></div>
- </div>
- <div class="grid two">
-  <div class="card">
-   <div class="cardtitle"><h3>Sample Workflow Distribution</h3></div>
-   <div class="barrow"><span class="barlabel">VOB Verified</span><div class="bar"><span style="width:67%"></span></div><span class="barval">67%</span></div>
-   <div class="barrow"><span class="barlabel">Claims Submitted</span><div class="bar"><span style="width:50%"></span></div><span class="barval">50%</span></div>
-   <div class="barrow"><span class="barlabel">Authorizations</span><div class="bar"><span style="width:40%"></span></div><span class="barval">40%</span></div>
-   <div class="barrow"><span class="barlabel">Denials Resolved</span><div class="bar"><span style="width:25%"></span></div><span class="barval">25%</span></div>
-  </div>
-  <div class="card">
-   <div class="cardtitle"><h3>Reporting Notes</h3></div>
-   <div class="bluebox">These are illustrative figures, not live business analytics. Production reports will be calculated from verified database records and company-specific permissions.</div>
-   <p class="muted small">Planned reports: VOB turnaround, claim status, denial reasons, authorization tracking, team workload and monthly activity.</p>
-  </div>
- </div>
-</section>
+create table if not exists public.claims (
+ id uuid primary key default gen_random_uuid(),
+ company_id uuid not null references public.companies(id),
+ patient_name text,
+ claim_number text,
+ payer_name text,
+ claim_status text,
+ created_at timestamptz default now()
+);
 
-<section id="settings" class="page hidden">
- <div class="pagehead">
-  <div><h1>Company & Settings</h1><p>Workspace identity and planned subscription controls.</p></div>
- </div>
- <div class="notice">Settings below are a visual prototype. Real account management, subscription billing and secure permissions are not active.</div>
- <div class="grid two">
-  <div class="card">
-   <div class="cardtitle"><h3>Company Profile</h3></div>
-   <form id="settingsForm">
-    <div class="formgrid">
-     <div class="field full"><label>Platform Name</label><input id="sPlatform" value="VOBNEXA"></div>
-     <div class="field full"><label>Company Name</label><input id="sCompany" placeholder="Your company name"></div>
-     <div class="field full"><label>Contact Email</label><input id="sEmail" type="email" placeholder="company@example.com"></div>
-     <div class="field full"><label>Workspace Time Zone</label><select id="sTimezone"><option>Pakistan Standard Time</option><option>Eastern Time</option><option>Central Time</option><option>Pacific Time</option></select></div>
-    </div>
-    <div class="actions"><button class="btn" type="submit">Save Demo Settings</button></div>
-   </form>
-  </div>
-  <div class="card">
-   <div class="cardtitle"><h3>Subscription Plans — Preview</h3></div>
-   <div class="role"><strong>Starter</strong><p>Basic VOB and patient workflow for small teams.</p></div>
-   <div class="role" style="margin-top:10px"><strong>Professional</strong><p>Claims, denials, authorizations and reporting modules.</p></div>
-   <div class="role" style="margin-top:10px"><strong>Enterprise</strong><p>Multi-team workflows and advanced administration.</p></div>
-   <p class="muted small">Prices, payments and subscription activation will be configured later.</p>
-  </div>
- </div>
- <div class="card" style="margin-top:17px">
-  <div class="cardtitle"><h3>Planned Platform Security</h3></div>
-  <ul class="small muted">
-   <li>Secure authentication and role-based access.</li>
-   <li>Separate data access for every client company.</li>
-   <li>Patient access limited to their own authorized information.</li>
-   <li>Audit logs, backups and appropriate encryption.</li>
-   <li>Privacy and compliance review before any real patient data is used.</li>
-  </ul>
- </div>
-</section>
+create table if not exists public.denials (
+ id uuid primary key default gen_random_uuid(),
+ company_id uuid not null references public.companies(id),
+ claim_number text,
+ denial_reason text,
+ appeal_status text,
+ created_at timestamptz default now()
+);
 
-<div class="footer">VOBNEXA • Benefits & Revenue Workspace • Demo Prototype</div>
-</div>
-</main>
-</div>
-<script>
-const demo = {
-  vobs: [
-    {patient:"John Carter", payer:"Aetna", status:"Active", copay:"$30", network:"In-Network"},
-    {patient:"Sarah Miller", payer:"Cigna", status:"Pending", copay:"$25", network:"In-Network"},
-    {patient:"David Wilson", payer:"UnitedHealthcare", status:"Active", copay:"$40", network:"Out-of-Network"}
-  ],
-  patients: [
-    {name:"John Carter", id:"PT-1001", payer:"Aetna", phone:"555-0101"},
-    {name:"Sarah Miller", id:"PT-1002", payer:"Cigna", phone:"555-0102"}
-  ],
-  claims: [
-    {id:"CL-2001", patient:"John Carter", payer:"Aetna", amount:"$250", status:"Submitted"},
-    {id:"CL-2002", patient:"Sarah Miller", payer:"Cigna", amount:"$180", status:"Pending"}
-  ],
-  denials: [
-    {id:"DN-3001", patient:"David Wilson", reason:"Missing information", status:"Under Review"}
-  ],
-  auths: [
-    {patient:"Sarah Miller", service:"MRI", payer:"Cigna", status:"Pending"}
-  ],
-  team: [
-    {name:"Demo Admin", role:"Administrator", status:"Active"},
-    {name:"Demo Agent", role:"VOB Specialist", status:"Active"}
-  ]
+create table if not exists public.authorizations (
+ id uuid primary key default gen_random_uuid(),
+ company_id uuid not null references public.companies(id),
+ patient_name text,
+ service_name text,
+ authorization_status text,
+ created_at timestamptz default now()
+);
+
+-- Create a profile automatically when an Auth user is created
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+ insert into public.profiles(id,email,full_name,role,company_id,status)
+ values(
+  new.id,
+  new.email,
+  coalesce(new.raw_user_meta_data->>'full_name',''),
+  coalesce(new.raw_user_meta_data->>'role','company_staff'),
+  nullif(new.raw_user_meta_data->>'company_id','')::uuid,
+  'pending'
+ )
+ on conflict(id) do nothing;
+ return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+after insert on auth.users
+for each row execute procedure public.handle_new_user();
+
+-- Security helper functions
+create or replace function public.is_super_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+ select exists(
+  select 1 from public.profiles
+  where id = (select auth.uid())
+  and role = 'super_admin'
+  and status = 'active'
+ );
+$$;
+
+create or replace function public.current_company_id()
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+ select company_id from public.profiles
+ where id = (select auth.uid())
+ and status = 'active'
+ limit 1;
+$$;
+
+create or replace function public.can_access_company(target_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+ select public.is_super_admin()
+ or (
+  target_id = public.current_company_id()
+  and exists(
+   select 1 from public.profiles
+   where id = (select auth.uid()) and status = 'active'
+  )
+ );
+$$;
+
+-- Enable Row Level Security
+alter table public.companies enable row level security;
+alter table public.profiles enable row level security;
+alter table public.company_requests enable row level security;
+alter table public.patients enable row level security;
+alter table public.vob_records enable row level security;
+alter table public.claims enable row level security;
+alter table public.denials enable row level security;
+alter table public.authorizations enable row level security;
+
+-- Profiles: users can see their own profile; super admin can see all
+create policy "profile_read"
+on public.profiles for select to authenticated
+using(id = (select auth.uid()) or public.is_super_admin());
+
+create policy "profile_admin_update"
+on public.profiles for update to authenticated
+using(public.is_super_admin())
+with check(public.is_super_admin());
+
+-- Companies: super admin manages all; company users can see their own
+create policy "company_read"
+on public.companies for select to authenticated
+using(public.is_super_admin() or id = public.current_company_id());
+
+create policy "company_admin_all"
+on public.companies for all to authenticated
+using(public.is_super_admin())
+with check(public.is_super_admin());
+
+-- Access request: visitors can submit; only super admin can view/manage
+create policy "request_public_submit"
+on public.company_requests for insert to anon, authenticated
+with check(status = 'pending');
+
+create policy "request_admin_read"
+on public.company_requests for select to authenticated
+using(public.is_super_admin());
+
+create policy "request_admin_update"
+on public.company_requests for update to authenticated
+using(public.is_super_admin())
+with check(public.is_super_admin());
+
+-- Tenant-isolated workspace tables
+create policy "patients_access"
+on public.patients for all to authenticated
+using(public.can_access_company(company_id))
+with check(public.can_access_company(company_id));
+
+create policy "vob_access"
+on public.vob_records for all to authenticated
+using(public.can_access_company(company_id))
+with check(public.can_access_company(company_id));
+
+create policy "claims_access"
+on public.claims for all to authenticated
+using(public.can_access_company(company_id))
+with check(public.can_access_company(company_id));
+
+create policy "denials_access"
+on public.denials for all to authenticated
+using(public.can_access_company(company_id))
+with check(public.can_access_company(company_id));
+
+create policy "authorizations_access"
+on public.authorizations for all to authenticated
+using(public.can_access_company(company_id))
+with check(public.can_access_company(company_id));
+
+-- Restrict direct access to internal helper functions
+revoke all on function public.is_super_admin() from public;
+revoke all on function public.current_company_id() from public;
+revoke all on function public.can_access_company(uuid) from public;
+
+grant execute on function public.is_super_admin() to authenticated;
+grant execute on function public.current_company_id() to authenticated;
+grant execute on function public.can_access_company(uuid) to authenticated;
+
+-- Allow the app to access the required tables
+grant select, insert, update, delete on
+ public.patients, public.vob_records, public.claims,
+ public.denials, public.authorizations to authenticated;
+
+grant select on public.profiles, public.companies to authenticated;
+grant insert on public.company_requests to anon, authenticated;
+grant select, update on public.company_requests to authenticated;
+update public.profiles
+set role = 'super_admin',
+    status = 'active',
+    company_id = null
+where id = 'PASTE_YOUR_USER_ID_HERE';
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-function toast(message) {
-  let box = document.getElementById("toast");
-  if (!box) {
-    box = document.createElement("div");
-    box.id = "toast";
-    box.style.cssText = "position:fixed;bottom:20px;right:20px;background:#123b63;color:white;padding:13px 20px;border-radius:10px;z-index:9999;box-shadow:0 5px 20px #0003";
-    document.body.appendChild(box);
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
   }
-  box.textContent = message;
-  box.style.display = "block";
-  clearTimeout(window.toastTimer);
-  window.toastTimer = setTimeout(() => box.style.display="none", 2800);
-}
 
-function showPage(page) {
-  document.querySelectorAll(".page").forEach(el => el.style.display="none");
-  const target = document.getElementById(page);
-  if (target) {
-    target.style.display = "block";
-    const crumb = document.getElementById("crumb");
-    if (crumb) crumb.textContent = page.replace(/([A-Z])/g," $1");
+  const respond = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+
+  try {
+    const url = Deno.env.get("SUPABASE_URL")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) return respond({ error: "Unauthorized" }, 401);
+
+    const userClient = createClient(url, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+
+    const { data: authData, error: authError } =
+      await userClient.auth.getUser();
+
+    if (authError || !authData.user) {
+      return respond({ error: "Invalid login" }, 401);
+    }
+
+    const adminClient = createClient(url, serviceKey);
+
+    const { data: caller, error: callerError } = await adminClient
+      .from("profiles")
+      .select("role,status")
+      .eq("id", authData.user.id)
+      .single();
+
+    if (
+      callerError ||
+      caller.role !== "super_admin" ||
+      caller.status !== "active"
+    ) {
+      return respond({ error: "Super Admin access required" }, 403);
+    }
+
+    const body = await req.json();
+    const companyName = String(body.company_name || "").trim();
+    const email = String(body.email || "").trim().toLowerCase();
+    const fullName = String(body.full_name || "").trim();
+
+    if (!companyName || !email || !email.includes("@")) {
+      return respond({ error: "Valid company name and email required" }, 400);
+    }
+
+    const { data: company, error: companyError } = await adminClient
+      .from("companies")
+      .insert({
+        company_name: companyName,
+        business_email: email,
+        status: "active",
+      })
+      .select()
+      .single();
+
+    if (companyError) {
+      return respond({ error: companyError.message }, 400);
+    }
+
+    const { data: invited, error: inviteError } =
+      await adminClient.auth.admin.inviteUserByEmail(email, {
+        data: {
+          full_name: fullName,
+          role: "company_admin",
+          company_id: company.id,
+        },
+      });
+
+    if (inviteError) {
+      await adminClient.from("companies").delete().eq("id", company.id);
+      return respond({ error: inviteError.message }, 400);
+    }
+
+    const { error: profileError } = await adminClient
+      .from("profiles")
+      .upsert({
+        id: invited.user.id,
+        email,
+        full_name: fullName,
+        role: "company_admin",
+        company_id: company.id,
+        status: "active",
+      });
+
+    if (profileError) {
+      return respond({
+        error: "Invitation sent, but profile setup needs attention.",
+        details: profileError.message,
+      }, 500);
+    }
+
+    return respond({
+      success: true,
+      message: "Company created and invitation sent.",
+      company_id: company.id,
+      invited_email: email,
+    });
+  } catch (error) {
+    return respond({
+      error: error instanceof Error ? error.message : "Unexpected error",
+    }, 500);
   }
-  document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
-  const active = document.querySelector('[data-page="' + page + '"]');
-  if (active) active.classList.add("active");
-}
-
-function renderRows(id, items, fields) {
-  const table = document.getElementById(id);
-  if (!table) return;
-  table.innerHTML = items.map(item =>
-    "<tr>" + fields.map(field =>
-      "<td>" + (item[field] || "—") + "</td>"
-    ).join("") + "</tr>"
-  ).join("");
-}
-
-function renderAll() {
-  renderRows("recentRows", demo.vobs, ["patient","payer","status","copay","network"]);
-  renderRows("vobRows", demo.vobs, ["patient","payer","status","copay","network"]);
-  renderRows("patientRows", demo.patients, ["name","id","payer","phone"]);
-  renderRows("claimRows", demo.claims, ["id","patient","payer","amount","status"]);
-  renderRows("denialRows", demo.denials, ["id","patient","reason","status"]);
-  renderRows("authRows", demo.auths, ["patient","service","payer","status"]);
-  renderRows("teamRows", demo.team, ["name","role","status"]);
-
-  const patientCount = document.getElementById("patientCount");
-  if (patientCount) patientCount.textContent = demo.patients.length;
-
-  const claimTotal = document.getElementById("claimTotal");
-  if (claimTotal) claimTotal.textContent = demo.claims.length;
-
-  const denialTotal = document.getElementById("denialTotal");
-  if (denialTotal) denialTotal.textContent = demo.denials.length;
-
-  const statVob = document.getElementById("statVob");
-  if (statVob) statVob.textContent = demo.vobs.length;
-
-  const statPending = document.getElementById("statPending");
-  if (statPending) statPending.textContent =
-    demo.vobs.filter(x => x.status === "Pending").length;
-}
-
-document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => showPage(button.dataset.page));
 });
-
-const patientForm = document.getElementById("patientForm");
-if (patientForm) patientForm.addEventListener("submit", event => {
-  event.preventDefault();
-  const data = new FormData(patientForm);
-  demo.patients.push({
-    name:data.get("name") || "New Patient",
-    id:data.get("id") || "PT-NEW",
-    payer:data.get("payer") || "Not specified",
-    phone:data.get("phone") || "—"
-  });
-  renderAll();
-  patientForm.reset();
-  toast("Demo patient added.");
-});
-
-const claimForm = document.getElementById("newClaimForm");
-if (claimForm) claimForm.addEventListener("submit", event => {
-  event.preventDefault();
-  const data = new FormData(claimForm);
-  demo.claims.push({
-    id:data.get("id") || "CL-NEW",
-    patient:data.get("patient") || "New Patient",
-    payer:data.get("payer") || "Not specified",
-    amount:data.get("amount") || "—",
-    status:"Draft"
-  });
-  renderAll();
-  claimForm.reset();
-  toast("Demo claim added.");
-});
-
-const denialForm = document.getElementById("newDenialForm");
-if (denialForm) denialForm.addEventListener("submit", event => {
-  event.preventDefault();
-  const data = new FormData(denialForm);
-  demo.denials.push({
-    id:data.get("id") || "DN-NEW",
-    patient:data.get("patient") || "New Patient",
-    reason:data.get("reason") || "Not specified",
-    status:"New"
-  });
-  renderAll();
-  denialForm.reset();
-  toast("Demo denial added.");
-});
-
-const authForm = document.getElementById("newAuthForm");
-if (authForm) authForm.addEventListener("submit", event => {
-  event.preventDefault();
-  const data = new FormData(authForm);
-  demo.auths.push({
-    patient:data.get("patient") || "New Patient",
-    service:data.get("service") || "Not specified",
-    payer:data.get("payer") || "Not specified",
-    status:"Requested"
-  });
-  renderAll();
-  authForm.reset();
-  toast("Demo authorization added.");
-});
-
-const teamForm = document.getElementById("newTeamForm");
-if (teamForm) teamForm.addEventListener("submit", event => {
-  event.preventDefault();
-  const data = new FormData(teamForm);
-  demo.team.push({
-    name:data.get("name") || "New Member",
-    role:data.get("role") || "Staff",
-    status:"Active"
-  });
-  renderAll();
-  teamForm.reset();
-  toast("Demo team member added.");
-});
-
-const vobSearch = document.getElementById("vobSearch");
-if (vobSearch) vobSearch.addEventListener("input", () => {
-  const q = vobSearch.value.toLowerCase();
-  renderRows("vobRows", demo.vobs.filter(x =>
-    Object.values(x).join(" ").toLowerCase().includes(q)
-  ), ["patient","payer","status","copay","network"]);
-});
-
-const globalSearch = document.getElementById("globalSearch");
-if (globalSearch) globalSearch.addEventListener("input", () => {
-  const q = globalSearch.value.toLowerCase();
-  document.querySelectorAll("table tbody tr").forEach(row => {
-    row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
-  });
-});
-
-const callForm = document.getElementById("callForm");
-if (callForm) callForm.addEventListener("submit", event => {
-  event.preventDefault();
-  const data = new FormData(callForm);
-  const patient = data.get("patient") || "[Patient Name]";
-  const payer = data.get("payer") || "[Insurance Company]";
-  const member = data.get("member") || "[Member ID]";
-
-  const output = document.getElementById("callOutput");
-  if (output) {
-    output.textContent =
-`VOB VERIFICATION CALL SCRIPT
-
-Hello, this is a benefits verification call.
-
-I am calling to verify insurance eligibility for:
-Patient: ${patient}
-Insurance: ${payer}
-Member ID: ${member}
-
-Please confirm:
-1. Is the member's policy currently active?
-2. What are the effective and termination dates?
-3. Is the provider in-network?
-4. What is the specialist or office visit copay?
-5. What are the deductible and remaining deductible?
-6. What is the coinsurance?
-7. What is the out-of-pocket maximum?
-8. Is prior authorization required?
-9. Are there any visit limits or referral requirements?
-
-Thank you for your assistance.
-
-NOTE: This is a demo script. Record answers only after confirmation from the payer.`;
-  }
-  toast("Demo call script generated.");
-});
-
-function copyCallScript() {
-  const output = document.getElementById("callOutput");
-  if (!output || !output.textContent.trim()) {
-    toast("Generate a script first.");
-    return;
-  }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(output.textContent)
-      .then(() => toast("Script copied."))
-      .catch(() => toast("Copy not available in this browser."));
-  } else {
-    toast("Copy not supported in this browser.");
-  }
-}
-
-const settingsForm = document.getElementById("settingsForm");
-if (settingsForm) settingsForm.addEventListener("submit", event => {
-  event.preventDefault();
-  toast("Demo settings saved for this session.");
-});
-
-renderAll();
-showPage("dashboard");
-</script>
-</body>
-</html>
