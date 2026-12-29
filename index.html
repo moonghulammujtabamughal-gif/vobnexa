@@ -1,1056 +1,1048 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VOBNEXA | Healthcare Workspace</title>
+<title>VOBNEXA | Smart VOB Assistant</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root {
-  --navy:#102b50;
-  --blue:#1769aa;
-  --light:#f2f6fc;
-  --white:#fff;
-  --text:#24364b;
-  --muted:#75869a;
-  --border:#e2eaf3;
+:root{
+ --blue:#155eef;
+ --dark:#10213a;
+ --bg:#f3f6fc;
+ --white:#fff;
+ --text:#182230;
+ --muted:#667085;
+ --border:#e5eaf2;
 }
-* {box-sizing:border-box}
-body {
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:var(--light);
-  color:var(--text);
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif;
 }
-button,input,textarea,select {font:inherit}
-button {cursor:pointer}
-.hidden {display:none!important}
-.login-screen {
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  background:linear-gradient(135deg,#102b50,#1769aa);
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+.login-page{
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ background:linear-gradient(135deg,#10213a,#155eef);
 }
-.login-card {
+.login-card{
+ background:white;
+ width:100%;
+ max-width:420px;
+ padding:30px;
+ border-radius:18px;
+ box-shadow:0 15px 45px #0002;
+}
+.logo{
+ font-size:29px;
+ font-weight:800;
+ color:var(--blue);
+}
+.logo span{color:#10213a}
+.tagline{
+ color:var(--muted);
+ font-size:13px;
+ margin:8px 0 25px;
+}
+.field{margin:14px 0}
+.field label{
+ display:block;
+ font-size:13px;
+ font-weight:700;
+ margin-bottom:7px;
+}
+.field input,.field select,.field textarea{
+ width:100%;
+ padding:12px;
+ border:1px solid var(--border);
+ border-radius:8px;
+ background:white;
+ outline:none;
+}
+.field input:focus{
+ border-color:var(--blue);
+}
+.btn{
+ border:0;
+ background:var(--blue);
+ color:white;
+ padding:12px 17px;
+ border-radius:8px;
+ font-weight:700;
+}
+.btn:hover{opacity:.9}
+.btn.full{width:100%}
+.btn.secondary{
+ background:#eaf0ff;
+ color:var(--blue);
+}
+.btn.danger{background:#d92d20}
+
+.layout{
+ display:flex;
+ min-height:100vh;
+}
+.sidebar{
+ width:245px;
+ background:#10213a;
+ color:white;
+ padding:22px 15px;
+ flex-shrink:0;
+}
+.sidebar .logo{
+ color:white;
+ font-size:24px;
+ padding:5px 10px;
+}
+.sidebar .logo span{color:#75a5ff}
+.side-label{
+ color:#91a4c1;
+ font-size:11px;
+ font-weight:bold;
+ margin:28px 10px 10px;
+}
+.nav-btn{
+ width:100%;
+ border:0;
+ background:transparent;
+ color:#d9e3f5;
+ padding:13px 12px;
+ text-align:left;
+ border-radius:8px;
+ margin:3px 0;
+ font-size:14px;
+}
+.nav-btn.active,.nav-btn:hover{
+ background:#203b63;
+ color:white;
+}
+.main{flex:1;min-width:0}
+.topbar{
+ background:white;
+ padding:16px 22px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid var(--border);
+ gap:12px;
+}
+.topbar strong{font-size:16px}
+.user-info{
+ font-size:12px;
+ color:var(--muted);
+}
+.content{
+ padding:24px;
+ max-width:1250px;
+ margin:auto;
+}
+.page-title{
+ font-size:25px;
+ margin:0 0 7px;
+}
+.subtitle{
+ color:var(--muted);
+ font-size:14px;
+ margin-bottom:23px;
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:16px;
+ margin-bottom:22px;
+}
+.card{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:12px;
+ padding:19px;
+ margin-bottom:17px;
+}
+.stat-label{
+ font-size:13px;
+ color:var(--muted);
+}
+.stat-value{
+ font-size:29px;
+ font-weight:800;
+ margin-top:12px;
+ color:var(--dark);
+}
+.section-title{
+ font-size:17px;
+ font-weight:750;
+ margin-bottom:15px;
+}
+.table-wrap{overflow-x:auto}
+table{
+ border-collapse:collapse;
+ width:100%;
+ min-width:600px;
+}
+th,td{
+ padding:13px 12px;
+ text-align:left;
+ border-bottom:1px solid var(--border);
+ font-size:13px;
+}
+th{
+ background:#f7f9fc;
+ color:#475467;
+}
+td a{
+ color:var(--blue);
+ text-decoration:none;
+}
+.status{
+ display:inline-block;
+ padding:5px 9px;
+ border-radius:20px;
+ background:#fff4e5;
+ color:#b54708;
+ font-size:11px;
+ font-weight:bold;
+}
+.status.good{
+ background:#ecfdf3;
+ color:#027a48;
+}
+.notice{
+ padding:13px;
+ background:#eff6ff;
+ color:#194185;
+ border-radius:9px;
+ font-size:13px;
+ line-height:1.6;
+ margin:15px 0;
+}
+.empty{
+ padding:25px;
+ text-align:center;
+ color:var(--muted);
+}
+.mobile-menu{display:none}
+.footer{
+ text-align:center;
+ color:var(--muted);
+ font-size:11px;
+ padding:25px;
+}
+@media(max-width:760px){
+ .sidebar{width:190px}
+ .content{padding:15px}
+}
+@media(max-width:560px){
+ .layout{display:block}
+ .sidebar{
   width:100%;
-  max-width:460px;
-  background:white;
-  padding:30px;
-  border-radius:18px;
-  box-shadow:0 15px 45px #061b3440;
-}
-.logo {
-  font-size:29px;
-  font-weight:800;
-  color:var(--navy);
-  text-align:center;
-  margin-bottom:8px;
-}
-.logo span {color:#2588d0}
-.subtitle {
-  text-align:center;
-  color:var(--muted);
-  font-size:13px;
-  margin-bottom:24px;
-}
-.field {margin-bottom:15px}
-.field label {
-  display:block;
-  font-size:13px;
-  font-weight:bold;
-  margin-bottom:7px;
-}
-.field input,.field textarea,.field select {
-  width:100%;
-  padding:13px;
-  border:1px solid var(--border);
-  border-radius:9px;
-  outline:none;
-  background:white;
-}
-.field textarea {min-height:90px;resize:vertical}
-.field input:focus,.field textarea:focus,.field select:focus {
-  border-color:var(--blue);
-}
-.primary-btn {
-  width:100%;
-  padding:14px;
-  border:0;
-  border-radius:9px;
-  background:var(--blue);
-  color:white;
-  font-weight:bold;
-}
-.primary-btn:disabled {opacity:.6;cursor:wait}
-.primary-btn:hover {background:var(--navy)}
-.text-btn {
-  border:0;
-  background:none;
-  color:var(--blue);
-  padding:10px 0;
-}
-.login-links {
-  display:flex;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:8px;
-  margin-top:12px;
-}
-.role-buttons {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:9px;
-  margin:15px 0;
-}
-.role-buttons button {
-  padding:11px;
-  border:1px solid var(--border);
-  border-radius:8px;
-  background:#f7faff;
-  color:var(--navy);
-  font-weight:bold;
-}
-.role-buttons button.active {
-  background:#dceeff;
-  border-color:var(--blue);
-}
-.message {
-  font-size:13px;
-  margin-top:14px;
-  line-height:1.5;
-}
-.demo-note {
-  background:#eaf4ff;
-  color:#24547f;
-  padding:11px;
-  font-size:12px;
-  border-radius:8px;
-  margin-bottom:18px;
-}
-.sidebar {
-  position:fixed;
-  top:0;
-  bottom:0;
-  left:0;
-  width:245px;
-  padding:22px 14px;
-  background:var(--navy);
-  color:white;
-  overflow-y:auto;
-}
-.sidebar .logo {
-  color:white;
-  text-align:left;
-  padding:8px 12px 22px;
-}
-.nav-label {
-  color:#8eaccd;
-  font-size:10px;
-  padding:15px 12px 6px;
-  text-transform:uppercase;
-  letter-spacing:1px;
-}
-.nav-btn {
-  width:100%;
-  display:block;
-  text-align:left;
-  border:0;
-  background:transparent;
-  color:#d7e5f4;
-  padding:12px;
-  border-radius:8px;
-  margin:3px 0;
-  font-size:13px;
-}
-.nav-btn:hover,.nav-btn.active {
-  background:#244b75;
-  color:white;
-}
-.logout {background:#853b4a;margin-top:20px}
-.main {margin-left:245px;padding:25px}
-.topbar {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-bottom:24px;
-}
-.topbar h1 {font-size:24px;margin:0}
-.user-chip {
-  background:white;
-  padding:11px 15px;
-  border-radius:9px;
-  font-size:13px;
-}
-.welcome {
-  background:linear-gradient(110deg,#102b50,#1979bd);
-  padding:25px;
-  color:white;
-  border-radius:14px;
-  margin-bottom:20px;
-}
-.welcome h2 {margin:0 0 8px}
-.welcome p {margin:0;color:#d8eaff}
-.warning {
-  padding:12px;
-  border-radius:9px;
-  background:#fff5d9;
-  color:#75551a;
-  font-size:12px;
-  margin-bottom:20px;
-}
-.stats {
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:14px;
-  margin-bottom:20px;
-}
-.stat,.panel {
-  background:white;
-  border-radius:12px;
-  padding:19px;
-  box-shadow:0 3px 15px #17375b0a;
-}
-.stat small {color:var(--muted)}
-.stat h2 {color:var(--blue);margin:12px 0 4px}
-.panel {margin-bottom:18px}
-.panel h3 {margin-top:0}
-.module-grid {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
-}
-.module {
-  padding:18px;
-  border:1px solid var(--border);
-  border-radius:10px;
-  background:#f9fbfe;
-  text-align:left;
-  color:var(--navy);
-  font-weight:bold;
-}
-.module:hover {border-color:var(--blue)}
-.module small {
-  display:block;
-  color:var(--muted);
-  font-weight:normal;
-  margin-top:8px;
-}
-.page {display:none}
-.page.active {display:block}
-.table-wrap {overflow-x:auto}
-table {border-collapse:collapse;width:100%;min-width:550px}
-th,td {
-  padding:13px;
-  border-bottom:1px solid var(--border);
-  text-align:left;
-  font-size:13px;
-}
-th {background:#f4f7fb}
-.action-btn {
-  background:var(--blue);
-  color:white;
-  border:0;
-  border-radius:7px;
-  padding:10px 14px;
-  margin:5px 0;
-}
-.form-grid {
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:12px;
-}
-.form-grid input,.form-grid select,.form-grid textarea {
-  width:100%;
-  padding:12px;
-  border:1px solid var(--border);
-  border-radius:8px;
-}
-.form-grid textarea {min-height:90px}
-.status {
-  color:#926a14;
-  background:#fff3d1;
-  padding:5px 9px;
-  border-radius:15px;
-  font-size:11px;
-}
-@media(max-width:850px) {
-  .sidebar {
-    position:relative;
-    width:100%;
-    height:auto;
-    max-height:330px;
-  }
-  .main {margin-left:0;padding:16px}
-  .stats {grid-template-columns:repeat(2,1fr)}
-  .module-grid {grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:480px) {
-  .login-card {padding:23px}
-  .module-grid,.form-grid {grid-template-columns:1fr}
-  .topbar h1 {font-size:20px}
+  padding:10px;
+  display:none;
+ }
+ .sidebar.open{display:block}
+ .sidebar .logo{display:none}
+ .nav-btn{
+  display:inline-block;
+  width:auto;
+  padding:10px;
+ }
+ .mobile-menu{display:inline-block}
+ .topbar{padding:13px}
+ .page-title{font-size:22px}
 }
 </style>
 </head>
+
 <body>
+
 <!-- LOGIN SCREEN -->
-<section id="loginScreen" class="login-screen">
-  <div class="login-card">
-    <div class="logo">VOB<span>NEXA</span></div>
-    <div class="subtitle">
-      Benefits Verification & Revenue Cycle Workspace
-    </div>
-
-    <div class="demo-note">
-      Secure account authentication powered by Supabase.
-    </div>
-
-    <div class="role-buttons">
-      <button type="button" class="active" id="adminMode">Admin Login</button>
-      <button type="button" id="customerMode">Customer Login</button>
-    </div>
-
-    <form id="loginForm">
-      <div class="field">
-        <label>Email Address</label>
-        <input id="email" type="email" placeholder="Enter email"
-          autocomplete="username" required>
-      </div>
-      <div class="field">
-        <label>Password</label>
-        <input id="password" type="password" placeholder="Enter password"
-          autocomplete="current-password" required>
-      </div>
-      <button class="primary-btn" id="loginBtn" type="submit">Sign In</button>
-    </form>
-
-    <div class="login-links">
-      <button class="text-btn" id="forgotBtn" type="button">Forgot Password?</button>
-      <button class="text-btn" id="requestAccessBtn" type="button">Request Company Access</button>
-    </div>
-    <p id="loginMessage" class="message" role="status"></p>
-  </div>
-</section>
-
-<!-- COMPANY ACCESS REQUEST -->
-<section id="requestScreen" class="login-screen hidden">
-  <div class="login-card">
-    <div class="logo">VOB<span>NEXA</span></div>
-    <h3>Request Company Access</h3>
-    <p class="subtitle">All fields are required to submit your request.</p>
-
-    <form id="requestForm">
-      <div class="field">
-        <label>Company Name *</label>
-        <input id="companyName" maxlength="150" required>
-      </div>
-      <div class="field">
-        <label>Contact Person *</label>
-        <input id="contactPerson" maxlength="120" required>
-      </div>
-      <div class="field">
-        <label>Business Email *</label>
-        <input id="businessEmail" type="email" maxlength="254" required>
-      </div>
-      <div class="field">
-        <label>Phone Number *</label>
-        <input id="companyPhone" type="tel" maxlength="30"
-          placeholder="Enter business phone number" required>
-      </div>
-      <div class="field">
-        <label>Company Type *</label>
-        <select id="companyType" required>
-          <option value="">Select company type</option>
-          <option value="Medical Billing Company">Medical Billing Company</option>
-          <option value="Healthcare Provider">Healthcare Provider</option>
-          <option value="Dental Practice">Dental Practice</option>
-          <option value="Other">Other</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Message / Additional Details *</label>
-        <textarea id="requestMessage" maxlength="2000"
-          placeholder="Tell us about your company and requirements" required></textarea>
-      </div>
-      <button class="primary-btn" id="requestSubmitBtn" type="submit">
-        Submit Company Request
-      </button>
-    </form>
-
-    <button class="text-btn" id="backToLoginBtn" type="button">
-      Back to Login
-    </button>
-    <p id="requestMessageStatus" class="message" role="status"></p>
-  </div>
-</section>
-
-<!-- PASSWORD RESET -->
-<section id="resetScreen" class="login-screen hidden">
-  <div class="login-card">
-    <div class="logo">VOB<span>NEXA</span></div>
-    <h3>Update Your Password</h3>
-    <form id="resetForm">
-      <div class="field">
-        <label>New Password</label>
-        <input id="newPassword" type="password" minlength="8" required>
-      </div>
-      <button class="primary-btn" type="submit">Update Password</button>
-    </form>
-    <p id="resetMessage" class="message"></p>
-  </div>
-</section>
-
-<!-- APPLICATION -->
-<div id="app" class="hidden">
-<aside class="sidebar">
+<section id="loginPage" class="login-page">
+ <div class="login-card">
   <div class="logo">VOB<span>NEXA</span></div>
-  <div class="nav-label">Workspace</div>
-  <button class="nav-btn active" data-page="overview">▦ Dashboard</button>
-  <button class="nav-btn" data-page="verification">✓ VOB Verification</button>
-  <button class="nav-btn" data-page="patients">♙ Patients</button>
-  <button class="nav-btn" data-page="claims">▤ Claims</button>
-  <button class="nav-btn" data-page="denials">⚑ Denial Management</button>
-  <button class="nav-btn" data-page="authorizations">▣ Prior Authorizations</button>
+  <div class="tagline">
+   SMART VERIFICATION OF BENEFITS ASSISTANT
+  </div>
 
-  <div class="nav-label">Management</div>
-  <button class="nav-btn" data-page="calling">☎ AI Calling Assistant</button>
-  <button class="nav-btn" data-page="team">♧ Team Management</button>
-  <button class="nav-btn" data-page="reports">▥ Reports & Analytics</button>
-  <button class="nav-btn" data-page="settings">⚙ Company Settings</button>
-  <button class="nav-btn hidden" id="adminNav" data-page="admin">♛ Super Admin</button>
-  <button class="nav-btn logout" id="logoutBtn">Log Out</button>
-</aside>
+  <h2>Welcome Back</h2>
+  <p class="user-info">Sign in to your VOBNEXA account.</p>
 
-<main class="main">
-<header class="topbar">
-  <h1 id="pageTitle">Dashboard Overview</h1>
-  <div class="user-chip" id="userChip">VOBNEXA Workspace</div>
-</header>
+  <form id="loginForm">
+   <div class="field">
+    <label>Email Address</label>
+    <input id="email" type="email"
+     required placeholder="Enter your email">
+   </div>
 
-<section class="page active" id="page-overview">
-  <div class="welcome">
-    <h2>Welcome to VOBNEXA</h2>
-    <p>Your Healthcare Benefits Verification Workspace</p>
-  </div>
-  <div class="warning">
-    Prototype workspace. Patient, claim and insurance records
-    are not yet connected to a secure database.
-  </div>
-  <div class="stats">
-    <div class="stat"><small>Total Patients</small><h2>--</h2><small>Database pending</small></div>
-    <div class="stat"><small>VOB Requests</small><h2>--</h2><small>Database pending</small></div>
-    <div class="stat"><small>Claims</small><h2>--</h2><small>Database pending</small></div>
-    <div class="stat"><small>Pending Tasks</small><h2>--</h2><small>Database pending</small></div>
-  </div>
-  <div class="panel">
-    <h3>Workspace Modules</h3>
-    <div class="module-grid">
-      <button class="module" data-page="verification">✓ VOB Verification<small>Insurance eligibility</small></button>
-      <button class="module" data-page="patients">♙ Patients<small>Patient management</small></button>
-      <button class="module" data-page="claims">▤ Claims<small>Claims tracking</small></button>
-      <button class="module" data-page="denials">⚑ Denials<small>Denial follow-up</small></button>
-      <button class="module" data-page="authorizations">▣ Authorizations<small>Authorization tracking</small></button>
-      <button class="module" data-page="reports">▥ Reports<small>Business analytics</small></button>
-    </div>
-  </div>
+   <div class="field">
+    <label>Password</label>
+    <input id="password" type="password"
+     required placeholder="Enter password">
+   </div>
+
+   <button class="btn full" type="submit">
+    Secure Login
+   </button>
+  </form>
+
+  <p style="text-align:center;font-size:12px">
+   <a href="#" id="forgotPassword">Forgot password?</a>
+  </p>
+
+  <div id="loginMessage" class="notice hidden"></div>
+ </div>
 </section>
 
-<section class="page" id="page-verification">
-  <div class="panel">
-    <h3>Benefits Verification</h3>
-    <p>Verification information entry preview.</p>
-    <div class="form-grid">
-      <input placeholder="Patient Reference ID">
-      <input placeholder="Insurance Provider">
-      <input placeholder="Member ID">
-      <input placeholder="Group Number">
-      <input type="date" aria-label="Effective Date">
-      <input type="date" aria-label="Termination Date">
-      <select><option value="">Network Status</option><option>In Network</option><option>Out of Network</option></select>
-      <input placeholder="Copayment per visit">
-      <input placeholder="Deductible Amount">
-      <input placeholder="Deductible Met">
-      <input placeholder="Deductible Remaining">
-      <select><option value="">Prior Authorization?</option><option>Yes</option><option>No</option></select>
-      <input placeholder="Visit Limit">
-      <select><option value="">Member Active?</option><option>Active</option><option>Inactive</option></select>
-    </div>
-    <p><span class="status">Database not connected</span></p>
-    <button class="action-btn" onclick="demoNotice()">Save Verification</button>
-  </div>
-</section>
+<!-- MAIN APPLICATION -->
+<div id="app" class="layout hidden">
 
-<section class="page" id="page-patients">
-  <div class="panel">
-    <h3>Patient Management</h3>
-    <div class="form-grid">
-      <input placeholder="Patient Reference">
-      <input placeholder="Patient Name">
-      <input type="date" aria-label="Date of Birth">
-      <input placeholder="Insurance Provider">
-    </div>
-    <button class="action-btn" onclick="demoNotice()">Add Patient</button>
-    <p><span class="status">Database not connected</span></p>
-  </div>
-</section>
+ <aside class="sidebar" id="sidebar">
+  <div class="logo">VOB<span>NEXA</span></div>
 
-<section class="page" id="page-claims">
-  <div class="panel">
-    <h3>Claims Management</h3>
-    <div class="form-grid">
-      <input placeholder="Claim Reference">
-      <input placeholder="Patient Reference">
-      <input placeholder="Claim Amount">
-      <select><option value="">Claim Status</option><option>Submitted</option><option>Pending</option><option>Paid</option></select>
-    </div>
-    <button class="action-btn" onclick="demoNotice()">Create Claim</button>
-    <p><span class="status">Database not connected</span></p>
-  </div>
-</section>
+  <div class="side-label">MAIN MENU</div>
+  <button class="nav-btn active" data-page="dashboard">▦ Dashboard</button>
+  <button class="nav-btn" data-page="payers">▣ Payer Directory</button>
+  <button class="nav-btn" data-page="payerids">▤ Payer IDs</button>
+  <button class="nav-btn" data-page="states">◎ US States</button>
+  <button class="nav-btn" data-page="sources">◈ Data Sources</button>
 
-<section class="page" id="page-denials">
-  <div class="panel">
-    <h3>Denial Management</h3>
-    <div class="form-grid">
-      <input placeholder="Claim Reference">
-      <input placeholder="Denial Reason">
-      <select><option value="">Follow-up Status</option><option>New</option><option>In Progress</option><option>Resolved</option></select>
-      <input type="date" aria-label="Follow-up Date">
-    </div>
-    <button class="action-btn" onclick="demoNotice()">Add Denial Record</button>
+  <div id="adminMenu">
+   <div class="side-label">ADMINISTRATION</div>
+   <button class="nav-btn" data-page="requests">▧ Company Requests</button>
   </div>
-</section>
 
-<section class="page" id="page-authorizations">
-  <div class="panel">
-    <h3>Prior Authorization</h3>
-    <div class="form-grid">
-      <input placeholder="Patient Reference">
-      <input placeholder="Authorization Number">
-      <input placeholder="Service Name">
-      <select><option value="">Authorization Status</option><option>Pending</option><option>Approved</option><option>Denied</option></select>
-      <input type="date" aria-label="Authorization Date">
+  <div class="side-label">ACCOUNT</div>
+  <button class="nav-btn" data-page="account">⚙ My Account</button>
+  <button class="nav-btn" id="logoutBtn">↪ Logout</button>
+ </aside>
+
+ <main class="main">
+  <header class="topbar">
+   <button class="btn secondary mobile-menu" id="menuBtn">☰ Menu</button>
+   <strong>VOBNEXA Workspace</strong>
+   <div class="user-info" id="userLabel">Account</div>
+  </header>
+
+  <div class="content">
+
+   <!-- DASHBOARD -->
+   <section class="page" id="page-dashboard">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="subtitle">Your VOBNEXA workspace overview.</p>
+
+    <div class="grid">
+     <div class="card">
+      <div class="stat-label">Insurance Payers</div>
+      <div class="stat-value" id="payerCount">--</div>
+     </div>
+     <div class="card">
+      <div class="stat-label">Payer ID Records</div>
+      <div class="stat-value" id="idCount">--</div>
+     </div>
+     <div class="card">
+      <div class="stat-label">Data Sources</div>
+      <div class="stat-value" id="sourceCount">--</div>
+     </div>
+     <div class="card" id="requestStat">
+      <div class="stat-label">Company Requests</div>
+      <div class="stat-value" id="requestCount">--</div>
+     </div>
     </div>
-    <button class="action-btn" onclick="demoNotice()">Add Authorization</button>
-  </div>
-</section>
 
-<section class="page" id="page-calling">
-  <div class="panel">
-    <h3>AI Calling Script Assistant</h3>
-    <p>Create a draft script for insurance verification calls.</p>
-    <div class="field">
-      <label>Purpose of Call</label>
-      <textarea id="callPurpose" placeholder="Describe the information you need to verify"></textarea>
+    <div class="card">
+     <div class="section-title">Welcome to VOBNEXA</div>
+     <p style="color:#667085;line-height:1.7;font-size:14px">
+      Manage insurance payer information, provider portal references,
+      payer IDs, state coverage and authorized verification resources
+      from one workspace.
+     </p>
+     <div class="notice">
+      Directory information must be verified against official sources.
+      Live eligibility verification is not yet connected.
+     </div>
     </div>
-    <button class="action-btn" onclick="makeScript()">Generate Sample Script</button>
-    <div id="scriptResult"></div>
-  </div>
-</section>
 
-<section class="page" id="page-team">
-  <div class="panel">
-    <h3>Team Management</h3>
-    <p>Staff invitations and role permissions require backend integration.</p>
-    <div class="form-grid">
-      <input placeholder="Staff Name">
-      <input placeholder="Staff Business Email">
-      <select><option value="">Select Role</option><option>Company Admin</option><option>Staff</option></select>
-    </div>
-    <button class="action-btn" onclick="demoNotice()">Invite Staff</button>
-  </div>
-</section>
-
-<section class="page" id="page-reports">
-  <div class="panel">
-    <h3>Reports & Analytics</h3>
-    <p>Reports will display database information after backend setup.</p>
-    <span class="status">Database connection pending</span>
-  </div>
-</section>
-
-<section class="page" id="page-settings">
-  <div class="panel">
-    <h3>Company Settings</h3>
-    <div class="field">
-      <label>Company Name</label>
-      <input placeholder="Company name">
-    </div>
-    <div class="field">
-      <label>Business Email</label>
-      <input placeholder="Business email">
-    </div>
-    <button class="action-btn" onclick="demoNotice()">Save Settings</button>
-  </div>
-</section>
-
-<section class="page" id="page-admin">
-  <div class="panel">
-    <h3>Super Admin Control Center</h3>
-    <p>Company approval, account creation, suspension and subscription management.</p>
-    <h3>Pending Company Requests</h3>
-    <button class="action-btn" id="refreshRequestsBtn">Refresh Requests</button>
-    <p id="adminMessage" class="message"></p>
-    <div class="table-wrap">
+    <div class="card">
+     <div class="section-title">Recent Insurance Payers</div>
+     <div class="table-wrap">
       <table>
-        <thead>
-          <tr>
-            <th>Company</th>
-            <th>Contact</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Type</th>
-            <th>Message</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody id="requestsTableBody">
-          <tr><td colspan="7">Requests will appear here.</td></tr>
-        </tbody>
+       <thead>
+        <tr><th>Payer</th><th>Type</th><th>Status</th></tr>
+       </thead>
+       <tbody id="recentPayers"></tbody>
       </table>
+     </div>
     </div>
-  </div>
-</section>
-</main>
-</div>
+   </section>
 
-<!-- PART 3 WILL CONTINUE HERE -->
+   <!-- PAYER DIRECTORY -->
+   <section class="page hidden" id="page-payers">
+    <h1 class="page-title">Payer Directory</h1>
+    <p class="subtitle">Insurance company master directory.</p>
+
+    <div class="card">
+     <div class="section-title">Registered Insurance Payers</div>
+     <div class="table-wrap">
+      <table>
+       <thead>
+        <tr>
+         <th>Company</th><th>Type</th>
+         <th>Official Website</th><th>Provider Portal</th>
+         <th>Status</th>
+        </tr>
+       </thead>
+       <tbody id="payerTable"></tbody>
+      </table>
+     </div>
+     <div id="payerMessage" class="empty hidden"></div>
+    </div>
+   </section>
+
+   <!-- PAYER IDS -->
+   <section class="page hidden" id="page-payerids">
+    <h1 class="page-title">Payer IDs</h1>
+    <p class="subtitle">Clearinghouse and eligibility transaction references.</p>
+
+    <div class="notice">
+     X12 270 is an eligibility inquiry and 271 is an eligibility response.
+     Payer IDs can vary by clearinghouse. Do not assume one universal ID.
+    </div>
+
+    <div class="card">
+     <div class="section-title">Payer ID Records</div>
+     <div class="table-wrap">
+      <table>
+       <thead>
+        <tr>
+         <th>Payer</th><th>Clearinghouse</th>
+         <th>Payer ID</th><th>Transaction</th>
+         <th>Last Verified</th>
+        </tr>
+       </thead>
+       <tbody id="payerIdTable"></tbody>
+      </table>
+     </div>
+     <div id="payerIdMessage" class="empty">
+      No verified payer ID records available yet.
+     </div>
+    </div>
+   </section>
+
+   <!-- US STATES -->
+   <section class="page hidden" id="page-states">
+    <h1 class="page-title">US States</h1>
+    <p class="subtitle">Payer availability by state.</p>
+
+    <div class="card">
+     <div class="section-title">State Coverage Records</div>
+     <div class="table-wrap">
+      <table>
+       <thead>
+        <tr>
+         <th>Payer</th><th>State</th>
+         <th>Availability</th><th>Last Verified</th>
+        </tr>
+       </thead>
+       <tbody id="stateTable"></tbody>
+      </table>
+     </div>
+     <div id="stateMessage" class="empty">
+      No state availability records have been added yet.
+     </div>
+    </div>
+   </section>
+
+   <!-- DATA SOURCES -->
+   <section class="page hidden" id="page-sources">
+    <h1 class="page-title">Data Sources</h1>
+    <p class="subtitle">Official directories and reference sources.</p>
+
+    <div class="card">
+     <div class="section-title">Registered Sources</div>
+     <div class="table-wrap">
+      <table>
+       <thead>
+        <tr><th>Source</th><th>Type</th><th>Website</th><th>Status</th></tr>
+       </thead>
+       <tbody id="sourceTable"></tbody>
+      </table>
+     </div>
+    </div>
+   </section>
+
+   <!-- COMPANY REQUESTS -->
+   <section class="page hidden" id="page-requests">
+    <h1 class="page-title">Company Requests</h1>
+    <p class="subtitle">Review incoming organization access requests.</p>
+
+    <div class="card">
+     <div class="section-title">Received Requests</div>
+     <div class="table-wrap">
+      <table>
+       <thead>
+        <tr>
+         <th>Company</th><th>Contact</th><th>Email</th>
+         <th>Phone</th><th>Type</th><th>Status</th>
+        </tr>
+       </thead>
+       <tbody id="requestTable"></tbody>
+      </table>
+     </div>
+     <div id="requestMessage" class="empty hidden"></div>
+    </div>
+   </section>
+
+   <!-- ACCOUNT -->
+   <section class="page hidden" id="page-account">
+    <h1 class="page-title">My Account</h1>
+    <p class="subtitle">Your account information.</p>
+
+    <div class="card">
+     <div class="section-title">Profile</div>
+     <p id="accountEmail"></p>
+     <p id="accountRole"></p>
+     <button class="btn danger" id="accountLogout">Logout</button>
+    </div>
+   </section>
+
+   <div class="footer">
+    VOBNEXA Smart VOB Assistant · Version 1.0
+   </div>
+
+  </div>
+ </main>
+</div>
+</body>
+</html>
+
 <script>
-/* VOBNEXA SUPABASE CONFIGURATION */
-const SUPABASE_URL = "https://drhcaexncpnkcrrnrany.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_kMQ6A1JYHdrmEZXGLv_KcA_9vn6XDsZ";
+/* SUPABASE CONNECTION */
+const SUPABASE_URL =
+ "https://drhcaexncpnkcrrnrany.supabase.co";
+
+const SUPABASE_KEY =
+ "sb_publishable_kMQ6A1JYHdrmEZXGLv_KcA_9vn6XDsZ";
 
 const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
+ SUPABASE_URL,
+ SUPABASE_KEY
 );
 
-let loginRole = "admin";
 let currentUser = null;
 let currentProfile = null;
+let isAdmin = false;
 
 const $ = id => document.getElementById(id);
 
-function showMessage(id, message, success=false) {
-  const el = $(id);
-  if (!el) return;
-  el.textContent = message;
-  el.style.color = success ? "#16834a" : "#c0392b";
+function safe(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
 }
 
-function showScreen(screen) {
-  ["loginScreen","requestScreen","resetScreen","app"].forEach(id => {
-    $(id).classList.add("hidden");
-  });
-  $(screen).classList.remove("hidden");
+function statusBadge(status){
+ const s = String(status || "unverified");
+ const good = s === "verified" || s === "available";
+
+ return `<span class="status ${good ? "good" : ""}">
+  ${safe(s)}
+ </span>`;
 }
 
-function clean(value) {
-  return String(value || "").trim();
+function showMessage(id,text){
+ $(id).textContent = text;
+ $(id).classList.remove("hidden");
 }
 
-/* LOGIN MODE */
-$("adminMode").addEventListener("click", () => {
-  loginRole = "admin";
-  $("adminMode").classList.add("active");
-  $("customerMode").classList.remove("active");
-});
-
-$("customerMode").addEventListener("click", () => {
-  loginRole = "customer";
-  $("customerMode").classList.add("active");
-  $("adminMode").classList.remove("active");
-});
-
-/* LOGIN */
-$("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const email = clean($("email").value).toLowerCase();
-  const password = $("password").value;
-
-  if (!email || !password) {
-    showMessage("loginMessage","Email and password are required.");
-    return;
-  }
-
-  $("loginBtn").disabled = true;
-  $("loginBtn").textContent = "Signing in...";
-
-  try {
-    const {data,error} = await db.auth.signInWithPassword({
-      email,
-      password
-    });
-
-    if (error) throw error;
-
-    currentUser = data.user;
-
-    const {data:profile,error:profileError} = await db
-      .from("profiles")
-      .select("role,organization_id,must_change_password")
-      .eq("id",currentUser.id)
-      .maybeSingle();
-
-    if (profileError) throw profileError;
-
-    if (!profile) {
-      await db.auth.signOut();
-      throw new Error("Your user profile was not found. Contact your administrator.");
-    }
-
-    currentProfile = profile;
-
-    const isAdmin = profile.role === "super_admin";
-
-    if (loginRole === "admin" && !isAdmin) {
-      await db.auth.signOut();
-      throw new Error("This account is not a Super Admin account.");
-    }
-
-    if (loginRole === "customer" && isAdmin) {
-      await db.auth.signOut();
-      throw new Error("Please select Admin Login for this account.");
-    }
-
-    if (profile.must_change_password) {
-      showScreen("resetScreen");
-      showMessage("resetMessage","Please set a new password to continue.",true);
-      return;
-    }
-
-    openWorkspace();
-
-  } catch(error) {
-    showMessage("loginMessage",error.message || "Login failed.");
-  } finally {
-    $("loginBtn").disabled = false;
-    $("loginBtn").textContent = "Sign In";
-  }
-});
-
-/* OPEN WORKSPACE */
-function openWorkspace() {
-  showScreen("app");
-
-  $("userChip").textContent =
-    currentUser.email + " | " + currentProfile.role;
-
-  $("adminNav").classList.toggle(
-    "hidden",
-    currentProfile.role !== "super_admin"
-  );
-
-  navigate("overview");
-
-  if (currentProfile.role === "super_admin") {
-    loadRequests();
-  }
+function hideMessage(id){
+ $(id).classList.add("hidden");
 }
 
-/* PAGE NAVIGATION */
-function navigate(page) {
-  document.querySelectorAll(".page").forEach(el => {
-    el.classList.remove("active");
-  });
+/* LOGIN SCREEN */
+function showLogin(text=""){
+ $("app").classList.add("hidden");
+ $("loginPage").classList.remove("hidden");
 
-  const target = $("page-" + page);
-  if (!target) return;
-
-  target.classList.add("active");
-
-  document.querySelectorAll(".nav-btn").forEach(btn => {
-    btn.classList.toggle("active",btn.dataset.page === page);
-  });
-
-  const titles = {
-    overview:"Dashboard Overview",
-    verification:"VOB Verification",
-    patients:"Patient Management",
-    claims:"Claims Management",
-    denials:"Denial Management",
-    authorizations:"Prior Authorizations",
-    calling:"AI Calling Assistant",
-    team:"Team Management",
-    reports:"Reports & Analytics",
-    settings:"Company Settings",
-    admin:"Super Admin"
-  };
-
-  $("pageTitle").textContent = titles[page] || "VOBNEXA";
+ if(text){
+  $("loginMessage").textContent = text;
+  $("loginMessage").classList.remove("hidden");
+ }else{
+  hideMessage("loginMessage");
+ }
 }
 
-document.querySelectorAll("[data-page]").forEach(btn => {
-  btn.addEventListener("click",() => {
-    navigate(btn.dataset.page);
-  });
-});
+/* SHOW APPLICATION */
+function showApp(){
+ $("loginPage").classList.add("hidden");
+ $("app").classList.remove("hidden");
 
-/* COMPANY ACCESS REQUEST SCREEN */
-$("requestAccessBtn").addEventListener("click",() => {
-  $("requestForm").reset();
-  showMessage("requestMessageStatus","");
-  showScreen("requestScreen");
-});
+ $("userLabel").textContent = currentUser.email;
+ $("accountEmail").textContent =
+  "Email: " + currentUser.email;
 
-$("backToLoginBtn").addEventListener("click",() => {
-  showScreen("loginScreen");
-});
+ $("accountRole").textContent =
+  "Role: " + (currentProfile?.role || "customer");
 
-/* VALIDATE AND SUBMIT REQUEST */
-$("requestForm").addEventListener("submit",async event => {
-  event.preventDefault();
-
-  const request = {
-    company_name:clean($("companyName").value),
-    contact_person:clean($("contactPerson").value),
-    business_email:clean($("businessEmail").value).toLowerCase(),
-    phone:clean($("companyPhone").value),
-    company_type:clean($("companyType").value),
-    message:clean($("requestMessage").value),
-    status:"pending"
-  };
-
-  const required = [
-    request.company_name,
-    request.contact_person,
-    request.business_email,
-    request.phone,
-    request.company_type,
-    request.message
-  ];
-
-  if (required.some(value => !value)) {
-    showMessage("requestMessageStatus","Please complete all six required fields.");
-    return;
-  }
-
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  if (!emailPattern.test(request.business_email)) {
-    showMessage("requestMessageStatus","Please enter a valid business email.");
-    return;
-  }
-
-  if (!/^[+0-9().\-\s]{7,30}$/.test(request.phone)) {
-    showMessage("requestMessageStatus","Please enter a valid phone number.");
-    return;
-  }
-
-  const submit = $("requestSubmitBtn");
-  submit.disabled = true;
-  submit.textContent = "Submitting...";
-
-  try {
-    const {error} = await db
-      .from("company_access_requests")
-      .insert([request]);
-
-    if (error) throw error;
-
-    $("requestForm").reset();
-
-    showMessage(
-      "requestMessageStatus",
-      "Your company request has been submitted successfully. Status: Pending.",
-      true
-    );
-
-  } catch(error) {
-    showMessage(
-      "requestMessageStatus",
-      error.message || "Unable to submit request."
-    );
-  } finally {
-    submit.disabled = false;
-    submit.textContent = "Submit Company Request";
-  }
-});
-
-/* FORGOT PASSWORD */
-$("forgotBtn").addEventListener("click",async () => {
-  const email = clean($("email").value).toLowerCase();
-
-  if (!email) {
-    showMessage("loginMessage","Enter your email address first.");
-    return;
-  }
-
-  try {
-    const {error} = await db.auth.resetPasswordForEmail(email,{
-      redirectTo:"https://moonghulammujtabamughal-gif.github.io/vobnexa/"
-    });
-
-    if (error) throw error;
-
-    showMessage("loginMessage","Password reset email sent. Check your inbox.",true);
-  } catch(error) {
-    showMessage("loginMessage",error.message);
-  }
-});
-
-/* PASSWORD UPDATE */
-$("resetForm").addEventListener("submit",async event => {
-  event.preventDefault();
-
-  const password = $("newPassword").value;
-
-  if (password.length < 8) {
-    showMessage("resetMessage","Password must contain at least 8 characters.");
-    return;
-  }
-
-  try {
-    const {error} = await db.auth.updateUser({
-      password:password
-    });
-
-    if (error) throw error;
-
-    const {error:profileError} = await db
-      .from("profiles")
-      .update({must_change_password:false})
-      .eq("id",currentUser.id);
-
-    if (profileError) throw profileError;
-
-    currentProfile.must_change_password = false;
-    showMessage("resetMessage","Password updated successfully.",true);
-
-    openWorkspace();
-
-  } catch(error) {
-    showMessage("resetMessage",error.message);
-  }
-});
-
-/* SUPER ADMIN: LOAD REQUESTS */
-async function loadRequests() {
-  if (!currentProfile || currentProfile.role !== "super_admin") return;
-
-  $("adminMessage").textContent = "Loading requests...";
-
-  try {
-    const {data,error} = await db
-      .from("company_access_requests")
-      .select("*")
-      .order("id",{ascending:false});
-
-    if (error) throw error;
-
-    const body = $("requestsTableBody");
-    body.innerHTML = "";
-
-    if (!data || data.length === 0) {
-      body.innerHTML =
-        '<tr><td colspan="7">No company requests found.</td></tr>';
-    } else {
-      data.forEach(item => {
-        const tr = document.createElement("tr");
-
-        [
-          item.company_name,
-          item.contact_person,
-          item.business_email,
-          item.phone,
-          item.company_type,
-          item.message,
-          item.status
-        ].forEach(value => {
-          const td = document.createElement("td");
-          td.textContent = value || "";
-          tr.appendChild(td);
-        });
-
-        body.appendChild(tr);
-      });
-    }
-
-    $("adminMessage").textContent = "Requests loaded successfully.";
-
-  } catch(error) {
-    $("adminMessage").textContent =
-      "Unable to load requests: " + error.message;
-  }
+ $("adminMenu").classList.toggle("hidden",!isAdmin);
+ $("requestStat").classList.toggle("hidden",!isAdmin);
 }
 
-$("refreshRequestsBtn").addEventListener("click",loadRequests);
+/* AUTHENTICATION */
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
 
-/* LOGOUT */
-$("logoutBtn").addEventListener("click",async () => {
+ $("loginMessage").textContent = "Signing in...";
+ $("loginMessage").classList.remove("hidden");
+
+ const email = $("email").value.trim();
+ const password = $("password").value;
+
+ const {data,error} = await db.auth.signInWithPassword({
+  email,
+  password
+ });
+
+ if(error){
+  $("loginMessage").textContent = error.message;
+  return;
+ }
+
+ await loadUser(data.user);
+});
+
+/* LOAD USER PROFILE */
+async function loadUser(user){
+ currentUser = user;
+
+ const {data:profile,error} = await db
+  .from("profiles")
+  .select("*")
+  .eq("id",user.id)
+  .maybeSingle();
+
+ if(error || !profile){
   await db.auth.signOut();
   currentUser = null;
+  showLogin(
+   "Profile not found. Please contact your administrator."
+  );
+  return;
+ }
+
+ currentProfile = profile;
+ isAdmin = profile.role === "super_admin";
+
+ showApp();
+ openPage("dashboard");
+ await loadDashboard();
+}
+
+/* LOGOUT */
+async function logout(){
+ await db.auth.signOut();
+
+ currentUser = null;
+ currentProfile = null;
+ isAdmin = false;
+
+ showLogin();
+}
+
+$("logoutBtn").addEventListener("click",logout);
+$("accountLogout").addEventListener("click",logout);
+
+/* PASSWORD RESET */
+$("forgotPassword").addEventListener("click",async e=>{
+ e.preventDefault();
+
+ const email = $("email").value.trim();
+
+ if(!email){
+  showMessage(
+   "loginMessage",
+   "Enter your email address first."
+  );
+  return;
+ }
+
+ const {error} = await db.auth.resetPasswordForEmail(
+  email,
+  {
+   redirectTo:location.origin + location.pathname
+  }
+ );
+
+ $("loginMessage").textContent = error
+  ? error.message
+  : "Password reset email requested. Check your inbox.";
+
+ $("loginMessage").classList.remove("hidden");
+});
+
+/* NAVIGATION */
+function openPage(page){
+ if(page==="requests" && !isAdmin) return;
+
+ document.querySelectorAll(".page").forEach(p=>{
+  p.classList.add("hidden");
+ });
+
+ $("page-"+page).classList.remove("hidden");
+
+ document.querySelectorAll(".nav-btn[data-page]").forEach(b=>{
+  b.classList.toggle(
+   "active",
+   b.dataset.page===page
+  );
+ });
+
+ $("sidebar").classList.remove("open");
+
+ if(page==="payers") loadPayers();
+ if(page==="payerids") loadPayerIds();
+ if(page==="states") loadStates();
+ if(page==="sources") loadSources();
+ if(page==="requests" && isAdmin) loadRequests();
+}
+
+document.querySelectorAll(".nav-btn[data-page]").forEach(b=>{
+ b.addEventListener("click",()=>{
+  openPage(b.dataset.page);
+ });
+});
+
+$("menuBtn").addEventListener("click",()=>{
+ $("sidebar").classList.toggle("open");
+});
+
+/* DASHBOARD */
+async function loadDashboard(){
+
+ const payerResult = await db
+  .from("payers")
+  .select("id,payer_name,payer_type,verification_status")
+  .order("payer_name");
+
+ if(!payerResult.error){
+  const rows = payerResult.data || [];
+
+  $("payerCount").textContent = rows.length;
+
+  $("recentPayers").innerHTML = rows.slice(0,5).map(p=>`
+   <tr>
+    <td>${safe(p.payer_name)}</td>
+    <td>${safe(p.payer_type)}</td>
+    <td>${statusBadge(p.verification_status)}</td>
+   </tr>
+  `).join("") ||
+  `<tr><td colspan="3">No payer records.</td></tr>`;
+
+ }else{
+  $("payerCount").textContent = "—";
+  $("recentPayers").innerHTML =
+   `<tr><td colspan="3">Directory access unavailable.</td></tr>`;
+ }
+
+ const ids = await db
+  .from("payer_ids")
+  .select("id");
+
+ $("idCount").textContent =
+  ids.error ? "—" : ids.data.length;
+
+ const sources = await db
+  .from("data_sources")
+  .select("id");
+
+ $("sourceCount").textContent =
+  sources.error ? "—" : sources.data.length;
+
+ if(isAdmin){
+  const req = await db
+   .from("company_access_requests")
+   .select("id",{count:"exact",head:true});
+
+  $("requestCount").textContent =
+   req.error ? "—" : req.count;
+ }
+}
+
+/* PAYER DIRECTORY */
+async function loadPayers(){
+ $("payerTable").innerHTML =
+  `<tr><td colspan="5">Loading...</td></tr>`;
+
+ hideMessage("payerMessage");
+
+ const {data,error} = await db
+  .from("payers")
+  .select(`
+   id,
+   payer_name,
+   payer_type,
+   website,
+   provider_portal_url,
+   verification_status
+  `)
+  .order("payer_name");
+
+ if(error){
+  $("payerTable").innerHTML = "";
+  showMessage(
+   "payerMessage",
+   "Payer directory could not be loaded: "+error.message
+  );
+  return;
+ }
+
+ if(!data.length){
+  $("payerTable").innerHTML = "";
+  showMessage("payerMessage","No payer records found.");
+  return;
+ }
+
+ $("payerTable").innerHTML = data.map(p=>`
+  <tr>
+   <td><strong>${safe(p.payer_name)}</strong></td>
+   <td>${safe(p.payer_type)}</td>
+   <td>
+    ${p.website
+     ? `<a href="${safe(p.website)}" target="_blank" rel="noopener">Official Website ↗</a>`
+     : "—"}
+   </td>
+   <td>
+    ${p.provider_portal_url
+     ? `<a href="${safe(p.provider_portal_url)}" target="_blank" rel="noopener">Provider Portal ↗</a>`
+     : "—"}
+   </td>
+   <td>${statusBadge(p.verification_status)}</td>
+  </tr>
+ `).join("");
+}
+
+/* PAYER IDS */
+async function loadPayerIds(){
+ $("payerIdTable").innerHTML = "";
+ hideMessage("payerIdMessage");
+
+ const {data,error} = await db
+  .from("payer_ids")
+  .select(`
+   id,
+   clearinghouse,
+   payer_identifier,
+   transaction_type,
+   last_verified_at,
+   payers(payer_name)
+  `)
+  .order("created_at");
+
+ if(error){
+  showMessage(
+   "payerIdMessage",
+   "Payer IDs could not be loaded: "+error.message
+  );
+  return;
+ }
+
+ if(!data.length){
+  showMessage(
+   "payerIdMessage",
+   "No payer ID records available yet."
+  );
+  return;
+ }
+
+ $("payerIdTable").innerHTML = data.map(x=>`
+  <tr>
+   <td>${safe(x.payers?.payer_name)}</td>
+   <td>${safe(x.clearinghouse)}</td>
+   <td>${safe(x.payer_identifier)}</td>
+   <td>${safe(x.transaction_type)}</td>
+   <td>
+    ${x.last_verified_at
+     ? safe(new Date(x.last_verified_at).toLocaleDateString())
+     : "Not verified"}
+   </td>
+  </tr>
+ `).join("");
+}
+
+/* STATE COVERAGE */
+async function loadStates(){
+ $("stateTable").innerHTML = "";
+ hideMessage("stateMessage");
+
+ const {data,error} = await db
+  .from("payer_states")
+  .select(`
+   id,
+   state_code,
+   availability_status,
+   last_verified_at,
+   payers(payer_name)
+  `)
+  .order("state_code");
+
+ if(error){
+  showMessage(
+   "stateMessage",
+   "State records could not be loaded: "+error.message
+  );
+  return;
+ }
+
+ if(!data.length){
+  showMessage(
+   "stateMessage",
+   "No state availability records have been added yet."
+  );
+  return;
+ }
+
+ $("stateTable").innerHTML = data.map(x=>`
+  <tr>
+   <td>${safe(x.payers?.payer_name)}</td>
+   <td>${safe(x.state_code)}</td>
+   <td>${statusBadge(x.availability_status)}</td>
+   <td>
+    ${x.last_verified_at
+     ? safe(new Date(x.last_verified_at).toLocaleDateString())
+     : "Not verified"}
+   </td>
+  </tr>
+ `).join("");
+}
+
+/* DATA SOURCES */
+async function loadSources(){
+ $("sourceTable").innerHTML =
+  `<tr><td colspan="4">Loading...</td></tr>`;
+
+ const {data,error} = await db
+  .from("data_sources")
+  .select(`
+   id,
+   source_name,
+   source_url,
+   source_type,
+   verification_status
+  `)
+  .order("source_name");
+
+ if(error){
+  $("sourceTable").innerHTML =
+   `<tr><td colspan="4">${safe(error.message)}</td></tr>`;
+  return;
+ }
+
+ $("sourceTable").innerHTML = (data || []).map(s=>`
+  <tr>
+   <td><strong>${safe(s.source_name)}</strong></td>
+   <td>${safe(s.source_type)}</td>
+   <td>
+    ${s.source_url
+     ? `<a href="${safe(s.source_url)}" target="_blank" rel="noopener">Open Source ↗</a>`
+     : "—"}
+   </td>
+   <td>${statusBadge(s.verification_status)}</td>
+  </tr>
+ `).join("") ||
+ `<tr><td colspan="4">No sources registered.</td></tr>`;
+}
+
+/* COMPANY ACCESS REQUESTS */
+async function loadRequests(){
+ if(!isAdmin) return;
+
+ $("requestTable").innerHTML =
+  `<tr><td colspan="6">Loading...</td></tr>`;
+
+ hideMessage("requestMessage");
+
+ const {data,error} = await db
+  .from("company_access_requests")
+  .select(`
+   id,
+   company_name,
+   contact_person,
+   business_email,
+   phone,
+   company_type,
+   status
+  `)
+  .order("id",{ascending:false});
+
+ if(error){
+  $("requestTable").innerHTML = "";
+  showMessage(
+   "requestMessage",
+   "Requests could not be loaded: "+error.message
+  );
+  return;
+ }
+
+ if(!data.length){
+  $("requestTable").innerHTML = "";
+  showMessage(
+   "requestMessage",
+   "No company requests found."
+  );
+  return;
+ }
+
+ $("requestTable").innerHTML = data.map(r=>`
+  <tr>
+   <td>${safe(r.company_name)}</td>
+   <td>${safe(r.contact_person)}</td>
+   <td>${safe(r.business_email)}</td>
+   <td>${safe(r.phone)}</td>
+   <td>${safe(r.company_type)}</td>
+   <td>${statusBadge(r.status)}</td>
+  </tr>
+ `).join("");
+}
+
+/* RESTORE LOGIN SESSION */
+async function init(){
+ const {data,error} = await db.auth.getSession();
+
+ if(error){
+  showLogin("Could not restore session. Please log in.");
+  return;
+ }
+
+ if(data.session){
+  await loadUser(data.session.user);
+ }else{
+  showLogin();
+ }
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){
+  currentUser = null;
   currentProfile = null;
-  showScreen("loginScreen");
+  isAdmin = false;
+  showLogin();
+ }
 });
 
-/* DEMO NOTICE */
-function demoNotice() {
-  alert("This module is currently a UI prototype. Database functionality is not connected yet.");
-}
-
-/* SAMPLE CALLING SCRIPT */
-function makeScript() {
-  const purpose = clean($("callPurpose").value);
-
-  if (!purpose) {
-    alert("Please enter the purpose of the call.");
-    return;
-  }
-
-  $("scriptResult").textContent =
-    "Hello, this is a representative calling to verify insurance benefits. " +
-    "We would like to confirm: " + purpose +
-    ". Could you please assist us with the relevant policy information?";
-}
-
-/* AUTH SESSION RESTORE */
-async function restoreSession() {
-  try {
-    const {data,error} = await db.auth.getSession();
-
-    if (error) throw error;
-
-    if (data.session) {
-      currentUser = data.session.user;
-
-      const {data:profile,error:profileError} = await db
-        .from("profiles")
-        .select("role,organization_id,must_change_password")
-        .eq("id",currentUser.id)
-        .maybeSingle();
-
-      if (profileError) throw profileError;
-
-      if (!profile) {
-        await db.auth.signOut();
-        return;
-      }
-
-      currentProfile = profile;
-
-      if (profile.must_change_password) {
-        showScreen("resetScreen");
-      } else {
-        openWorkspace();
-      }
-    }
-  } catch(error) {
-    console.error("Session restore error:",error);
-  }
-}
-
-db.auth.onAuthStateChange((event,session) => {
-  if (event === "PASSWORD_RECOVERY") {
-    showScreen("resetScreen");
-  }
-});
-
-restoreSession();
+init();
 </script>
+
 </body>
 </html>
