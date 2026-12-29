@@ -327,31 +327,48 @@ th {background:#f4f7fb}
   </div>
 </section>
 
+
 <!-- ACCESS REQUEST -->
 <section id="requestScreen" class="login-screen hidden">
   <div class="login-card">
     <div class="logo">VOB<span>NEXA</span></div>
+
     <h3>Request Company Access</h3>
+
     <form id="requestForm">
       <div class="field">
         <label>Company Name</label>
-        <input required placeholder="Company name">
+        <input name="company_name" id="companyName"
+          required placeholder="Company name">
       </div>
+
       <div class="field">
         <label>Business Email</label>
-        <input type="email" required placeholder="Business email">
+        <input name="business_email" id="businessEmail"
+          type="email" required placeholder="Business email">
       </div>
+
       <div class="field">
         <label>Contact Person</label>
-        <input required placeholder="Full name">
+        <input name="contact_person" id="contactPerson"
+          required placeholder="Full name">
       </div>
+
       <div class="field">
         <label>Message</label>
-        <textarea placeholder="Tell us about your company"></textarea>
+        <textarea name="message" id="companyMessage"
+          placeholder="Tell us about your company"></textarea>
       </div>
-      <button class="primary-btn" type="submit">Submit Request</button>
+
+      <button class="primary-btn" type="submit">
+        Submit Request
+      </button>
     </form>
-    <button class="text-btn" id="backLogin">Back to Login</button>
+
+    <button class="text-btn" id="backLogin">
+      Back to Login
+    </button>
+
     <p id="requestMessage"></p>
   </div>
 </section>
