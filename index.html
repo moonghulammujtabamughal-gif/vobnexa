@@ -4,9 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VOBNEXA | Healthcare Workspace</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 :root {
   --navy:#102b50;
@@ -27,7 +25,6 @@ body {
 button,input,textarea,select {font:inherit}
 button {cursor:pointer}
 .hidden {display:none!important}
-
 .login-screen {
   min-height:100vh;
   display:flex;
@@ -38,9 +35,9 @@ button {cursor:pointer}
 }
 .login-card {
   width:100%;
-  max-width:420px;
+  max-width:460px;
   background:white;
-  padding:32px;
+  padding:30px;
   border-radius:18px;
   box-shadow:0 15px 45px #061b3440;
 }
@@ -56,9 +53,9 @@ button {cursor:pointer}
   text-align:center;
   color:var(--muted);
   font-size:13px;
-  margin-bottom:28px;
+  margin-bottom:24px;
 }
-.field {margin-bottom:16px}
+.field {margin-bottom:15px}
 .field label {
   display:block;
   font-size:13px;
@@ -71,8 +68,10 @@ button {cursor:pointer}
   border:1px solid var(--border);
   border-radius:9px;
   outline:none;
+  background:white;
 }
-.field input:focus,.field textarea:focus {
+.field textarea {min-height:90px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus {
   border-color:var(--blue);
 }
 .primary-btn {
@@ -90,14 +89,32 @@ button {cursor:pointer}
   border:0;
   background:none;
   color:var(--blue);
-  padding:12px 0;
+  padding:10px 0;
 }
 .login-links {
   display:flex;
   justify-content:space-between;
-  margin-top:12px;
   flex-wrap:wrap;
   gap:8px;
+  margin-top:12px;
+}
+.role-buttons {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin:15px 0;
+}
+.role-buttons button {
+  padding:11px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:#f7faff;
+  color:var(--navy);
+  font-weight:bold;
+}
+.role-buttons button.active {
+  background:#dceeff;
+  border-color:var(--blue);
 }
 .message {
   font-size:13px;
@@ -260,8 +277,6 @@ th {background:#f4f7fb}
   border-radius:15px;
   font-size:11px;
 }
-.mobile-menu {display:none}
-
 @media(max-width:850px) {
   .sidebar {
     position:relative;
@@ -280,10 +295,8 @@ th {background:#f4f7fb}
 }
 </style>
 </head>
-
 <body>
-
-<!-- LOGIN -->
+<!-- LOGIN SCREEN -->
 <section id="loginScreen" class="login-screen">
   <div class="login-card">
     <div class="logo">VOB<span>NEXA</span></div>
@@ -295,32 +308,82 @@ th {background:#f4f7fb}
       Secure account authentication powered by Supabase.
     </div>
 
+    <div class="role-buttons">
+      <button type="button" class="active" id="adminMode">Admin Login</button>
+      <button type="button" id="customerMode">Customer Login</button>
+    </div>
+
     <form id="loginForm">
       <div class="field">
         <label>Email Address</label>
-        <input id="email" type="email"
-          placeholder="Enter email" autocomplete="username" required>
+        <input id="email" type="email" placeholder="Enter email"
+          autocomplete="username" required>
       </div>
-
       <div class="field">
         <label>Password</label>
-        <input id="password" type="password"
-          placeholder="Enter password"
+        <input id="password" type="password" placeholder="Enter password"
           autocomplete="current-password" required>
       </div>
-
-      <button class="primary-btn" id="loginBtn" type="submit">
-        Sign In
-      </button>
+      <button class="primary-btn" id="loginBtn" type="submit">Sign In</button>
     </form>
 
     <div class="login-links">
-      <button class="text-btn" id="forgotBtn" type="button">
-        Forgot Password?
-      </button>
+      <button class="text-btn" id="forgotBtn" type="button">Forgot Password?</button>
+      <button class="text-btn" id="requestAccessBtn" type="button">Request Company Access</button>
     </div>
-
     <p id="loginMessage" class="message" role="status"></p>
+  </div>
+</section>
+
+<!-- COMPANY ACCESS REQUEST -->
+<section id="requestScreen" class="login-screen hidden">
+  <div class="login-card">
+    <div class="logo">VOB<span>NEXA</span></div>
+    <h3>Request Company Access</h3>
+    <p class="subtitle">All fields are required to submit your request.</p>
+
+    <form id="requestForm">
+      <div class="field">
+        <label>Company Name *</label>
+        <input id="companyName" maxlength="150" required>
+      </div>
+      <div class="field">
+        <label>Contact Person *</label>
+        <input id="contactPerson" maxlength="120" required>
+      </div>
+      <div class="field">
+        <label>Business Email *</label>
+        <input id="businessEmail" type="email" maxlength="254" required>
+      </div>
+      <div class="field">
+        <label>Phone Number *</label>
+        <input id="companyPhone" type="tel" maxlength="30"
+          placeholder="Enter business phone number" required>
+      </div>
+      <div class="field">
+        <label>Company Type *</label>
+        <select id="companyType" required>
+          <option value="">Select company type</option>
+          <option value="Medical Billing Company">Medical Billing Company</option>
+          <option value="Healthcare Provider">Healthcare Provider</option>
+          <option value="Dental Practice">Dental Practice</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Message / Additional Details *</label>
+        <textarea id="requestMessage" maxlength="2000"
+          placeholder="Tell us about your company and requirements" required></textarea>
+      </div>
+      <button class="primary-btn" id="requestSubmitBtn" type="submit">
+        Submit Company Request
+      </button>
+    </form>
+
+    <button class="text-btn" id="backToLoginBtn" type="button">
+      Back to Login
+    </button>
+    <p id="requestMessageStatus" class="message" role="status"></p>
   </div>
 </section>
 
@@ -329,28 +392,21 @@ th {background:#f4f7fb}
   <div class="login-card">
     <div class="logo">VOB<span>NEXA</span></div>
     <h3>Update Your Password</h3>
-
     <form id="resetForm">
       <div class="field">
         <label>New Password</label>
-        <input id="newPassword" type="password"
-          minlength="8" required>
+        <input id="newPassword" type="password" minlength="8" required>
       </div>
-      <button class="primary-btn" type="submit">
-        Update Password
-      </button>
+      <button class="primary-btn" type="submit">Update Password</button>
     </form>
-
     <p id="resetMessage" class="message"></p>
   </div>
 </section>
 
 <!-- APPLICATION -->
 <div id="app" class="hidden">
-
 <aside class="sidebar">
   <div class="logo">VOB<span>NEXA</span></div>
-
   <div class="nav-label">Workspace</div>
   <button class="nav-btn active" data-page="overview">▦ Dashboard</button>
   <button class="nav-btn" data-page="verification">✓ VOB Verification</button>
@@ -365,321 +421,353 @@ th {background:#f4f7fb}
   <button class="nav-btn" data-page="reports">▥ Reports & Analytics</button>
   <button class="nav-btn" data-page="settings">⚙ Company Settings</button>
   <button class="nav-btn hidden" id="adminNav" data-page="admin">♛ Super Admin</button>
-
   <button class="nav-btn logout" id="logoutBtn">Log Out</button>
 </aside>
 
 <main class="main">
-  <header class="topbar">
-    <h1 id="pageTitle">Dashboard Overview</h1>
-    <div class="user-chip" id="userChip">VOBNEXA Workspace</div>
-  </header>
+<header class="topbar">
+  <h1 id="pageTitle">Dashboard Overview</h1>
+  <div class="user-chip" id="userChip">VOBNEXA Workspace</div>
+</header>
 
-  <section class="page active" id="page-overview">
-    <div class="welcome">
-      <h2>Welcome to VOBNEXA</h2>
-      <p>Your Healthcare Benefits Verification Workspace</p>
+<section class="page active" id="page-overview">
+  <div class="welcome">
+    <h2>Welcome to VOBNEXA</h2>
+    <p>Your Healthcare Benefits Verification Workspace</p>
+  </div>
+  <div class="warning">
+    Prototype workspace. Patient, claim and insurance records
+    are not yet connected to a secure database.
+  </div>
+  <div class="stats">
+    <div class="stat"><small>Total Patients</small><h2>--</h2><small>Database pending</small></div>
+    <div class="stat"><small>VOB Requests</small><h2>--</h2><small>Database pending</small></div>
+    <div class="stat"><small>Claims</small><h2>--</h2><small>Database pending</small></div>
+    <div class="stat"><small>Pending Tasks</small><h2>--</h2><small>Database pending</small></div>
+  </div>
+  <div class="panel">
+    <h3>Workspace Modules</h3>
+    <div class="module-grid">
+      <button class="module" data-page="verification">✓ VOB Verification<small>Insurance eligibility</small></button>
+      <button class="module" data-page="patients">♙ Patients<small>Patient management</small></button>
+      <button class="module" data-page="claims">▤ Claims<small>Claims tracking</small></button>
+      <button class="module" data-page="denials">⚑ Denials<small>Denial follow-up</small></button>
+      <button class="module" data-page="authorizations">▣ Authorizations<small>Authorization tracking</small></button>
+      <button class="module" data-page="reports">▥ Reports<small>Business analytics</small></button>
     </div>
+  </div>
+</section>
 
-    <div class="warning">
-      Prototype workspace. Patient, claim and insurance records
-      are not yet connected to a secure database.
+<section class="page" id="page-verification">
+  <div class="panel">
+    <h3>Benefits Verification</h3>
+    <p>Verification information entry preview.</p>
+    <div class="form-grid">
+      <input placeholder="Patient Reference ID">
+      <input placeholder="Insurance Provider">
+      <input placeholder="Member ID">
+      <input placeholder="Group Number">
+      <input type="date" aria-label="Effective Date">
+      <input type="date" aria-label="Termination Date">
+      <select><option value="">Network Status</option><option>In Network</option><option>Out of Network</option></select>
+      <input placeholder="Copayment per visit">
+      <input placeholder="Deductible Amount">
+      <input placeholder="Deductible Met">
+      <input placeholder="Deductible Remaining">
+      <select><option value="">Prior Authorization?</option><option>Yes</option><option>No</option></select>
+      <input placeholder="Visit Limit">
+      <select><option value="">Member Active?</option><option>Active</option><option>Inactive</option></select>
     </div>
+    <p><span class="status">Database not connected</span></p>
+    <button class="action-btn" onclick="demoNotice()">Save Verification</button>
+  </div>
+</section>
 
-    <div class="stats">
-      <div class="stat"><small>Total Patients</small><h2>--</h2><small>Database pending</small></div>
-      <div class="stat"><small>VOB Requests</small><h2>--</h2><small>Database pending</small></div>
-      <div class="stat"><small>Claims</small><h2>--</h2><small>Database pending</small></div>
-      <div class="stat"><small>Pending Tasks</small><h2>--</h2><small>Database pending</small></div>
+<section class="page" id="page-patients">
+  <div class="panel">
+    <h3>Patient Management</h3>
+    <div class="form-grid">
+      <input placeholder="Patient Reference">
+      <input placeholder="Patient Name">
+      <input type="date" aria-label="Date of Birth">
+      <input placeholder="Insurance Provider">
     </div>
+    <button class="action-btn" onclick="demoNotice()">Add Patient</button>
+    <p><span class="status">Database not connected</span></p>
+  </div>
+</section>
 
-    <div class="panel">
-      <h3>Workspace Modules</h3>
-      <div class="module-grid">
-        <button class="module" data-page="verification">✓ VOB Verification<small>Insurance eligibility</small></button>
-        <button class="module" data-page="patients">♙ Patients<small>Patient management</small></button>
-        <button class="module" data-page="claims">▤ Claims<small>Claims tracking</small></button>
-        <button class="module" data-page="denials">⚑ Denials<small>Denial follow-up</small></button>
-        <button class="module" data-page="authorizations">▣ Authorizations<small>Authorization tracking</small></button>
-        <button class="module" data-page="reports">▥ Reports<small>Business analytics</small></button>
-      </div>
+<section class="page" id="page-claims">
+  <div class="panel">
+    <h3>Claims Management</h3>
+    <div class="form-grid">
+      <input placeholder="Claim Reference">
+      <input placeholder="Patient Reference">
+      <input placeholder="Claim Amount">
+      <select><option value="">Claim Status</option><option>Submitted</option><option>Pending</option><option>Paid</option></select>
     </div>
-  </section>
+    <button class="action-btn" onclick="demoNotice()">Create Claim</button>
+    <p><span class="status">Database not connected</span></p>
+  </div>
+</section>
 
-  <section class="page" id="page-verification">
-    <div class="panel">
-      <h3>Benefits Verification</h3>
-      <p>Verification information entry preview.</p>
-      <div class="form-grid">
-        <input placeholder="Patient Reference ID">
-        <input placeholder="Insurance Provider">
-        <input placeholder="Member ID">
-        <input placeholder="Group Number">
-        <input placeholder="Effective Date" type="date">
-        <input placeholder="Termination Date" type="date">
-        <select><option>Network Status</option><option>In Network</option><option>Out of Network</option></select>
-        <input placeholder="Copayment per visit">
-        <input placeholder="Deductible Amount">
-        <input placeholder="Deductible Met">
-        <input placeholder="Deductible Remaining">
-        <select><option>Prior Authorization?</option><option>Yes</option><option>No</option></select>
-        <input placeholder="Visit Limit">
-      </div>
-      <p><span class="status">Database not connected</span></p>
-      <button class="action-btn" onclick="demoNotice()">Save Verification</button>
+<section class="page" id="page-denials">
+  <div class="panel">
+    <h3>Denial Management</h3>
+    <div class="form-grid">
+      <input placeholder="Claim Reference">
+      <input placeholder="Denial Reason">
+      <select><option value="">Follow-up Status</option><option>New</option><option>In Progress</option><option>Resolved</option></select>
+      <input type="date" aria-label="Follow-up Date">
     </div>
-  </section>
+    <button class="action-btn" onclick="demoNotice()">Add Denial Record</button>
+  </div>
+</section>
 
-  <section class="page" id="page-patients">
-    <div class="panel">
-      <h3>Patient Management</h3>
-      <div class="form-grid">
-        <input placeholder="Patient Reference">
-        <input placeholder="Patient Name">
-        <input placeholder="Date of Birth" type="date">
-        <input placeholder="Insurance Provider">
-      </div>
-      <button class="action-btn" onclick="demoNotice()">Add Patient</button>
-      <p><span class="status">Database not connected</span></p>
+<section class="page" id="page-authorizations">
+  <div class="panel">
+    <h3>Prior Authorization</h3>
+    <div class="form-grid">
+      <input placeholder="Patient Reference">
+      <input placeholder="Authorization Number">
+      <input placeholder="Service Name">
+      <select><option value="">Authorization Status</option><option>Pending</option><option>Approved</option><option>Denied</option></select>
+      <input type="date" aria-label="Authorization Date">
     </div>
-  </section>
+    <button class="action-btn" onclick="demoNotice()">Add Authorization</button>
+  </div>
+</section>
 
-  <section class="page" id="page-claims">
-    <div class="panel">
-      <h3>Claims Management</h3>
-      <div class="form-grid">
-        <input placeholder="Claim Reference">
-        <input placeholder="Patient Reference">
-        <input placeholder="Claim Amount">
-        <select><option>Claim Status</option><option>Submitted</option><option>Pending</option><option>Paid</option></select>
-      </div>
-      <button class="action-btn" onclick="demoNotice()">Create Claim</button>
-      <p><span class="status">Database not connected</span></p>
+<section class="page" id="page-calling">
+  <div class="panel">
+    <h3>AI Calling Script Assistant</h3>
+    <p>Create a draft script for insurance verification calls.</p>
+    <div class="field">
+      <label>Purpose of Call</label>
+      <textarea id="callPurpose" placeholder="Describe the information you need to verify"></textarea>
     </div>
-  </section>
+    <button class="action-btn" onclick="makeScript()">Generate Sample Script</button>
+    <div id="scriptResult"></div>
+  </div>
+</section>
 
-  <section class="page" id="page-denials">
-    <div class="panel">
-      <h3>Denial Management</h3>
-      <div class="form-grid">
-        <input placeholder="Claim Reference">
-        <input placeholder="Denial Reason">
-        <select><option>Follow-up Status</option><option>New</option><option>In Progress</option><option>Resolved</option></select>
-        <input placeholder="Follow-up Date" type="date">
-      </div>
-      <button class="action-btn" onclick="demoNotice()">Add Denial Record</button>
+<section class="page" id="page-team">
+  <div class="panel">
+    <h3>Team Management</h3>
+    <p>Staff invitations and role permissions require backend integration.</p>
+    <div class="form-grid">
+      <input placeholder="Staff Name">
+      <input placeholder="Staff Business Email">
+      <select><option value="">Select Role</option><option>Company Admin</option><option>Staff</option></select>
     </div>
-  </section>
+    <button class="action-btn" onclick="demoNotice()">Invite Staff</button>
+  </div>
+</section>
 
-  <section class="page" id="page-authorizations">
-    <div class="panel">
-      <h3>Prior Authorization</h3>
-      <div class="form-grid">
-        <input placeholder="Patient Reference">
-        <input placeholder="Authorization Number">
-        <input placeholder="Service Name">
-        <select><option>Authorization Status</option><option>Pending</option><option>Approved</option><option>Denied</option></select>
-        <input type="date">
-      </div>
-      <button class="action-btn" onclick="demoNotice()">Add Authorization</button>
-    </div>
-  </section>
+<section class="page" id="page-reports">
+  <div class="panel">
+    <h3>Reports & Analytics</h3>
+    <p>Reports will display database information after backend setup.</p>
+    <span class="status">Database connection pending</span>
+  </div>
+</section>
 
-  <section class="page" id="page-calling">
-    <div class="panel">
-      <h3>AI Calling Script Assistant</h3>
-      <p>Create a draft script for insurance verification calls.</p>
-      <div class="field">
-        <label>Purpose of Call</label>
-        <textarea id="callPurpose" placeholder="Describe the information you need to verify"></textarea>
-      </div>
-      <button class="action-btn" onclick="makeScript()">Generate Sample Script</button>
-      <div id="scriptResult"></div>
+<section class="page" id="page-settings">
+  <div class="panel">
+    <h3>Company Settings</h3>
+    <div class="field">
+      <label>Company Name</label>
+      <input placeholder="Company name">
     </div>
-  </section>
+    <div class="field">
+      <label>Business Email</label>
+      <input placeholder="Business email">
+    </div>
+    <button class="action-btn" onclick="demoNotice()">Save Settings</button>
+  </div>
+</section>
 
-  <section class="page" id="page-team">
-    <div class="panel">
-      <h3>Team Management</h3>
-      <p>Staff invitations and role permissions require backend integration.</p>
-      <div class="form-grid">
-        <input placeholder="Staff Name">
-        <input placeholder="Staff Business Email">
-        <select><option>Select Role</option><option>Company Admin</option><option>Staff</option></select>
-      </div>
-      <button class="action-btn" onclick="demoNotice()">Invite Staff</button>
+<section class="page" id="page-admin">
+  <div class="panel">
+    <h3>Super Admin Control Center</h3>
+    <p>Company approval, account creation, suspension and subscription management.</p>
+    <h3>Pending Company Requests</h3>
+    <button class="action-btn" id="refreshRequestsBtn">Refresh Requests</button>
+    <p id="adminMessage" class="message"></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Contact</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Type</th>
+            <th>Message</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="requestsTableBody">
+          <tr><td colspan="7">Requests will appear here.</td></tr>
+        </tbody>
+      </table>
     </div>
-  </section>
-
-  <section class="page" id="page-reports">
-    <div class="panel">
-      <h3>Reports & Analytics</h3>
-      <p>Reports will display database information after backend setup.</p>
-      <span class="status">Database connection pending</span>
-    </div>
-  </section>
-
-  <section class="page" id="page-settings">
-    <div class="panel">
-      <h3>Company Settings</h3>
-      <div class="field">
-        <label>Company Name</label>
-        <input placeholder="Company name">
-      </div>
-      <div class="field">
-        <label>Business Email</label>
-        <input placeholder="Business email">
-      </div>
-      <button class="action-btn" onclick="demoNotice()">Save Settings</button>
-    </div>
-  </section>
-
-  <section class="page" id="page-admin">
-    <div class="panel">
-      <h3>Super Admin Control Center</h3>
-      <p>Company approval, account creation, suspension and subscription management.</p>
-      <p><span class="status">Admin interface preview only</span></p>
-      <button class="action-btn" onclick="demoNotice()">Manage Companies</button>
-    </div>
-  </section>
+  </div>
+</section>
 </main>
 </div>
 
+<!-- PART 3 WILL CONTINUE HERE -->
 <script>
-/* ==========================================
-   VOBNEXA - REAL SUPABASE AUTHENTICATION
-   ========================================== */
+/* VOBNEXA SUPABASE CONFIGURATION */
+const SUPABASE_URL = "https://drhcaexncpnkcrrnrany.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_kMQ6A1JYHdrmEZXGLv_KcA_9vn6XDsZ";
 
-const SUPABASE_URL =
-  "https://drhcaexncpnkcrrnrany.supabase.co";
-
-const SUPABASE_KEY =
-  "sb_publishable_kMQ6A1JYHdrmEZXGLv_KcA_9vn6XDsZ";
-
-const supabaseClient = window.supabase.createClient(
+const db = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_ANON_KEY
 );
 
-const loginScreen = document.getElementById("loginScreen");
-const resetScreen = document.getElementById("resetScreen");
-const app = document.getElementById("app");
-
+let loginRole = "admin";
 let currentUser = null;
-let authReady = false;
+let currentProfile = null;
 
-function setMessage(id, message, color = "#b04444") {
-  const element = document.getElementById(id);
-  if (!element) return;
-  element.textContent = message;
-  element.style.color = color;
+const $ = id => document.getElementById(id);
+
+function showMessage(id, message, success=false) {
+  const el = $(id);
+  if (!el) return;
+  el.textContent = message;
+  el.style.color = success ? "#16834a" : "#c0392b";
 }
 
-function demoNotice() {
-  alert(
-    "This module is a prototype. Database functionality is not connected yet."
-  );
+function showScreen(screen) {
+  ["loginScreen","requestScreen","resetScreen","app"].forEach(id => {
+    $(id).classList.add("hidden");
+  });
+  $(screen).classList.remove("hidden");
 }
 
-/* REAL LOGIN */
-document.getElementById("loginForm").addEventListener(
-  "submit",
-  async function(event) {
-    event.preventDefault();
+function clean(value) {
+  return String(value || "").trim();
+}
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    const button = document.getElementById("loginBtn");
+/* LOGIN MODE */
+$("adminMode").addEventListener("click", () => {
+  loginRole = "admin";
+  $("adminMode").classList.add("active");
+  $("customerMode").classList.remove("active");
+});
 
-    if (!email || !password) {
-      setMessage("loginMessage", "Enter your email and password.");
+$("customerMode").addEventListener("click", () => {
+  loginRole = "customer";
+  $("customerMode").classList.add("active");
+  $("adminMode").classList.remove("active");
+});
+
+/* LOGIN */
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const email = clean($("email").value).toLowerCase();
+  const password = $("password").value;
+
+  if (!email || !password) {
+    showMessage("loginMessage","Email and password are required.");
+    return;
+  }
+
+  $("loginBtn").disabled = true;
+  $("loginBtn").textContent = "Signing in...";
+
+  try {
+    const {data,error} = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    currentUser = data.user;
+
+    const {data:profile,error:profileError} = await db
+      .from("profiles")
+      .select("role,organization_id,must_change_password")
+      .eq("id",currentUser.id)
+      .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    if (!profile) {
+      await db.auth.signOut();
+      throw new Error("Your user profile was not found. Contact your administrator.");
+    }
+
+    currentProfile = profile;
+
+    const isAdmin = profile.role === "super_admin";
+
+    if (loginRole === "admin" && !isAdmin) {
+      await db.auth.signOut();
+      throw new Error("This account is not a Super Admin account.");
+    }
+
+    if (loginRole === "customer" && isAdmin) {
+      await db.auth.signOut();
+      throw new Error("Please select Admin Login for this account.");
+    }
+
+    if (profile.must_change_password) {
+      showScreen("resetScreen");
+      showMessage("resetMessage","Please set a new password to continue.",true);
       return;
     }
 
-    button.disabled = true;
-    button.textContent = "Signing in...";
-    setMessage("loginMessage", "");
+    openWorkspace();
 
-    try {
-      const { data, error } =
-        await supabaseClient.auth.signInWithPassword({
-          email: email,
-          password: password
-        });
-
-      if (error) throw error;
-
-      currentUser = data.user;
-      openDashboard(currentUser);
-
-      setMessage("loginMessage", "");
-
-    } catch (error) {
-      setMessage(
-        "loginMessage",
-        error.message || "Login failed. Check your credentials."
-      );
-    } finally {
-      button.disabled = false;
-      button.textContent = "Sign In";
-    }
+  } catch(error) {
+    showMessage("loginMessage",error.message || "Login failed.");
+  } finally {
+    $("loginBtn").disabled = false;
+    $("loginBtn").textContent = "Sign In";
   }
-);
+});
 
-/* SHOW AUTHENTICATED DASHBOARD */
-function openDashboard(user) {
-  if (!user) return;
+/* OPEN WORKSPACE */
+function openWorkspace() {
+  showScreen("app");
 
-  currentUser = user;
+  $("userChip").textContent =
+    currentUser.email + " | " + currentProfile.role;
 
-  loginScreen.classList.add("hidden");
-  resetScreen.classList.add("hidden");
-  app.classList.remove("hidden");
-
-  const displayName =
-    user.user_metadata?.full_name || user.email || "User";
-
-  document.getElementById("userChip").textContent = displayName;
-
-  const isSuperAdmin =
-    user.app_metadata?.role === "super_admin";
-
-  document.getElementById("adminNav").classList.toggle(
+  $("adminNav").classList.toggle(
     "hidden",
-    !isSuperAdmin
+    currentProfile.role !== "super_admin"
   );
 
-  showPage("overview");
+  navigate("overview");
+
+  if (currentProfile.role === "super_admin") {
+    loadRequests();
+  }
 }
 
-/* NAVIGATION */
-function showPage(name) {
-  if (!currentUser) {
-    showLogin();
-    return;
-  }
-
-  if (name === "admin" &&
-      currentUser.app_metadata?.role !== "super_admin") {
-    alert("You are not authorized to access this page.");
-    return;
-  }
-
-  document.querySelectorAll(".page").forEach(page => {
-    page.classList.toggle(
-      "active",
-      page.id === "page-" + name
-    );
+/* PAGE NAVIGATION */
+function navigate(page) {
+  document.querySelectorAll(".page").forEach(el => {
+    el.classList.remove("active");
   });
 
-  document.querySelectorAll(".nav-btn").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.page === name
-    );
+  const target = $("page-" + page);
+  if (!target) return;
+
+  target.classList.add("active");
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.classList.toggle("active",btn.dataset.page === page);
   });
 
-  const names = {
+  const titles = {
     overview:"Dashboard Overview",
     verification:"VOB Verification",
     patients:"Patient Management",
@@ -693,183 +781,276 @@ function showPage(name) {
     admin:"Super Admin"
   };
 
-  document.getElementById("pageTitle").textContent =
-    names[name] || "VOBNEXA";
+  $("pageTitle").textContent = titles[page] || "VOBNEXA";
 }
 
-/* NAV BUTTONS */
-document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => {
-    showPage(button.dataset.page);
+document.querySelectorAll("[data-page]").forEach(btn => {
+  btn.addEventListener("click",() => {
+    navigate(btn.dataset.page);
   });
 });
 
-/* LOGOUT */
-document.getElementById("logoutBtn").addEventListener(
-  "click",
-  async function() {
-    const { error } = await supabaseClient.auth.signOut();
+/* COMPANY ACCESS REQUEST SCREEN */
+$("requestAccessBtn").addEventListener("click",() => {
+  $("requestForm").reset();
+  showMessage("requestMessageStatus","");
+  showScreen("requestScreen");
+});
 
-    if (error) {
-      alert("Logout failed: " + error.message);
-      return;
-    }
+$("backToLoginBtn").addEventListener("click",() => {
+  showScreen("loginScreen");
+});
 
-    currentUser = null;
-    showLogin();
-  }
-);
+/* VALIDATE AND SUBMIT REQUEST */
+$("requestForm").addEventListener("submit",async event => {
+  event.preventDefault();
 
-function showLogin() {
-  app.classList.add("hidden");
-  resetScreen.classList.add("hidden");
-  loginScreen.classList.remove("hidden");
-  document.getElementById("loginForm").reset();
-}
+  const request = {
+    company_name:clean($("companyName").value),
+    contact_person:clean($("contactPerson").value),
+    business_email:clean($("businessEmail").value).toLowerCase(),
+    phone:clean($("companyPhone").value),
+    company_type:clean($("companyType").value),
+    message:clean($("requestMessage").value),
+    status:"pending"
+  };
 
-/* FORGOT PASSWORD */
-document.getElementById("forgotBtn").addEventListener(
-  "click",
-  async function() {
-    const email = document.getElementById("email").value.trim();
+  const required = [
+    request.company_name,
+    request.contact_person,
+    request.business_email,
+    request.phone,
+    request.company_type,
+    request.message
+  ];
 
-    if (!email) {
-      setMessage(
-        "loginMessage",
-        "Enter your email address first."
-      );
-      return;
-    }
-
-    try {
-      const { error } =
-        await supabaseClient.auth.resetPasswordForEmail(
-          email,
-          {
-            redirectTo: win
-            }
-        );
-
-      if (error) throw error;
-
-      setMessage(
-        "loginMessage",
-        "If the account exists, a password reset email has been sent.",
-        "green"
-      );
-
-    } catch (error) {
-      setMessage("loginMessage", error.message);
-    }
-  }
-);
-
-/* PASSWORD UPDATE AFTER RESET LINK */
-document.getElementById("resetForm").addEventListener(
-  "submit",
-  async function(event) {
-    event.preventDefault();
-
-    const password =
-      document.getElementById("newPassword").value;
-
-    try {
-      const { error } =
-        await supabaseClient.auth.updateUser({
-          password: password
-        });
-
-      if (error) throw error;
-
-      setMessage(
-        "resetMessage",
-        "Password updated successfully. Please sign in.",
-        "green"
-      );
-
-      setTimeout(showLogin, 1800);
-
-    } catch (error) {
-      setMessage("resetMessage", error.message);
-    }
-  }
-);
-
-/* RESTORE SESSION AND LISTEN FOR AUTH CHANGES */
-supabaseClient.auth.onAuthStateChange(
-  (event, session) => {
-    if (event === "PASSWORD_RECOVERY") {
-      app.classList.add("hidden");
-      loginScreen.classList.add("hidden");
-      resetScreen.classList.remove("hidden");
-      return;
-    }
-
-    if (event === "SIGNED_OUT") {
-      currentUser = null;
-      showLogin();
-    }
-
-    if (session && authReady) {
-      currentUser = session.user;
-      openDashboard(currentUser);
-    }
-  }
-);
-
-/* INITIAL SESSION CHECK */
-async function initializeApp() {
-  try {
-    const { data, error } =
-      await supabaseClient.auth.getSession();
-
-    if (error) throw error;
-
-    authReady = true;
-
-    if (data.session) {
-      openDashboard(data.session.user);
-    } else {
-      showLogin();
-    }
-
-  } catch (error) {
-    authReady = true;
-    showLogin();
-
-    setMessage(
-      "loginMessage",
-      "Authentication connection error: " + error.message
-    );
-  }
-}
-
-/* SAMPLE AI CALLING SCRIPT */
-function makeScript() {
-  const purpose =
-    document.getElementById("callPurpose").value.trim();
-
-  if (!purpose) {
-    alert("Please enter the purpose of your call.");
+  if (required.some(value => !value)) {
+    showMessage("requestMessageStatus","Please complete all six required fields.");
     return;
   }
 
-  const result = document.getElementById("scriptResult");
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  result.textContent =
-    "Hello, this is a call regarding insurance benefits verification. " +
-    "We would like to verify the following information: " +
-    purpose +
-    ". Could you please assist us with these details? Thank you.";
+  if (!emailPattern.test(request.business_email)) {
+    showMessage("requestMessageStatus","Please enter a valid business email.");
+    return;
+  }
 
-  result.style.cssText =
-    "background:#f2f6fc;padding:16px;margin-top:15px;" +
-    "border-radius:9px;line-height:1.6;";
+  if (!/^[+0-9().\-\s]{7,30}$/.test(request.phone)) {
+    showMessage("requestMessageStatus","Please enter a valid phone number.");
+    return;
+  }
+
+  const submit = $("requestSubmitBtn");
+  submit.disabled = true;
+  submit.textContent = "Submitting...";
+
+  try {
+    const {error} = await db
+      .from("company_access_requests")
+      .insert([request]);
+
+    if (error) throw error;
+
+    $("requestForm").reset();
+
+    showMessage(
+      "requestMessageStatus",
+      "Your company request has been submitted successfully. Status: Pending.",
+      true
+    );
+
+  } catch(error) {
+    showMessage(
+      "requestMessageStatus",
+      error.message || "Unable to submit request."
+    );
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "Submit Company Request";
+  }
+});
+
+/* FORGOT PASSWORD */
+$("forgotBtn").addEventListener("click",async () => {
+  const email = clean($("email").value).toLowerCase();
+
+  if (!email) {
+    showMessage("loginMessage","Enter your email address first.");
+    return;
+  }
+
+  try {
+    const {error} = await db.auth.resetPasswordForEmail(email,{
+      redirectTo:"https://moonghulammujtabamughal-gif.github.io/vobnexa/"
+    });
+
+    if (error) throw error;
+
+    showMessage("loginMessage","Password reset email sent. Check your inbox.",true);
+  } catch(error) {
+    showMessage("loginMessage",error.message);
+  }
+});
+
+/* PASSWORD UPDATE */
+$("resetForm").addEventListener("submit",async event => {
+  event.preventDefault();
+
+  const password = $("newPassword").value;
+
+  if (password.length < 8) {
+    showMessage("resetMessage","Password must contain at least 8 characters.");
+    return;
+  }
+
+  try {
+    const {error} = await db.auth.updateUser({
+      password:password
+    });
+
+    if (error) throw error;
+
+    const {error:profileError} = await db
+      .from("profiles")
+      .update({must_change_password:false})
+      .eq("id",currentUser.id);
+
+    if (profileError) throw profileError;
+
+    currentProfile.must_change_password = false;
+    showMessage("resetMessage","Password updated successfully.",true);
+
+    openWorkspace();
+
+  } catch(error) {
+    showMessage("resetMessage",error.message);
+  }
+});
+
+/* SUPER ADMIN: LOAD REQUESTS */
+async function loadRequests() {
+  if (!currentProfile || currentProfile.role !== "super_admin") return;
+
+  $("adminMessage").textContent = "Loading requests...";
+
+  try {
+    const {data,error} = await db
+      .from("company_access_requests")
+      .select("*")
+      .order("id",{ascending:false});
+
+    if (error) throw error;
+
+    const body = $("requestsTableBody");
+    body.innerHTML = "";
+
+    if (!data || data.length === 0) {
+      body.innerHTML =
+        '<tr><td colspan="7">No company requests found.</td></tr>';
+    } else {
+      data.forEach(item => {
+        const tr = document.createElement("tr");
+
+        [
+          item.company_name,
+          item.contact_person,
+          item.business_email,
+          item.phone,
+          item.company_type,
+          item.message,
+          item.status
+        ].forEach(value => {
+          const td = document.createElement("td");
+          td.textContent = value || "";
+          tr.appendChild(td);
+        });
+
+        body.appendChild(tr);
+      });
+    }
+
+    $("adminMessage").textContent = "Requests loaded successfully.";
+
+  } catch(error) {
+    $("adminMessage").textContent =
+      "Unable to load requests: " + error.message;
+  }
 }
 
-/* START APPLICATION */
-initializeApp();
-</script>
+$("refreshRequestsBtn").addEventListener("click",loadRequests);
 
+/* LOGOUT */
+$("logoutBtn").addEventListener("click",async () => {
+  await db.auth.signOut();
+  currentUser = null;
+  currentProfile = null;
+  showScreen("loginScreen");
+});
+
+/* DEMO NOTICE */
+function demoNotice() {
+  alert("This module is currently a UI prototype. Database functionality is not connected yet.");
+}
+
+/* SAMPLE CALLING SCRIPT */
+function makeScript() {
+  const purpose = clean($("callPurpose").value);
+
+  if (!purpose) {
+    alert("Please enter the purpose of the call.");
+    return;
+  }
+
+  $("scriptResult").textContent =
+    "Hello, this is a representative calling to verify insurance benefits. " +
+    "We would like to confirm: " + purpose +
+    ". Could you please assist us with the relevant policy information?";
+}
+
+/* AUTH SESSION RESTORE */
+async function restoreSession() {
+  try {
+    const {data,error} = await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session) {
+      currentUser = data.session.user;
+
+      const {data:profile,error:profileError} = await db
+        .from("profiles")
+        .select("role,organization_id,must_change_password")
+        .eq("id",currentUser.id)
+        .maybeSingle();
+
+      if (profileError) throw profileError;
+
+      if (!profile) {
+        await db.auth.signOut();
+        return;
+      }
+
+      currentProfile = profile;
+
+      if (profile.must_change_password) {
+        showScreen("resetScreen");
+      } else {
+        openWorkspace();
+      }
+    }
+  } catch(error) {
+    console.error("Session restore error:",error);
+  }
+}
+
+db.auth.onAuthStateChange((event,session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    showScreen("resetScreen");
+  }
+});
+
+restoreSession();
+</script>
 </body>
 </html>
