@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VOBNEXA | Healthcare Workspace</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root {
   --navy:#102b50;
@@ -26,7 +28,6 @@ button,input,textarea,select {font:inherit}
 button {cursor:pointer}
 .hidden {display:none!important}
 
-/* LOGIN */
 .login-screen {
   min-height:100vh;
   display:flex;
@@ -83,6 +84,7 @@ button {cursor:pointer}
   color:white;
   font-weight:bold;
 }
+.primary-btn:disabled {opacity:.6;cursor:wait}
 .primary-btn:hover {background:var(--navy)}
 .text-btn {
   border:0;
@@ -97,18 +99,18 @@ button {cursor:pointer}
   flex-wrap:wrap;
   gap:8px;
 }
+.message {
+  font-size:13px;
+  margin-top:14px;
+  line-height:1.5;
+}
 .demo-note {
-  background:#fff5d9;
-  color:#765719;
+  background:#eaf4ff;
+  color:#24547f;
   padding:11px;
   font-size:12px;
   border-radius:8px;
   margin-bottom:18px;
-}
-
-/* APPLICATION */
-#app {
-  min-height:100vh;
 }
 .sidebar {
   position:fixed;
@@ -149,14 +151,8 @@ button {cursor:pointer}
   background:#244b75;
   color:white;
 }
-.logout {
-  background:#853b4a;
-  margin-top:20px;
-}
-.main {
-  margin-left:245px;
-  padding:25px;
-}
+.logout {background:#853b4a;margin-top:20px}
+.main {margin-left:245px;padding:25px}
 .topbar {
   display:flex;
   align-items:center;
@@ -165,10 +161,7 @@ button {cursor:pointer}
   flex-wrap:wrap;
   margin-bottom:24px;
 }
-.topbar h1 {
-  font-size:24px;
-  margin:0;
-}
+.topbar h1 {font-size:24px;margin:0}
 .user-chip {
   background:white;
   padding:11px 15px;
@@ -232,11 +225,7 @@ button {cursor:pointer}
 .page {display:none}
 .page.active {display:block}
 .table-wrap {overflow-x:auto}
-table {
-  border-collapse:collapse;
-  width:100%;
-  min-width:550px;
-}
+table {border-collapse:collapse;width:100%;min-width:550px}
 th,td {
   padding:13px;
   border-bottom:1px solid var(--border);
@@ -294,7 +283,7 @@ th {background:#f4f7fb}
 
 <body>
 
-<!-- LOGIN SCREEN -->
+<!-- LOGIN -->
 <section id="loginScreen" class="login-screen">
   <div class="login-card">
     <div class="logo">VOB<span>NEXA</span></div>
@@ -303,81 +292,56 @@ th {background:#f4f7fb}
     </div>
 
     <div class="demo-note">
-      Frontend prototype only. Secure authentication is not connected yet.
+      Secure account authentication powered by Supabase.
     </div>
 
     <form id="loginForm">
       <div class="field">
         <label>Email Address</label>
-        <input id="email" type="email" placeholder="Enter email" required>
+        <input id="email" type="email"
+          placeholder="Enter email" autocomplete="username" required>
       </div>
+
       <div class="field">
         <label>Password</label>
-        <input id="password" type="password" placeholder="Enter password" required>
-      </div>
-      <button class="primary-btn" type="submit">Sign In</button>
-    </form>
-
-    <div class="login-links">
-      <button class="text-btn" id="forgotBtn">Forgot Password?</button>
-      <button class="text-btn" id="requestBtn">Request Company Access</button>
-    </div>
-
-    <p id="loginMessage" style="font-size:12px;color:#b04444"></p>
-  </div>
-</section>
-
-
-<!-- ACCESS REQUEST -->
-<section id="requestScreen" class="login-screen hidden">
-  <div class="login-card">
-    <div class="logo">VOB<span>NEXA</span></div>
-
-    <h3>Request Company Access</h3>
-
-    <form id="requestForm">
-      <div class="field">
-        <label>Company Name</label>
-        <input name="company_name" id="companyName"
-          required placeholder="Company name">
+        <input id="password" type="password"
+          placeholder="Enter password"
+          autocomplete="current-password" required>
       </div>
 
-      <div class="field">
-        <label>Business Email</label>
-        <input name="business_email" id="businessEmail"
-          type="email" required placeholder="Business email">
-      </div>
-
-      <div class="field">
-        <label>Contact Person</label>
-        <input name="contact_person" id="contactPerson"
-          required placeholder="Full name">
-      </div>
-<div class="field">
-  <label>Phone Number</label>
-  <input
-    name="phone"
-    id="companyPhone"
-    type="tel"
-    placeholder="Enter phone number"
-  >
-</div>
-      <div class="field">
-        <label>Message</label>
-        <textarea name="message" id="companyMessage"
-          placeholder="Tell us about your company"></textarea>
-      </div>
-
-      <button class="primary-btn" type="submit">
-        Submit Request
+      <button class="primary-btn" id="loginBtn" type="submit">
+        Sign In
       </button>
     </form>
 
-    <button class="text-btn" id="backLogin">
-      Back to Login
-    </button>
+    <div class="login-links">
+      <button class="text-btn" id="forgotBtn" type="button">
+        Forgot Password?
+      </button>
+    </div>
 
-    <p id="requestMessage"></p>
+    <p id="loginMessage" class="message" role="status"></p>
+  </div>
+</section>
+
+<!-- PASSWORD RESET -->
+<section id="resetScreen" class="login-screen hidden">
+  <div class="login-card">
+    <div class="logo">VOB<span>NEXA</span></div>
+    <h3>Update Your Password</h3>
+
+    <form id="resetForm">
+      <div class="field">
+        <label>New Password</label>
+        <input id="newPassword" type="password"
+          minlength="8" required>
+      </div>
+      <button class="primary-btn" type="submit">
+        Update Password
+      </button>
+    </form>
+
+    <p id="resetMessage" class="message"></p>
   </div>
 </section>
 
@@ -400,7 +364,7 @@ th {background:#f4f7fb}
   <button class="nav-btn" data-page="team">♧ Team Management</button>
   <button class="nav-btn" data-page="reports">▥ Reports & Analytics</button>
   <button class="nav-btn" data-page="settings">⚙ Company Settings</button>
-  <button class="nav-btn" data-page="admin">♛ Super Admin</button>
+  <button class="nav-btn hidden" id="adminNav" data-page="admin">♛ Super Admin</button>
 
   <button class="nav-btn logout" id="logoutBtn">Log Out</button>
 </aside>
@@ -408,17 +372,19 @@ th {background:#f4f7fb}
 <main class="main">
   <header class="topbar">
     <h1 id="pageTitle">Dashboard Overview</h1>
-    <div class="user-chip">VOBNEXA Workspace</div>
+    <div class="user-chip" id="userChip">VOBNEXA Workspace</div>
   </header>
 
-  <!-- DASHBOARD -->
   <section class="page active" id="page-overview">
     <div class="welcome">
       <h2>Welcome to VOBNEXA</h2>
       <p>Your Healthcare Benefits Verification Workspace</p>
     </div>
 
-   
+    <div class="warning">
+      Prototype workspace. Patient, claim and insurance records
+      are not yet connected to a secure database.
+    </div>
 
     <div class="stats">
       <div class="stat"><small>Total Patients</small><h2>--</h2><small>Database pending</small></div>
@@ -440,11 +406,10 @@ th {background:#f4f7fb}
     </div>
   </section>
 
-  <!-- VOB -->
   <section class="page" id="page-verification">
     <div class="panel">
       <h3>Benefits Verification</h3>
-      <p>Record insurance verification information in the future connected workspace.</p>
+      <p>Verification information entry preview.</p>
       <div class="form-grid">
         <input placeholder="Patient Reference ID">
         <input placeholder="Insurance Provider">
@@ -454,19 +419,20 @@ th {background:#f4f7fb}
         <input placeholder="Termination Date" type="date">
         <select><option>Network Status</option><option>In Network</option><option>Out of Network</option></select>
         <input placeholder="Copayment per visit">
-        <input placeholder="Deductible">
-        <input placeholder="Out-of-pocket maximum">
+        <input placeholder="Deductible Amount">
+        <input placeholder="Deductible Met">
+        <input placeholder="Deductible Remaining">
+        <select><option>Prior Authorization?</option><option>Yes</option><option>No</option></select>
+        <input placeholder="Visit Limit">
       </div>
-      <p><span class="status">Not connected to database</span></p>
+      <p><span class="status">Database not connected</span></p>
       <button class="action-btn" onclick="demoNotice()">Save Verification</button>
     </div>
   </section>
 
-  <!-- PATIENTS -->
   <section class="page" id="page-patients">
     <div class="panel">
       <h3>Patient Management</h3>
-      <p>Patient records and access management.</p>
       <div class="form-grid">
         <input placeholder="Patient Reference">
         <input placeholder="Patient Name">
@@ -474,10 +440,10 @@ th {background:#f4f7fb}
         <input placeholder="Insurance Provider">
       </div>
       <button class="action-btn" onclick="demoNotice()">Add Patient</button>
+      <p><span class="status">Database not connected</span></p>
     </div>
   </section>
 
-  <!-- CLAIMS -->
   <section class="page" id="page-claims">
     <div class="panel">
       <h3>Claims Management</h3>
@@ -488,10 +454,10 @@ th {background:#f4f7fb}
         <select><option>Claim Status</option><option>Submitted</option><option>Pending</option><option>Paid</option></select>
       </div>
       <button class="action-btn" onclick="demoNotice()">Create Claim</button>
+      <p><span class="status">Database not connected</span></p>
     </div>
   </section>
 
-  <!-- DENIALS -->
   <section class="page" id="page-denials">
     <div class="panel">
       <h3>Denial Management</h3>
@@ -505,7 +471,6 @@ th {background:#f4f7fb}
     </div>
   </section>
 
-  <!-- AUTHORIZATIONS -->
   <section class="page" id="page-authorizations">
     <div class="panel">
       <h3>Prior Authorization</h3>
@@ -520,7 +485,6 @@ th {background:#f4f7fb}
     </div>
   </section>
 
-  <!-- CALLING ASSISTANT -->
   <section class="page" id="page-calling">
     <div class="panel">
       <h3>AI Calling Script Assistant</h3>
@@ -534,11 +498,10 @@ th {background:#f4f7fb}
     </div>
   </section>
 
-  <!-- TEAM -->
   <section class="page" id="page-team">
     <div class="panel">
       <h3>Team Management</h3>
-      <p>Staff invitations and role permissions will require secure backend integration.</p>
+      <p>Staff invitations and role permissions require backend integration.</p>
       <div class="form-grid">
         <input placeholder="Staff Name">
         <input placeholder="Staff Business Email">
@@ -548,16 +511,14 @@ th {background:#f4f7fb}
     </div>
   </section>
 
-  <!-- REPORTS -->
   <section class="page" id="page-reports">
     <div class="panel">
       <h3>Reports & Analytics</h3>
-      <p>Reports will display verified database information after backend setup.</p>
+      <p>Reports will display database information after backend setup.</p>
       <span class="status">Database connection pending</span>
     </div>
   </section>
 
-  <!-- SETTINGS -->
   <section class="page" id="page-settings">
     <div class="panel">
       <h3>Company Settings</h3>
@@ -573,116 +534,149 @@ th {background:#f4f7fb}
     </div>
   </section>
 
-  <!-- SUPER ADMIN -->
   <section class="page" id="page-admin">
     <div class="panel">
       <h3>Super Admin Control Center</h3>
       <p>Company approval, account creation, suspension and subscription management.</p>
-      <p><span class="status">Secure owner permissions not configured</span></p>
+      <p><span class="status">Admin interface preview only</span></p>
       <button class="action-btn" onclick="demoNotice()">Manage Companies</button>
     </div>
   </section>
-
 </main>
 </div>
 
 <script>
+/* ==========================================
+   VOBNEXA - REAL SUPABASE AUTHENTICATION
+   ========================================== */
+
+const SUPABASE_URL =
+  "https://drhcaexncpnkcrrnrany.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_kMQ6A1JYHdrmEZXGLv_KcA_9vn6XDsZ";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
 const loginScreen = document.getElementById("loginScreen");
-const requestScreen = document.getElementById("requestScreen");
+const resetScreen = document.getElementById("resetScreen");
 const app = document.getElementById("app");
 
-function demoNotice() {
-  alert("This is a frontend prototype. Secure database functionality is not connected yet.");
+let currentUser = null;
+let authReady = false;
+
+function setMessage(id, message, color = "#b04444") {
+  const element = document.getElementById(id);
+  if (!element) return;
+  element.textContent = message;
+  element.style.color = color;
 }
 
-document.getElementById("requestBtn").onclick = () => {
-  loginScreen.classList.add("hidden");
-  requestScreen.classList.remove("hidden");
-};
+function demoNotice() {
+  alert(
+    "This module is a prototype. Database functionality is not connected yet."
+  );
+}
 
-document.getElementById("backLogin").onclick = () => {
-  requestScreen.classList.add("hidden");
-  loginScreen.classList.remove("hidden");
-};
+/* REAL LOGIN */
+document.getElementById("loginForm").addEventListener(
+  "submit",
+  async function(event) {
+    event.preventDefault();
 
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const button = document.getElementById("loginBtn");
 
-document.getElementById("requestForm").onsubmit = async e => {
-  e.preventDefault();
-
-  const form = e.target;
-  const message = document.getElementById("requestMessage");
-  const button = form.querySelector('button[type="submit"]');
-
-  const companyData = {
-    company_name: document.getElementById("companyName").value.trim(),
-    business_email: document.getElementById("businessEmail").value.trim(),
-    contact_person: document.getElementById("contactPerson").value.trim(),
-    message: document.getElementById("companyMessage").value.trim()
-  };
-
-  button.disabled = true;
-  button.textContent = "Submitting...";
-  message.textContent = "";
-
-  try {
-    const response = await fetch(
-      "https://drhcaexncpnkcrrnrany.supabase.co/rest/v1/company_access_requests",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": "sb_publishable_kMQ6A1JYHdrmEZXGLv_KcA_9vn6XDsZ",
-          "Authorization": "Bearer sb_publishable_kMQ6A1JYHdrmEZXGLv_KcA_9vn6XDsZ",
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify(companyData)
-      }
-    );
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || "Request submission failed");
+    if (!email || !password) {
+      setMessage("loginMessage", "Enter your email and password.");
+      return;
     }
 
-    message.textContent = "Your company access request has been submitted successfully!";
-    message.style.color = "green";
-    form.reset();
+    button.disabled = true;
+    button.textContent = "Signing in...";
+    setMessage("loginMessage", "");
 
-  } catch (error) {
-    message.textContent = "Submission failed: " + error.message;
-    message.style.color = "red";
-  } finally {
-    button.disabled = false;
-    button.textContent = "Submit Request";
+    try {
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+
+      if (error) throw error;
+
+      currentUser = data.user;
+      openDashboard(currentUser);
+
+      setMessage("loginMessage", "");
+
+    } catch (error) {
+      setMessage(
+        "loginMessage",
+        error.message || "Login failed. Check your credentials."
+      );
+    } finally {
+      button.disabled = false;
+      button.textContent = "Sign In";
+    }
   }
-};
+);
 
+/* SHOW AUTHENTICATED DASHBOARD */
+function openDashboard(user) {
+  if (!user) return;
 
-document.getElementById("forgotBtn").onclick = () => {
-  alert("Password recovery will be available after secure authentication is connected.");
-};
-
-/* DEMO LOGIN ONLY — NOT REAL AUTHENTICATION */
-document.getElementById("loginForm").onsubmit = e => {
-  e.preventDefault();
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  if (!email || !password) return;
+  currentUser = user;
 
   loginScreen.classList.add("hidden");
-  requestScreen.classList.add("hidden");
+  resetScreen.classList.add("hidden");
   app.classList.remove("hidden");
-  showPage("overview");
-};
 
+  const displayName =
+    user.user_metadata?.full_name || user.email || "User";
+
+  document.getElementById("userChip").textContent = displayName;
+
+  const isSuperAdmin =
+    user.app_metadata?.role === "super_admin";
+
+  document.getElementById("adminNav").classList.toggle(
+    "hidden",
+    !isSuperAdmin
+  );
+
+  showPage("overview");
+}
+
+/* NAVIGATION */
 function showPage(name) {
+  if (!currentUser) {
+    showLogin();
+    return;
+  }
+
+  if (name === "admin" &&
+      currentUser.app_metadata?.role !== "super_admin") {
+    alert("You are not authorized to access this page.");
+    return;
+  }
+
   document.querySelectorAll(".page").forEach(page => {
-    page.classList.toggle("active", page.id === "page-" + name);
+    page.classList.toggle(
+      "active",
+      page.id === "page-" + name
+    );
   });
 
   document.querySelectorAll(".nav-btn").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === name);
+    button.classList.toggle(
+      "active",
+      button.dataset.page === name
+    );
   });
 
   const names = {
@@ -703,253 +697,179 @@ function showPage(name) {
     names[name] || "VOBNEXA";
 }
 
+/* NAV BUTTONS */
 document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => showPage(button.dataset.page));
+  button.addEventListener("click", () => {
+    showPage(button.dataset.page);
+  });
 });
 
-document.getElementById("logoutBtn").onclick = () => {
-  app.classList.add("hidden");
-  loginScreen.classList.remove("hidden");
-  document.getElementById("loginForm").reset();
-};
-
-function makeScript() {
-  const purpose = document.getElementById("callPurpose").value.trim();
-  if (!purpose) {
-    alert("Please enter the purpose of your call.");
-    return;
-  }
-
-  document.getElementById("scriptResult").innerHTML = "";
-  const result = document.createElement("div");
-  result.className = "panel";
-  result.style.marginTop = "15px";
-  result.textContent =
-    "Hello, this is a call regarding insurance benefits verification. " +
-    "I would like to verify the following: " + purpose +
-    ". Could you please assist me with this information?";
-  document.getElementById("scriptResult").appendChild(result);
-}
-</script>
-/* ==========================================
-   VOBNEXA - SUPABASE AUTHENTICATION
-   ========================================== */
-
-// 1. Supabase configuration
-const SUPABASE_URL = "https://drhcaexncpnkcrrnrany.supabase.co";
-
-const SUPABASE_ANON_KEY =
-  "sb_publishable_kMQ6A1JYHdrmEZXGLv_KcA_9vn6XDsZ";
-
-// 2. Initialize Supabase
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
-
-// 3. Application state
-let currentUser = null;
-
-// 4. Safe notification
-function showMessage(message, type = "info") {
-  const oldMessage = document.getElementById("vobnexaMessage");
-
-  if (oldMessage) oldMessage.remove();
-
-  const box = document.createElement("div");
-  box.id = "vobnexaMessage";
-  box.textContent = message;
-
-  box.style.cssText = `
-    position:fixed;
-    top:20px;
-    left:50%;
-    transform:translateX(-50%);
-    z-index:99999;
-    padding:14px 22px;
-    border-radius:10px;
-    color:white;
-    background:${type === "error" ? "#b42318" : "#155eef"};
-    font-family:Arial,sans-serif;
-    box-shadow:0 5px 20px #0003;
-    max-width:90%;
-    text-align:center;
-  `;
-
-  document.body.appendChild(box);
-
-  setTimeout(() => box.remove(), 5000);
-}
-
-// 5. Login
-async function loginUser(event) {
-  if (event) event.preventDefault();
-
-  const emailInput = document.getElementById("loginEmail");
-  const passwordInput = document.getElementById("loginPassword");
-
-  if (!emailInput || !passwordInput) {
-    showMessage("Login fields nahi mil rahe. HTML IDs check karein.", "error");
-    return;
-  }
-
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
-
-  if (!email || !password) {
-    showMessage("Email aur password enter karein.", "error");
-    return;
-  }
-
-  try {
-    showMessage("Signing in...");
-
-    const { data, error } =
-      await supabaseClient.auth.signInWithPassword({
-        email,
-        password
-      });
-
-    if (error) throw error;
-
-    currentUser = data.user;
-
-    showMessage("VOBNEXA login successful.");
-    openDashboard();
-
-  } catch (error) {
-    showMessage(error.message || "Login failed.", "error");
-  }
-}
-
-// 6. Logout
-async function logoutUser() {
-  try {
+/* LOGOUT */
+document.getElementById("logoutBtn").addEventListener(
+  "click",
+  async function() {
     const { error } = await supabaseClient.auth.signOut();
 
-    if (error) throw error;
+    if (error) {
+      alert("Logout failed: " + error.message);
+      return;
+    }
 
     currentUser = null;
-    showMessage("You have been logged out.");
-
-    location.reload();
-
-  } catch (error) {
-    showMessage(error.message, "error");
+    showLogin();
   }
+);
+
+function showLogin() {
+  app.classList.add("hidden");
+  resetScreen.classList.add("hidden");
+  loginScreen.classList.remove("hidden");
+  document.getElementById("loginForm").reset();
 }
 
-// 7. Password recovery
-async function forgotPassword() {
-  const emailInput = document.getElementById("loginEmail");
+/* FORGOT PASSWORD */
+document.getElementById("forgotBtn").addEventListener(
+  "click",
+  async function() {
+    const email = document.getElementById("email").value.trim();
 
-  if (!emailInput || !emailInput.value.trim()) {
-    showMessage("Pehle apna email enter karein.", "error");
-    return;
-  }
+    if (!email) {
+      setMessage(
+        "loginMessage",
+        "Enter your email address first."
+      );
+      return;
+    }
 
-  try {
-    const { error } =
-      await supabaseClient.auth.resetPasswordForEmail(
-        emailInput.value.trim(),
-        {
-          redirectTo: window.location.origin
-        }
+    try {
+      const { error } =
+        await supabaseClient.auth.resetPasswordForEmail(
+          email,
+          {
+            redirectTo: win
+            }
+        );
+
+      if (error) throw error;
+
+      setMessage(
+        "loginMessage",
+        "If the account exists, a password reset email has been sent.",
+        "green"
       );
 
-    if (error) throw error;
-
-    showMessage("Password reset email bhej di gayi hai.");
-
-  } catch (error) {
-    showMessage(error.message, "error");
+    } catch (error) {
+      setMessage("loginMessage", error.message);
+    }
   }
-}
+);
 
-// 8. Restore existing session
-async function checkSession() {
+/* PASSWORD UPDATE AFTER RESET LINK */
+document.getElementById("resetForm").addEventListener(
+  "submit",
+  async function(event) {
+    event.preventDefault();
+
+    const password =
+      document.getElementById("newPassword").value;
+
+    try {
+      const { error } =
+        await supabaseClient.auth.updateUser({
+          password: password
+        });
+
+      if (error) throw error;
+
+      setMessage(
+        "resetMessage",
+        "Password updated successfully. Please sign in.",
+        "green"
+      );
+
+      setTimeout(showLogin, 1800);
+
+    } catch (error) {
+      setMessage("resetMessage", error.message);
+    }
+  }
+);
+
+/* RESTORE SESSION AND LISTEN FOR AUTH CHANGES */
+supabaseClient.auth.onAuthStateChange(
+  (event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      app.classList.add("hidden");
+      loginScreen.classList.add("hidden");
+      resetScreen.classList.remove("hidden");
+      return;
+    }
+
+    if (event === "SIGNED_OUT") {
+      currentUser = null;
+      showLogin();
+    }
+
+    if (session && authReady) {
+      currentUser = session.user;
+      openDashboard(currentUser);
+    }
+  }
+);
+
+/* INITIAL SESSION CHECK */
+async function initializeApp() {
   try {
     const { data, error } =
       await supabaseClient.auth.getSession();
 
     if (error) throw error;
 
+    authReady = true;
+
     if (data.session) {
-      currentUser = data.session.user;
-      openDashboard();
+      openDashboard(data.session.user);
+    } else {
+      showLogin();
     }
 
   } catch (error) {
-    console.error("Session error:", error.message);
+    authReady = true;
+    showLogin();
+
+    setMessage(
+      "loginMessage",
+      "Authentication connection error: " + error.message
+    );
   }
 }
 
-// 9. Authentication state listener
-supabaseClient.auth.onAuthStateChange(
-  (event, session) => {
-    currentUser = session ? session.user : null;
+/* SAMPLE AI CALLING SCRIPT */
+function makeScript() {
+  const purpose =
+    document.getElementById("callPurpose").value.trim();
 
-    if (event === "SIGNED_OUT") {
-      location.reload();
-    }
-  }
-);
-
-// 10. Dashboard access
-function openDashboard() {
-  const loginScreen = document.getElementById("loginScreen");
-  const dashboard = document.getElementById("dashboard");
-
-  if (loginScreen) loginScreen.style.display = "none";
-  if (dashboard) dashboard.style.display = "block";
-
-  const userName = document.getElementById("userName");
-
-  if (userName && currentUser) {
-    userName.textContent =
-      currentUser.user_metadata?.full_name ||
-      currentUser.email;
-  }
-
-  // Super Admin menu visibility
-  const adminMenu = document.getElementById("superAdminMenu");
-
-  if (adminMenu) {
-    adminMenu.style.display =
-      currentUser?.app_metadata?.role === "super_admin"
-        ? "block"
-        : "none";
-  }
-}
-
-// 11. Page navigation
-function showPage(pageId) {
-  if (!currentUser) {
-    showMessage("Please login first.", "error");
+  if (!purpose) {
+    alert("Please enter the purpose of your call.");
     return;
   }
 
-  document.querySelectorAll(".page").forEach(page => {
-    page.style.display = "none";
-  });
+  const result = document.getElementById("scriptResult");
 
-  const target = document.getElementById(pageId);
+  result.textContent =
+    "Hello, this is a call regarding insurance benefits verification. " +
+    "We would like to verify the following information: " +
+    purpose +
+    ". Could you please assist us with these details? Thank you.";
 
-  if (target) {
-    target.style.display = "block";
-  }
+  result.style.cssText =
+    "background:#f2f6fc;padding:16px;margin-top:15px;" +
+    "border-radius:9px;line-height:1.6;";
 }
 
-// 12. Demo notification for unfinished modules
-function demoNotice() {
-  showMessage(
-    "This module is a prototype. Database integration is still pending."
-  );
-}
+/* START APPLICATION */
+initializeApp();
+</script>
 
-// 13. Start application
-document.addEventListener("DOMContentLoaded", () => {
-  checkSession();
-});
 </body>
 </html>
