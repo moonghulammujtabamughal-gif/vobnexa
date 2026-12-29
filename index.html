@@ -731,6 +731,225 @@ function makeScript() {
   document.getElementById("scriptResult").appendChild(result);
 }
 </script>
+/* ==========================================
+   VOBNEXA - SUPABASE AUTHENTICATION
+   ========================================== */
 
+// 1. Supabase configuration
+const SUPABASE_URL = "https://drhcaexncpnkcrrnrany.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "sb_publishable_kMQ6A1JYHdrmEZXGLv_KcA_9vn6XDsZ";
+
+// 2. Initialize Supabase
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+// 3. Application state
+let currentUser = null;
+
+// 4. Safe notification
+function showMessage(message, type = "info") {
+  const oldMessage = document.getElementById("vobnexaMessage");
+
+  if (oldMessage) oldMessage.remove();
+
+  const box = document.createElement("div");
+  box.id = "vobnexaMessage";
+  box.textContent = message;
+
+  box.style.cssText = `
+    position:fixed;
+    top:20px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:99999;
+    padding:14px 22px;
+    border-radius:10px;
+    color:white;
+    background:${type === "error" ? "#b42318" : "#155eef"};
+    font-family:Arial,sans-serif;
+    box-shadow:0 5px 20px #0003;
+    max-width:90%;
+    text-align:center;
+  `;
+
+  document.body.appendChild(box);
+
+  setTimeout(() => box.remove(), 5000);
+}
+
+// 5. Login
+async function loginUser(event) {
+  if (event) event.preventDefault();
+
+  const emailInput = document.getElementById("loginEmail");
+  const passwordInput = document.getElementById("loginPassword");
+
+  if (!emailInput || !passwordInput) {
+    showMessage("Login fields nahi mil rahe. HTML IDs check karein.", "error");
+    return;
+  }
+
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+
+  if (!email || !password) {
+    showMessage("Email aur password enter karein.", "error");
+    return;
+  }
+
+  try {
+    showMessage("Signing in...");
+
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) throw error;
+
+    currentUser = data.user;
+
+    showMessage("VOBNEXA login successful.");
+    openDashboard();
+
+  } catch (error) {
+    showMessage(error.message || "Login failed.", "error");
+  }
+}
+
+// 6. Logout
+async function logoutUser() {
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) throw error;
+
+    currentUser = null;
+    showMessage("You have been logged out.");
+
+    location.reload();
+
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
+
+// 7. Password recovery
+async function forgotPassword() {
+  const emailInput = document.getElementById("loginEmail");
+
+  if (!emailInput || !emailInput.value.trim()) {
+    showMessage("Pehle apna email enter karein.", "error");
+    return;
+  }
+
+  try {
+    const { error } =
+      await supabaseClient.auth.resetPasswordForEmail(
+        emailInput.value.trim(),
+        {
+          redirectTo: window.location.origin
+        }
+      );
+
+    if (error) throw error;
+
+    showMessage("Password reset email bhej di gayi hai.");
+
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
+
+// 8. Restore existing session
+async function checkSession() {
+  try {
+    const { data, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session) {
+      currentUser = data.session.user;
+      openDashboard();
+    }
+
+  } catch (error) {
+    console.error("Session error:", error.message);
+  }
+}
+
+// 9. Authentication state listener
+supabaseClient.auth.onAuthStateChange(
+  (event, session) => {
+    currentUser = session ? session.user : null;
+
+    if (event === "SIGNED_OUT") {
+      location.reload();
+    }
+  }
+);
+
+// 10. Dashboard access
+function openDashboard() {
+  const loginScreen = document.getElementById("loginScreen");
+  const dashboard = document.getElementById("dashboard");
+
+  if (loginScreen) loginScreen.style.display = "none";
+  if (dashboard) dashboard.style.display = "block";
+
+  const userName = document.getElementById("userName");
+
+  if (userName && currentUser) {
+    userName.textContent =
+      currentUser.user_metadata?.full_name ||
+      currentUser.email;
+  }
+
+  // Super Admin menu visibility
+  const adminMenu = document.getElementById("superAdminMenu");
+
+  if (adminMenu) {
+    adminMenu.style.display =
+      currentUser?.app_metadata?.role === "super_admin"
+        ? "block"
+        : "none";
+  }
+}
+
+// 11. Page navigation
+function showPage(pageId) {
+  if (!currentUser) {
+    showMessage("Please login first.", "error");
+    return;
+  }
+
+  document.querySelectorAll(".page").forEach(page => {
+    page.style.display = "none";
+  });
+
+  const target = document.getElementById(pageId);
+
+  if (target) {
+    target.style.display = "block";
+  }
+}
+
+// 12. Demo notification for unfinished modules
+function demoNotice() {
+  showMessage(
+    "This module is a prototype. Database integration is still pending."
+  );
+}
+
+// 13. Start application
+document.addEventListener("DOMContentLoaded", () => {
+  checkSession();
+});
 </body>
 </html>
