@@ -1,371 +1,667 @@
-create extension if not exists pgcrypto;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOBNEXA | Healthcare Workspace</title>
 
--- Companies
-create table if not exists public.companies (
- id uuid primary key default gen_random_uuid(),
- company_name text not null,
- business_email text not null,
- status text not null default 'active'
-   check(status in ('active','suspended')),
- created_at timestamptz default now()
-);
+<style>
+:root {
+  --navy:#102b50;
+  --blue:#1769aa;
+  --light:#f2f6fc;
+  --white:#fff;
+  --text:#24364b;
+  --muted:#75869a;
+  --border:#e2eaf3;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:var(--text);
+}
+button,input,textarea,select {font:inherit}
+button {cursor:pointer}
+.hidden {display:none!important}
 
--- User profiles
-create table if not exists public.profiles (
- id uuid primary key references auth.users(id) on delete cascade,
- email text not null,
- full_name text,
- role text not null default 'company_staff'
-   check(role in ('super_admin','company_admin','company_staff')),
- company_id uuid references public.companies(id),
- status text not null default 'pending'
-   check(status in ('active','pending','suspended')),
- created_at timestamptz default now()
-);
+/* LOGIN */
+.login-screen {
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:linear-gradient(135deg,#102b50,#1769aa);
+}
+.login-card {
+  width:100%;
+  max-width:420px;
+  background:white;
+  padding:32px;
+  border-radius:18px;
+  box-shadow:0 15px 45px #061b3440;
+}
+.logo {
+  font-size:29px;
+  font-weight:800;
+  color:var(--navy);
+  text-align:center;
+  margin-bottom:8px;
+}
+.logo span {color:#2588d0}
+.subtitle {
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  margin-bottom:28px;
+}
+.field {margin-bottom:16px}
+.field label {
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin-bottom:7px;
+}
+.field input,.field textarea,.field select {
+  width:100%;
+  padding:13px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  outline:none;
+}
+.field input:focus,.field textarea:focus {
+  border-color:var(--blue);
+}
+.primary-btn {
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:9px;
+  background:var(--blue);
+  color:white;
+  font-weight:bold;
+}
+.primary-btn:hover {background:var(--navy)}
+.text-btn {
+  border:0;
+  background:none;
+  color:var(--blue);
+  padding:12px 0;
+}
+.login-links {
+  display:flex;
+  justify-content:space-between;
+  margin-top:12px;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.demo-note {
+  background:#fff5d9;
+  color:#765719;
+  padding:11px;
+  font-size:12px;
+  border-radius:8px;
+  margin-bottom:18px;
+}
 
--- Company access requests
-create table if not exists public.company_requests (
- id uuid primary key default gen_random_uuid(),
- company_name text not null,
- business_email text not null,
- contact_person text not null,
- message text,
- status text not null default 'pending'
-   check(status in ('pending','approved','rejected')),
- created_at timestamptz default now()
-);
+/* APPLICATION */
+#app {
+  min-height:100vh;
+}
+.sidebar {
+  position:fixed;
+  top:0;
+  bottom:0;
+  left:0;
+  width:245px;
+  padding:22px 14px;
+  background:var(--navy);
+  color:white;
+  overflow-y:auto;
+}
+.sidebar .logo {
+  color:white;
+  text-align:left;
+  padding:8px 12px 22px;
+}
+.nav-label {
+  color:#8eaccd;
+  font-size:10px;
+  padding:15px 12px 6px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+.nav-btn {
+  width:100%;
+  display:block;
+  text-align:left;
+  border:0;
+  background:transparent;
+  color:#d7e5f4;
+  padding:12px;
+  border-radius:8px;
+  margin:3px 0;
+  font-size:13px;
+}
+.nav-btn:hover,.nav-btn.active {
+  background:#244b75;
+  color:white;
+}
+.logout {
+  background:#853b4a;
+  margin-top:20px;
+}
+.main {
+  margin-left:245px;
+  padding:25px;
+}
+.topbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:24px;
+}
+.topbar h1 {
+  font-size:24px;
+  margin:0;
+}
+.user-chip {
+  background:white;
+  padding:11px 15px;
+  border-radius:9px;
+  font-size:13px;
+}
+.welcome {
+  background:linear-gradient(110deg,#102b50,#1979bd);
+  padding:25px;
+  color:white;
+  border-radius:14px;
+  margin-bottom:20px;
+}
+.welcome h2 {margin:0 0 8px}
+.welcome p {margin:0;color:#d8eaff}
+.warning {
+  padding:12px;
+  border-radius:9px;
+  background:#fff5d9;
+  color:#75551a;
+  font-size:12px;
+  margin-bottom:20px;
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+  margin-bottom:20px;
+}
+.stat,.panel {
+  background:white;
+  border-radius:12px;
+  padding:19px;
+  box-shadow:0 3px 15px #17375b0a;
+}
+.stat small {color:var(--muted)}
+.stat h2 {color:var(--blue);margin:12px 0 4px}
+.panel {margin-bottom:18px}
+.panel h3 {margin-top:0}
+.module-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+.module {
+  padding:18px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:#f9fbfe;
+  text-align:left;
+  color:var(--navy);
+  font-weight:bold;
+}
+.module:hover {border-color:var(--blue)}
+.module small {
+  display:block;
+  color:var(--muted);
+  font-weight:normal;
+  margin-top:8px;
+}
+.page {display:none}
+.page.active {display:block}
+.table-wrap {overflow-x:auto}
+table {
+  border-collapse:collapse;
+  width:100%;
+  min-width:550px;
+}
+th,td {
+  padding:13px;
+  border-bottom:1px solid var(--border);
+  text-align:left;
+  font-size:13px;
+}
+th {background:#f4f7fb}
+.action-btn {
+  background:var(--blue);
+  color:white;
+  border:0;
+  border-radius:7px;
+  padding:10px 14px;
+  margin:5px 0;
+}
+.form-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+.form-grid input,.form-grid select,.form-grid textarea {
+  width:100%;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:8px;
+}
+.form-grid textarea {min-height:90px}
+.status {
+  color:#926a14;
+  background:#fff3d1;
+  padding:5px 9px;
+  border-radius:15px;
+  font-size:11px;
+}
+.mobile-menu {display:none}
 
--- Healthcare workspace tables
-create table if not exists public.patients (
- id uuid primary key default gen_random_uuid(),
- company_id uuid not null references public.companies(id),
- patient_name text not null,
- date_of_birth text,
- phone text,
- email text,
- created_at timestamptz default now()
-);
+@media(max-width:850px) {
+  .sidebar {
+    position:relative;
+    width:100%;
+    height:auto;
+    max-height:330px;
+  }
+  .main {margin-left:0;padding:16px}
+  .stats {grid-template-columns:repeat(2,1fr)}
+  .module-grid {grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:480px) {
+  .login-card {padding:23px}
+  .module-grid,.form-grid {grid-template-columns:1fr}
+  .topbar h1 {font-size:20px}
+}
+</style>
+</head>
 
-create table if not exists public.vob_records (
- id uuid primary key default gen_random_uuid(),
- company_id uuid not null references public.companies(id),
- patient_name text,
- payer_name text,
- member_id text,
- verification_status text,
- created_at timestamptz default now()
-);
+<body>
 
-create table if not exists public.claims (
- id uuid primary key default gen_random_uuid(),
- company_id uuid not null references public.companies(id),
- patient_name text,
- claim_number text,
- payer_name text,
- claim_status text,
- created_at timestamptz default now()
-);
+<!-- LOGIN SCREEN -->
+<section id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="logo">VOB<span>NEXA</span></div>
+    <div class="subtitle">
+      Benefits Verification & Revenue Cycle Workspace
+    </div>
 
-create table if not exists public.denials (
- id uuid primary key default gen_random_uuid(),
- company_id uuid not null references public.companies(id),
- claim_number text,
- denial_reason text,
- appeal_status text,
- created_at timestamptz default now()
-);
+    <div class="demo-note">
+      Frontend prototype only. Secure authentication is not connected yet.
+    </div>
 
-create table if not exists public.authorizations (
- id uuid primary key default gen_random_uuid(),
- company_id uuid not null references public.companies(id),
- patient_name text,
- service_name text,
- authorization_status text,
- created_at timestamptz default now()
-);
+    <form id="loginForm">
+      <div class="field">
+        <label>Email Address</label>
+        <input id="email" type="email" placeholder="Enter email" required>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="password" type="password" placeholder="Enter password" required>
+      </div>
+      <button class="primary-btn" type="submit">Sign In</button>
+    </form>
 
--- Create a profile automatically when an Auth user is created
-create or replace function public.handle_new_user()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
- insert into public.profiles(id,email,full_name,role,company_id,status)
- values(
-  new.id,
-  new.email,
-  coalesce(new.raw_user_meta_data->>'full_name',''),
-  coalesce(new.raw_user_meta_data->>'role','company_staff'),
-  nullif(new.raw_user_meta_data->>'company_id','')::uuid,
-  'pending'
- )
- on conflict(id) do nothing;
- return new;
-end;
-$$;
+    <div class="login-links">
+      <button class="text-btn" id="forgotBtn">Forgot Password?</button>
+      <button class="text-btn" id="requestBtn">Request Company Access</button>
+    </div>
 
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
-after insert on auth.users
-for each row execute procedure public.handle_new_user();
+    <p id="loginMessage" style="font-size:12px;color:#b04444"></p>
+  </div>
+</section>
 
--- Security helper functions
-create or replace function public.is_super_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
- select exists(
-  select 1 from public.profiles
-  where id = (select auth.uid())
-  and role = 'super_admin'
-  and status = 'active'
- );
-$$;
+<!-- ACCESS REQUEST -->
+<section id="requestScreen" class="login-screen hidden">
+  <div class="login-card">
+    <div class="logo">VOB<span>NEXA</span></div>
+    <h3>Request Company Access</h3>
+    <form id="requestForm">
+      <div class="field">
+        <label>Company Name</label>
+        <input required placeholder="Company name">
+      </div>
+      <div class="field">
+        <label>Business Email</label>
+        <input type="email" required placeholder="Business email">
+      </div>
+      <div class="field">
+        <label>Contact Person</label>
+        <input required placeholder="Full name">
+      </div>
+      <div class="field">
+        <label>Message</label>
+        <textarea placeholder="Tell us about your company"></textarea>
+      </div>
+      <button class="primary-btn" type="submit">Submit Request</button>
+    </form>
+    <button class="text-btn" id="backLogin">Back to Login</button>
+    <p id="requestMessage"></p>
+  </div>
+</section>
 
-create or replace function public.current_company_id()
-returns uuid
-language sql
-stable
-security definer
-set search_path = ''
-as $$
- select company_id from public.profiles
- where id = (select auth.uid())
- and status = 'active'
- limit 1;
-$$;
+<!-- APPLICATION -->
+<div id="app" class="hidden">
 
-create or replace function public.can_access_company(target_id uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
- select public.is_super_admin()
- or (
-  target_id = public.current_company_id()
-  and exists(
-   select 1 from public.profiles
-   where id = (select auth.uid()) and status = 'active'
-  )
- );
-$$;
+<aside class="sidebar">
+  <div class="logo">VOB<span>NEXA</span></div>
 
--- Enable Row Level Security
-alter table public.companies enable row level security;
-alter table public.profiles enable row level security;
-alter table public.company_requests enable row level security;
-alter table public.patients enable row level security;
-alter table public.vob_records enable row level security;
-alter table public.claims enable row level security;
-alter table public.denials enable row level security;
-alter table public.authorizations enable row level security;
+  <div class="nav-label">Workspace</div>
+  <button class="nav-btn active" data-page="overview">▦ Dashboard</button>
+  <button class="nav-btn" data-page="verification">✓ VOB Verification</button>
+  <button class="nav-btn" data-page="patients">♙ Patients</button>
+  <button class="nav-btn" data-page="claims">▤ Claims</button>
+  <button class="nav-btn" data-page="denials">⚑ Denial Management</button>
+  <button class="nav-btn" data-page="authorizations">▣ Prior Authorizations</button>
 
--- Profiles: users can see their own profile; super admin can see all
-create policy "profile_read"
-on public.profiles for select to authenticated
-using(id = (select auth.uid()) or public.is_super_admin());
+  <div class="nav-label">Management</div>
+  <button class="nav-btn" data-page="calling">☎ AI Calling Assistant</button>
+  <button class="nav-btn" data-page="team">♧ Team Management</button>
+  <button class="nav-btn" data-page="reports">▥ Reports & Analytics</button>
+  <button class="nav-btn" data-page="settings">⚙ Company Settings</button>
+  <button class="nav-btn" data-page="admin">♛ Super Admin</button>
 
-create policy "profile_admin_update"
-on public.profiles for update to authenticated
-using(public.is_super_admin())
-with check(public.is_super_admin());
+  <button class="nav-btn logout" id="logoutBtn">Log Out</button>
+</aside>
 
--- Companies: super admin manages all; company users can see their own
-create policy "company_read"
-on public.companies for select to authenticated
-using(public.is_super_admin() or id = public.current_company_id());
+<main class="main">
+  <header class="topbar">
+    <h1 id="pageTitle">Dashboard Overview</h1>
+    <div class="user-chip">VOBNEXA Workspace</div>
+  </header>
 
-create policy "company_admin_all"
-on public.companies for all to authenticated
-using(public.is_super_admin())
-with check(public.is_super_admin());
+  <!-- DASHBOARD -->
+  <section class="page active" id="page-overview">
+    <div class="welcome">
+      <h2>Welcome to VOBNEXA</h2>
+      <p>Your Healthcare Benefits Verification Workspace</p>
+    </div>
 
--- Access request: visitors can submit; only super admin can view/manage
-create policy "request_public_submit"
-on public.company_requests for insert to anon, authenticated
-with check(status = 'pending');
+    <div class="warning">
+      Demo environment. Do not enter real patient information.
+      Sample figures are not connected to a database.
+    </div>
 
-create policy "request_admin_read"
-on public.company_requests for select to authenticated
-using(public.is_super_admin());
+    <div class="stats">
+      <div class="stat"><small>Total Patients</small><h2>--</h2><small>Database pending</small></div>
+      <div class="stat"><small>VOB Requests</small><h2>--</h2><small>Database pending</small></div>
+      <div class="stat"><small>Claims</small><h2>--</h2><small>Database pending</small></div>
+      <div class="stat"><small>Pending Tasks</small><h2>--</h2><small>Database pending</small></div>
+    </div>
 
-create policy "request_admin_update"
-on public.company_requests for update to authenticated
-using(public.is_super_admin())
-with check(public.is_super_admin());
+    <div class="panel">
+      <h3>Workspace Modules</h3>
+      <div class="module-grid">
+        <button class="module" data-page="verification">✓ VOB Verification<small>Insurance eligibility</small></button>
+        <button class="module" data-page="patients">♙ Patients<small>Patient management</small></button>
+        <button class="module" data-page="claims">▤ Claims<small>Claims tracking</small></button>
+        <button class="module" data-page="denials">⚑ Denials<small>Denial follow-up</small></button>
+        <button class="module" data-page="authorizations">▣ Authorizations<small>Authorization tracking</small></button>
+        <button class="module" data-page="reports">▥ Reports<small>Business analytics</small></button>
+      </div>
+    </div>
+  </section>
 
--- Tenant-isolated workspace tables
-create policy "patients_access"
-on public.patients for all to authenticated
-using(public.can_access_company(company_id))
-with check(public.can_access_company(company_id));
+  <!-- VOB -->
+  <section class="page" id="page-verification">
+    <div class="panel">
+      <h3>Benefits Verification</h3>
+      <p>Record insurance verification information in the future connected workspace.</p>
+      <div class="form-grid">
+        <input placeholder="Patient Reference ID">
+        <input placeholder="Insurance Provider">
+        <input placeholder="Member ID">
+        <input placeholder="Group Number">
+        <input placeholder="Effective Date" type="date">
+        <input placeholder="Termination Date" type="date">
+        <select><option>Network Status</option><option>In Network</option><option>Out of Network</option></select>
+        <input placeholder="Copayment per visit">
+        <input placeholder="Deductible">
+        <input placeholder="Out-of-pocket maximum">
+      </div>
+      <p><span class="status">Not connected to database</span></p>
+      <button class="action-btn" onclick="demoNotice()">Save Verification</button>
+    </div>
+  </section>
 
-create policy "vob_access"
-on public.vob_records for all to authenticated
-using(public.can_access_company(company_id))
-with check(public.can_access_company(company_id));
+  <!-- PATIENTS -->
+  <section class="page" id="page-patients">
+    <div class="panel">
+      <h3>Patient Management</h3>
+      <p>Patient records and access management.</p>
+      <div class="form-grid">
+        <input placeholder="Patient Reference">
+        <input placeholder="Patient Name">
+        <input placeholder="Date of Birth" type="date">
+        <input placeholder="Insurance Provider">
+      </div>
+      <button class="action-btn" onclick="demoNotice()">Add Patient</button>
+    </div>
+  </section>
 
-create policy "claims_access"
-on public.claims for all to authenticated
-using(public.can_access_company(company_id))
-with check(public.can_access_company(company_id));
+  <!-- CLAIMS -->
+  <section class="page" id="page-claims">
+    <div class="panel">
+      <h3>Claims Management</h3>
+      <div class="form-grid">
+        <input placeholder="Claim Reference">
+        <input placeholder="Patient Reference">
+        <input placeholder="Claim Amount">
+        <select><option>Claim Status</option><option>Submitted</option><option>Pending</option><option>Paid</option></select>
+      </div>
+      <button class="action-btn" onclick="demoNotice()">Create Claim</button>
+    </div>
+  </section>
 
-create policy "denials_access"
-on public.denials for all to authenticated
-using(public.can_access_company(company_id))
-with check(public.can_access_company(company_id));
+  <!-- DENIALS -->
+  <section class="page" id="page-denials">
+    <div class="panel">
+      <h3>Denial Management</h3>
+      <div class="form-grid">
+        <input placeholder="Claim Reference">
+        <input placeholder="Denial Reason">
+        <select><option>Follow-up Status</option><option>New</option><option>In Progress</option><option>Resolved</option></select>
+        <input placeholder="Follow-up Date" type="date">
+      </div>
+      <button class="action-btn" onclick="demoNotice()">Add Denial Record</button>
+    </div>
+  </section>
 
-create policy "authorizations_access"
-on public.authorizations for all to authenticated
-using(public.can_access_company(company_id))
-with check(public.can_access_company(company_id));
+  <!-- AUTHORIZATIONS -->
+  <section class="page" id="page-authorizations">
+    <div class="panel">
+      <h3>Prior Authorization</h3>
+      <div class="form-grid">
+        <input placeholder="Patient Reference">
+        <input placeholder="Authorization Number">
+        <input placeholder="Service Name">
+        <select><option>Authorization Status</option><option>Pending</option><option>Approved</option><option>Denied</option></select>
+        <input type="date">
+      </div>
+      <button class="action-btn" onclick="demoNotice()">Add Authorization</button>
+    </div>
+  </section>
 
--- Restrict direct access to internal helper functions
-revoke all on function public.is_super_admin() from public;
-revoke all on function public.current_company_id() from public;
-revoke all on function public.can_access_company(uuid) from public;
+  <!-- CALLING ASSISTANT -->
+  <section class="page" id="page-calling">
+    <div class="panel">
+      <h3>AI Calling Script Assistant</h3>
+      <p>Create a draft script for insurance verification calls.</p>
+      <div class="field">
+        <label>Purpose of Call</label>
+        <textarea id="callPurpose" placeholder="Describe the information you need to verify"></textarea>
+      </div>
+      <button class="action-btn" onclick="makeScript()">Generate Sample Script</button>
+      <div id="scriptResult"></div>
+    </div>
+  </section>
 
-grant execute on function public.is_super_admin() to authenticated;
-grant execute on function public.current_company_id() to authenticated;
-grant execute on function public.can_access_company(uuid) to authenticated;
+  <!-- TEAM -->
+  <section class="page" id="page-team">
+    <div class="panel">
+      <h3>Team Management</h3>
+      <p>Staff invitations and role permissions will require secure backend integration.</p>
+      <div class="form-grid">
+        <input placeholder="Staff Name">
+        <input placeholder="Staff Business Email">
+        <select><option>Select Role</option><option>Company Admin</option><option>Staff</option></select>
+      </div>
+      <button class="action-btn" onclick="demoNotice()">Invite Staff</button>
+    </div>
+  </section>
 
--- Allow the app to access the required tables
-grant select, insert, update, delete on
- public.patients, public.vob_records, public.claims,
- public.denials, public.authorizations to authenticated;
+  <!-- REPORTS -->
+  <section class="page" id="page-reports">
+    <div class="panel">
+      <h3>Reports & Analytics</h3>
+      <p>Reports will display verified database information after backend setup.</p>
+      <span class="status">Database connection pending</span>
+    </div>
+  </section>
 
-grant select on public.profiles, public.companies to authenticated;
-grant insert on public.company_requests to anon, authenticated;
-grant select, update on public.company_requests to authenticated;
-update public.profiles
-set role = 'super_admin',
-    status = 'active',
-    company_id = null
-where id = 'PASTE_YOUR_USER_ID_HERE';
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+  <!-- SETTINGS -->
+  <section class="page" id="page-settings">
+    <div class="panel">
+      <h3>Company Settings</h3>
+      <div class="field">
+        <label>Company Name</label>
+        <input placeholder="Company name">
+      </div>
+      <div class="field">
+        <label>Business Email</label>
+        <input placeholder="Business email">
+      </div>
+      <button class="action-btn" onclick="demoNotice()">Save Settings</button>
+    </div>
+  </section>
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  <!-- SUPER ADMIN -->
+  <section class="page" id="page-admin">
+    <div class="panel">
+      <h3>Super Admin Control Center</h3>
+      <p>Company approval, account creation, suspension and subscription management.</p>
+      <p><span class="status">Secure owner permissions not configured</span></p>
+      <button class="action-btn" onclick="demoNotice()">Manage Companies</button>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<script>
+const loginScreen = document.getElementById("loginScreen");
+const requestScreen = document.getElementById("requestScreen");
+const app = document.getElementById("app");
+
+function demoNotice() {
+  alert("This is a frontend prototype. Secure database functionality is not connected yet.");
+}
+
+document.getElementById("requestBtn").onclick = () => {
+  loginScreen.classList.add("hidden");
+  requestScreen.classList.remove("hidden");
 };
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
+document.getElementById("backLogin").onclick = () => {
+  requestScreen.classList.add("hidden");
+  loginScreen.classList.remove("hidden");
+};
 
-  const respond = (body: unknown, status = 200) =>
-    new Response(JSON.stringify(body), {
-      status,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+document.getElementById("requestForm").onsubmit = e => {
+  e.preventDefault();
+  document.getElementById("requestMessage").textContent =
+    "Demo only: request has not been sent to a server.";
+};
 
-  try {
-    const url = Deno.env.get("SUPABASE_URL")!;
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+document.getElementById("forgotBtn").onclick = () => {
+  alert("Password recovery will be available after secure authentication is connected.");
+};
 
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) return respond({ error: "Unauthorized" }, 401);
+/* DEMO LOGIN ONLY — NOT REAL AUTHENTICATION */
+document.getElementById("loginForm").onsubmit = e => {
+  e.preventDefault();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
 
-    const userClient = createClient(url, anonKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
+  if (!email || !password) return;
 
-    const { data: authData, error: authError } =
-      await userClient.auth.getUser();
+  loginScreen.classList.add("hidden");
+  requestScreen.classList.add("hidden");
+  app.classList.remove("hidden");
+  showPage("overview");
+};
 
-    if (authError || !authData.user) {
-      return respond({ error: "Invalid login" }, 401);
-    }
+function showPage(name) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.toggle("active", page.id === "page-" + name);
+  });
 
-    const adminClient = createClient(url, serviceKey);
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === name);
+  });
 
-    const { data: caller, error: callerError } = await adminClient
-      .from("profiles")
-      .select("role,status")
-      .eq("id", authData.user.id)
-      .single();
+  const names = {
+    overview:"Dashboard Overview",
+    verification:"VOB Verification",
+    patients:"Patient Management",
+    claims:"Claims Management",
+    denials:"Denial Management",
+    authorizations:"Prior Authorizations",
+    calling:"AI Calling Assistant",
+    team:"Team Management",
+    reports:"Reports & Analytics",
+    settings:"Company Settings",
+    admin:"Super Admin"
+  };
 
-    if (
-      callerError ||
-      caller.role !== "super_admin" ||
-      caller.status !== "active"
-    ) {
-      return respond({ error: "Super Admin access required" }, 403);
-    }
+  document.getElementById("pageTitle").textContent =
+    names[name] || "VOBNEXA";
+}
 
-    const body = await req.json();
-    const companyName = String(body.company_name || "").trim();
-    const email = String(body.email || "").trim().toLowerCase();
-    const fullName = String(body.full_name || "").trim();
-
-    if (!companyName || !email || !email.includes("@")) {
-      return respond({ error: "Valid company name and email required" }, 400);
-    }
-
-    const { data: company, error: companyError } = await adminClient
-      .from("companies")
-      .insert({
-        company_name: companyName,
-        business_email: email,
-        status: "active",
-      })
-      .select()
-      .single();
-
-    if (companyError) {
-      return respond({ error: companyError.message }, 400);
-    }
-
-    const { data: invited, error: inviteError } =
-      await adminClient.auth.admin.inviteUserByEmail(email, {
-        data: {
-          full_name: fullName,
-          role: "company_admin",
-          company_id: company.id,
-        },
-      });
-
-    if (inviteError) {
-      await adminClient.from("companies").delete().eq("id", company.id);
-      return respond({ error: inviteError.message }, 400);
-    }
-
-    const { error: profileError } = await adminClient
-      .from("profiles")
-      .upsert({
-        id: invited.user.id,
-        email,
-        full_name: fullName,
-        role: "company_admin",
-        company_id: company.id,
-        status: "active",
-      });
-
-    if (profileError) {
-      return respond({
-        error: "Invitation sent, but profile setup needs attention.",
-        details: profileError.message,
-      }, 500);
-    }
-
-    return respond({
-      success: true,
-      message: "Company created and invitation sent.",
-      company_id: company.id,
-      invited_email: email,
-    });
-  } catch (error) {
-    return respond({
-      error: error instanceof Error ? error.message : "Unexpected error",
-    }, 500);
-  }
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", () => showPage(button.dataset.page));
 });
+
+document.getElementById("logoutBtn").onclick = () => {
+  app.classList.add("hidden");
+  loginScreen.classList.remove("hidden");
+  document.getElementById("loginForm").reset();
+};
+
+function makeScript() {
+  const purpose = document.getElementById("callPurpose").value.trim();
+  if (!purpose) {
+    alert("Please enter the purpose of your call.");
+    return;
+  }
+
+  document.getElementById("scriptResult").innerHTML = "";
+  const result = document.createElement("div");
+  result.className = "panel";
+  result.style.marginTop = "15px";
+  result.textContent =
+    "Hello, this is a call regarding insurance benefits verification. " +
+    "I would like to verify the following: " + purpose +
+    ". Could you please assist me with this information?";
+  document.getElementById("scriptResult").appendChild(result);
+}
+</script>
+
+</body>
+</html>
