@@ -3299,6 +3299,19 @@ document.getElementById("statVob").textContent = "—";
     showScreen("loginScreen");
   }
 })();
+/* VOBNEXA TEAM CONNECTION */
+
+window.VOBNEXA_TEAM_CONTEXT = {
+  get db() {
+    return db;
+  },
+  get currentUser() {
+    return currentUser;
+  },
+  get currentProfile() {
+    return currentProfile;
+  }
+};
 </script>
 <!-- VOBNEXA AI ASSISTANT -->
 <style>
