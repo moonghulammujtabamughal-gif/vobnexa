@@ -1255,24 +1255,45 @@ async function activateApplication(id) {
 
 /* VOB VERIFICATION CHECKLIST */
 
+let vobCurrentReport = null;
+
 document.getElementById("vobWorkspace").innerHTML = `
 <div class="panel">
   <h3>Benefits Verification Checklist</h3>
+
   <div class="notice">
-    Demonstration workspace only. Use fictional test information.
-    This version does not submit or store patient records.
+    Manual VOB entry only. Use fictional test information.
+    This system does not contact insurance payers or verify eligibility.
   </div>
 
   <form id="vobDemoForm">
     <div class="form-grid">
+
       <div class="field">
         <label>Test Reference ID</label>
         <input id="vobReference" placeholder="TEST-001" required>
       </div>
+
+      <div class="field">
+        <label>Patient Name</label>
+        <input id="vobPatientName" placeholder="Test Patient" required>
+      </div>
+
+      <div class="field">
+        <label>Patient Date of Birth</label>
+        <input type="date" id="vobPatientDOB">
+      </div>
+
+      <div class="field">
+        <label>Member ID</label>
+        <input id="vobMemberID" placeholder="TEST-MEMBER-001" required>
+      </div>
+
       <div class="field">
         <label>Insurance Payer</label>
-        <input id="vobPayer" placeholder="Example Insurance">
+        <input id="vobPayer" placeholder="Example Insurance" required>
       </div>
+
       <div class="field">
         <label>Member Active?</label>
         <select id="vobActive">
@@ -1282,14 +1303,17 @@ document.getElementById("vobWorkspace").innerHTML = `
           <option>Pending Verification</option>
         </select>
       </div>
+
       <div class="field">
         <label>Effective Date</label>
         <input type="date" id="vobEffective">
       </div>
+
       <div class="field">
         <label>Termination Date</label>
         <input type="date" id="vobTermination">
       </div>
+
       <div class="field">
         <label>Provider In-Network?</label>
         <select id="vobNetwork">
@@ -1299,22 +1323,27 @@ document.getElementById("vobWorkspace").innerHTML = `
           <option>Unconfirmed</option>
         </select>
       </div>
+
       <div class="field">
         <label>Copay Per Visit</label>
         <input id="vobCopay" placeholder="Example: $30">
       </div>
+
       <div class="field">
         <label>Total Deductible</label>
         <input id="vobDeductible" placeholder="Example: $1000">
       </div>
+
       <div class="field">
         <label>Deductible Met</label>
         <input id="vobMet" placeholder="Example: $400">
       </div>
+
       <div class="field">
         <label>Deductible Remaining</label>
         <input id="vobRemaining" placeholder="Example: $600">
       </div>
+
       <div class="field">
         <label>Prior Authorization Required?</label>
         <select id="vobPA">
@@ -1324,55 +1353,205 @@ document.getElementById("vobWorkspace").innerHTML = `
           <option>Unconfirmed</option>
         </select>
       </div>
+
       <div class="field">
         <label>Visit Limit</label>
         <input id="vobLimit" placeholder="Example: 20 visits">
       </div>
+
     </div>
+
     <button class="btn btn-primary" type="submit">
       Preview Verification
     </button>
   </form>
 </div>
+
 <div id="vobDemoResult"></div>
+
+<div class="panel">
+  <h3>Saved VOB Records</h3>
+  <div id="vobHistory">
+    <p class="page-description">Loading saved records...</p>
+  </div>
+</div>
 `;
 
 document.getElementById("vobDemoForm").onsubmit = function(e) {
   e.preventDefault();
 
+  const report = {
+    reference: document.getElementById("vobReference").value.trim(),
+    patient_name: document.getElementById("vobPatientName").value.trim(),
+    patient_dob: document.getElementById("vobPatientDOB").value,
+    member_id: document.getElementById("vobMemberID").value.trim(),
+    payer: document.getElementById("vobPayer").value.trim(),
+    active: document.getElementById("vobActive").value,
+    effective: document.getElementById("vobEffective").value,
+    termination: document.getElementById("vobTermination").value,
+    network: document.getElementById("vobNetwork").value,
+    copay: document.getElementById("vobCopay").value.trim(),
+    deductible: document.getElementById("vobDeductible").value.trim(),
+    met: document.getElementById("vobMet").value.trim(),
+    remaining: document.getElementById("vobRemaining").value.trim(),
+    authorization: document.getElementById("vobPA").value,
+    visit_limit: document.getElementById("vobLimit").value.trim()
+  };
+
+  vobCurrentReport = report;
+
   const fields = [
-    ["Reference", "vobReference"],
-    ["Payer", "vobPayer"],
-    ["Member Active", "vobActive"],
-    ["Effective Date", "vobEffective"],
-    ["Termination Date", "vobTermination"],
-    ["In-Network", "vobNetwork"],
-    ["Copay", "vobCopay"],
-    ["Deductible", "vobDeductible"],
-    ["Deductible Met", "vobMet"],
-    ["Remaining Deductible", "vobRemaining"],
-    ["Prior Authorization", "vobPA"],
-    ["Visit Limit", "vobLimit"]
+    ["Reference", report.reference],
+    ["Patient Name", report.patient_name],
+    ["Date of Birth", report.patient_dob],
+    ["Member ID", report.member_id],
+    ["Payer", report.payer],
+    ["Member Active", report.active],
+    ["Effective Date", report.effective],
+    ["Termination Date", report.termination],
+    ["In-Network", report.network],
+    ["Copay", report.copay],
+    ["Deductible", report.deductible],
+    ["Deductible Met", report.met],
+    ["Remaining Deductible", report.remaining],
+    ["Prior Authorization", report.authorization],
+    ["Visit Limit", report.visit_limit]
   ];
 
-  const rows = fields.map(([label, id]) => {
-    const value = document.getElementById(id).value || "Not entered";
-    return `<tr><td>${escapeHTML(label)}</td>
-      <td>${escapeHTML(value)}</td></tr>`;
+  const rows = fields.map(([label, value]) => {
+    return `<tr>
+      <td>${escapeHTML(label)}</td>
+      <td>${escapeHTML(value || "Not entered")}</td>
+    </tr>`;
   }).join("");
 
   document.getElementById("vobDemoResult").innerHTML = `
     <div class="panel">
       <h3>Verification Preview</h3>
+
       <div class="table-wrap">
         <table><tbody>${rows}</tbody></table>
       </div>
+
       <p class="page-description">
-        Demo preview only. No record has been saved.
+        Manual entry only — this report has not been verified by the payer.
       </p>
+
+      <button class="btn btn-primary" id="vobSaveButton" type="button">
+        Save Verification
+      </button>
+
+      <p id="vobSaveMessage"></p>
     </div>
   `;
+
+  document.getElementById("vobSaveButton").onclick = saveVOBRecord;
 };
+
+async function saveVOBRecord() {
+  const message = document.getElementById("vobSaveMessage");
+  const button = document.getElementById("vobSaveButton");
+
+  if (!vobCurrentReport) {
+    message.textContent = "Please preview the verification first.";
+    return;
+  }
+
+  if (!currentUser) {
+    message.textContent = "Please log in before saving.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Saving record...";
+
+  const report = vobCurrentReport;
+
+  const record = {
+    organization_id: currentProfile?.organization_id || null,
+    reference_id: report.reference,
+    patient_name: report.patient_name,
+    patient_dob: report.patient_dob || null,
+    member_id: report.member_id,
+    payer_name: report.payer,
+    payer_id: null,
+    plan_name: null,
+    service_type: "Manual VOB Entry",
+    provider_name: null,
+    verification_status: "manual_entry",
+    verification_report: report
+  };
+
+  const { data, error } = await db
+    .from("vob_verifications")
+    .insert(record)
+    .select();
+
+  button.disabled = false;
+
+  if (error) {
+    message.textContent = "Save failed: " + error.message;
+    return;
+  }
+
+  message.textContent =
+    "Record saved successfully. Status: Manual entry — not payer-verified.";
+
+  await loadVOBHistory();
+}
+
+async function loadVOBHistory() {
+  const history = document.getElementById("vobHistory");
+
+  if (!currentUser) {
+    history.textContent = "Please log in to view saved records.";
+    return;
+  }
+
+  const { data, error } = await db
+    .from("vob_verifications")
+    .select("id, reference_id, patient_name, payer_name, verification_status, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    history.textContent = "Could not load records: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    history.innerHTML = "<p>No saved VOB records yet.</p>";
+    return;
+  }
+
+  const rows = data.map(record => `
+    <tr>
+      <td>${escapeHTML(record.reference_id || "")}</td>
+      <td>${escapeHTML(record.patient_name || "")}</td>
+      <td>${escapeHTML(record.payer_name || "")}</td>
+      <td>Manual entry — not payer-verified</td>
+      <td>${escapeHTML(new Date(record.created_at).toLocaleString())}</td>
+    </tr>
+  `).join("");
+
+  history.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Patient</th>
+            <th>Payer</th>
+            <th>Status</th>
+            <th>Date Saved</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+loadVOBHistory();
 
 /* MARKETPLACE */
 
