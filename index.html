@@ -1292,6 +1292,7 @@ th {
 
      
 
+
 <div id="page-marketplace" class="page hidden">
 
   <h1 class="page-title">Business Marketplace</h1>
@@ -1377,118 +1378,8 @@ th {
   <!-- MARKETPLACE LISTINGS -->
   <div class="panel">
     <h3>Marketplace Listings</h3>
-    
-    </div>
-  
-  <h1 class="page-title">Business Marketplace</h1>
 
-  <p class="page-description">
-    Discover healthcare services, payer networks and business opportunities.
-  </p>
-
-  <div class="notice">
-    Prototype mode: Use fictional test information only.
-  </div>
-
-  <!-- SEARCH MARKETPLACE -->
-  <div class="panel">
-
-    <h3>Search Marketplace</h3>
-
-    <input
-      type="search"
-      id="marketplaceSearch"
-      placeholder="Search services, companies or categories..."
-    >
-
-    <select id="marketplaceCategory">
-      <option value="">All Categories</option>
-      <option value="Payer Networks">Payer Networks</option>
-      <option value="Credentialing">Credentialing</option>
-      <option value="Medical Billing">Medical Billing</option>
-      <option value="Healthcare Services">Healthcare Services</option>
-    </select>
-
-  </div>
-
-  <!-- ADD NEW LISTING -->
-  <div class="panel">
-
-    <h3>Add New Marketplace Listing</h3>
-
-    <form id="marketplaceForm">
-
-      <div class="form-grid">
-
-        <div class="field">
-          <label>Company / Service Name</label>
-          <input
-            type="text"
-            id="marketplaceName"
-            placeholder="Enter company or service name"
-            required
-          >
-        </div>
-
-        <div class="field">
-          <label>Category</label>
-          <select id="marketplaceListingCategory" required>
-            <option value="">Select Category</option>
-            <option value="Payer Networks">Payer Networks</option>
-            <option value="Credentialing">Credentialing</option>
-            <option value="Medical Billing">Medical Billing</option>
-            <option value="Healthcare Services">Healthcare Services</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Contact Email</label>
-          <input
-            type="email"
-            id="marketplaceEmail"
-            placeholder="company@example.com"
-            required
-          >
-        </div>
-
-        <div class="field">
-          <label>Listing Status</label>
-          <select id="marketplaceStatus" required>
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Service Description</label>
-          <textarea
-            id="marketplaceDescription"
-            placeholder="Describe your company or service"
-            required
-          ></textarea>
-        </div>
-
-      </div>
-
-      <button type="submit">
-        Add Marketplace Listing
-      </button>
-
-      <p id="marketplaceMessage" class="message"></p>
-
-    </form>
-
-  </div>
-
-  <!-- MARKETPLACE LISTINGS -->
-  <div class="panel">
-
-    <h3>Marketplace Listings</h3>
-
-    <div
-      id="marketplaceListings"
-      class="form-grid"
-    >
+    <div id="marketplaceListings" class="form-grid">
 
       <div class="panel marketplace-card">
         <h3>ABC Health Network</h3>
@@ -1520,15 +1411,11 @@ th {
 
     </div>
 
-  <div class="panel">
-    <h3>Marketplace Listings</h3>
-
-    </div>
-
     <p id="marketplaceEmpty" style="display:none;">
       No matching listings found.
     </p>
   </div>
+
 </div>
 
 
