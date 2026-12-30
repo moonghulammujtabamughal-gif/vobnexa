@@ -2131,7 +2131,16 @@ async function loadBusinessConnections() {
 
   const myOrg = currentProfile?.organization_id;
 
-  if (!myOrg || !currentUser) return;
+  if (!myOrg || !currentUser) {
+  const message = !currentUser
+    ? "Please login first."
+    : "Your account is not linked to an organization. Please contact admin.";
+
+  incomingBox.innerHTML = message;
+  sentBox.innerHTML = message;
+  myBox.innerHTML = message;
+  return;
+}
 
   const { data: requests, error } = await db
     .from("business_connections")
