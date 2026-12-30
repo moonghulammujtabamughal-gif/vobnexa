@@ -1189,10 +1189,106 @@ th {
 </div>
 
 
-      <div id="page-payers" class="page hidden">
-        <h1 class="page-title">Payer Directory</h1>
-        <div id="payerWorkspace"></div>
+      
+<div id="page-payers" class="page hidden">
+  <h1 class="page-title">Network-Payer Directory</h1>
+
+  <p class="page-description">
+    Manage insurance companies, payer IDs and provider network contacts.
+  </p>
+
+  <div class="notice">
+    Prototype mode: Use fictional test information only.
+  </div>
+
+  <div class="panel">
+    <h3>Add New Payer</h3>
+
+    <form id="payerForm">
+      <div class="form-grid">
+
+        <div class="field">
+          <label>Payer Name</label>
+          <input id="payerName" placeholder="Example: ABC Insurance" required>
+        </div>
+
+        <div class="field">
+          <label>Payer ID</label>
+          <input id="payerId" placeholder="Example: PAY-001" required>
+        </div>
+
+        <div class="field">
+          <label>Insurance Type</label>
+          <select id="payerInsuranceType" required>
+            <option value="">Select Type</option>
+            <option>Commercial</option>
+            <option>Medicare</option>
+            <option>Medicaid</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Network Name</label>
+          <input id="payerNetworkName" placeholder="Network name">
+        </div>
+
+        <div class="field">
+          <label>Provider Contact Number</label>
+          <input id="payerPhone" placeholder="Contact number">
+        </div>
+
+        <div class="field">
+          <label>Provider Portal URL</label>
+          <input id="payerPortal" type="url" placeholder="https://example.com">
+        </div>
+
+        <div class="field">
+          <label>Payer Status</label>
+          <select id="payerStatus" required>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+
       </div>
+
+      <button type="submit">Save Payer</button>
+      <p id="payerMessage" class="message"></p>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h3>Payer Records</h3>
+
+    <input
+      type="search"
+      id="payerSearch"
+      placeholder="Search payer name or payer ID..."
+    >
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Payer Name</th>
+            <th>Payer ID</th>
+            <th>Insurance Type</th>
+            <th>Network</th>
+            <th>Contact</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="payerTableBody">
+          <tr>
+            <td colspan="6">No payer records found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 
       <div id="page-marketplace" class="page hidden">
         <h1 class="page-title">Business Marketplace</h1>
@@ -1464,6 +1560,7 @@ loadPatients();
 loadClaims();
 loadDenials();
 loadAuthorizations();
+loadPayers();
   document.getElementById("userName").textContent =
     profile.full_name || user.email;
 
@@ -1704,6 +1801,96 @@ async function activateApplication(id) {
 
 <script>
 /* VOBNEXA PART 3 — WORKSPACE MODULES */
+
+/* PAYER DIRECTORY SAVE */
+
+const payerForm = document.getElementById("payerForm");
+
+if (payerForm) {
+  payerForm.addEventListener("submit", async function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const button = payerForm.querySelector('button[type="submit"]');
+    const message = document.getElementById("payerMessage");
+
+    button.disabled = true;
+    message.textContent = "Saving payer...";
+
+    const payerRecord = {
+      payer_name: document.getElementById("payerName").value.trim(),
+      payer_id: document.getElementById("payerId").value.trim(),
+      insurance_type: document.getElementById("payerInsuranceType").value,
+      network_name: document.getElementById("payerNetworkName").value.trim() || null,
+      provider_phone: document.getElementById("payerPhone").value.trim() || null,
+      provider_portal: document.getElementById("payerPortal").value.trim() || null,
+      payer_status: document.getElementById("payerStatus").value,
+      organization_id: currentProfile?.organization_id || null
+    };
+
+    const { error } = await db.from("payers").insert(payerRecord);
+
+    button.disabled = false;
+
+    if (error) {
+      message.textContent = "Save failed: " + error.message;
+      return;
+    }
+
+    message.textContent = "Payer saved successfully!";
+    payerForm.reset();
+    loadPayers();
+  });
+}
+
+async function loadPayers() {
+  const table = document.getElementById("payerTableBody");
+  if (!table || !currentUser) return;
+
+  const { data, error } = await db
+    .from("payers")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    table.innerHTML = `<tr><td colspan="6">Error: ${escapeHTML(error.message)}</td></tr>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    table.innerHTML = '<tr><td colspan="6">No payer records found.</td></tr>';
+    return;
+  }
+
+  table.innerHTML = data.map(p => `
+    <tr>
+      <td>${escapeHTML(p.payer_name || "")}</td>
+      <td>${escapeHTML(p.payer_id || "")}</td>
+      <td>${escapeHTML(p.insurance_type || "")}</td>
+      <td>${escapeHTML(p.network_name || "")}</td>
+      <td>${escapeHTML(p.provider_phone || "")}</td>
+      <td>${escapeHTML(p.payer_status || "")}</td>
+    </tr>
+  `).join("");
+
+  const search = document.getElementById("payerSearch");
+
+  if (search && !search.dataset.connected) {
+    search.dataset.connected = "true";
+
+    search.addEventListener("input", function() {
+      const term = search.value.toLowerCase();
+
+      table.querySelectorAll("tr").forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(term)
+          ? ""
+          : "none";
+      });
+    });
+  }
+}
+
+/* END PAYER DIRECTORY SAVE */
 
 /* AUTHORIZATION MANAGEMENT SAVE */
 
