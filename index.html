@@ -819,10 +819,111 @@ th {
   </div>
 </div>
 
-      <div id="page-claims" class="page hidden">
-        <h1 class="page-title">Claims Management</h1>
-        <div id="claimsWorkspace"></div>
+      
+<div id="page-claims" class="page hidden">
+  <h1 class="page-title">Claims Management</h1>
+  <p class="page-description">
+    Create, manage and track insurance claims.
+  </p>
+
+  <div class="notice">
+    Prototype mode: Use fictional test information only.
+  </div>
+
+  <div class="panel">
+    <h3>Add New Claim</h3>
+
+    <form id="claimForm">
+      <div class="form-grid">
+
+        <div class="field">
+          <label>Claim ID</label>
+          <input id="claimId" placeholder="CLM-001" required>
+        </div>
+
+        <div class="field">
+          <label>Patient ID</label>
+          <input id="claimPatientId" placeholder="PAT-001" required>
+        </div>
+
+        <div class="field">
+          <label>Patient Name</label>
+          <input id="claimPatientName" placeholder="Test Patient" required>
+        </div>
+
+        <div class="field">
+          <label>Insurance Provider</label>
+          <input id="claimInsurance" placeholder="Test Insurance" required>
+        </div>
+
+        <div class="field">
+          <label>Member ID</label>
+          <input id="claimMemberId" placeholder="TEST-1001">
+        </div>
+
+        <div class="field">
+          <label>Service Date</label>
+          <input type="date" id="claimServiceDate" required>
+        </div>
+
+        <div class="field">
+          <label>Billed Amount ($)</label>
+          <input type="number" id="claimAmount" min="0" step="0.01" placeholder="150.00" required>
+        </div>
+
+        <div class="field">
+          <label>Claim Status</label>
+          <select id="claimStatus" required>
+            <option value="Draft">Draft</option>
+            <option value="Submitted">Submitted</option>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Denied">Denied</option>
+          </select>
+        </div>
+
       </div>
+
+      <button class="btn btn-primary" type="submit">
+        Add Claim
+      </button>
+    </form>
+
+    <p id="claimMessage"></p>
+  </div>
+
+  <div class="panel">
+    <h3>Claims Records</h3>
+
+    <input
+      type="search"
+      id="claimSearch"
+      placeholder="Search by Claim ID or Patient Name..."
+    >
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Claim ID</th>
+            <th>Patient ID</th>
+            <th>Patient Name</th>
+            <th>Insurance</th>
+            <th>Service Date</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="claimTableBody">
+          <tr>
+            <td colspan="7">No claims added yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 
       <div id="page-denials" class="page hidden">
         <h1 class="page-title">Denial Management</h1>
@@ -1345,6 +1446,90 @@ async function activateApplication(id) {
 
 <script>
 /* VOBNEXA PART 3 — WORKSPACE MODULES */
+  
+/* CLAIMS MANAGEMENT SAVE */
+
+const claimForm = document.getElementById("claimForm");
+
+if (claimForm) {
+  claimForm.addEventListener("submit", async function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const button = claimForm.querySelector('button[type="submit"]');
+    const message = document.getElementById("claimMessage");
+
+    button.disabled = true;
+    message.textContent = "Saving claim...";
+
+    const claimRecord = {
+      claim_id: document.getElementById("claimId").value.trim(),
+      patient_id: document.getElementById("claimPatientId").value.trim(),
+      patient_name: document.getElementById("claimPatientName").value.trim(),
+      insurance_provider: document.getElementById("claimInsurance").value.trim(),
+      member_id: document.getElementById("claimMemberId").value.trim() || null,
+      service_date: document.getElementById("claimServiceDate").value,
+      billed_amount: Number(document.getElementById("claimAmount").value),
+      claim_status: document.getElementById("claimStatus").value,
+      organization_id: currentProfile?.organization_id || null
+    };
+
+    const { error } = await db
+      .from("claims")
+      .insert(claimRecord);
+
+    button.disabled = false;
+
+    if (error) {
+      message.textContent = "Save failed: " + error.message;
+      return;
+    }
+
+    message.textContent = "Claim saved successfully!";
+
+    claimForm.reset();
+
+    loadClaims();
+  });
+}
+
+async function loadClaims() {
+  const table = document.getElementById("claimTableBody");
+
+  if (!table || !currentUser) return;
+
+  const { data, error } = await db
+    .from("claims")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    table.innerHTML =
+      `<tr><td colspan="7">Error: ${escapeHTML(error.message)}</td></tr>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    table.innerHTML =
+      '<tr><td colspan="7">No claims records found.</td></tr>';
+    return;
+  }
+
+  table.innerHTML = data.map(c => `
+    <tr>
+      <td>${escapeHTML(c.claim_id || "")}</td>
+      <td>${escapeHTML(c.patient_id || "")}</td>
+      <td>${escapeHTML(c.patient_name || "")}</td>
+      <td>${escapeHTML(c.insurance_provider || "")}</td>
+      <td>${escapeHTML(c.service_date || "")}</td>
+      <td>$${Number(c.billed_amount || 0).toFixed(2)}</td>
+      <td>${escapeHTML(c.claim_status || "")}</td>
+    </tr>
+  `).join("");
+}
+
+/* END CLAIMS MANAGEMENT SAVE */
+
 /* PATIENT MANAGEMENT SAVE */
 
 const patientForm = document.getElementById("patientForm");
