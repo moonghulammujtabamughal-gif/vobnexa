@@ -1501,6 +1501,7 @@ function showPage(page) {
   });
 
   const target = document.getElementById("page-" + page);
+  localStorage.setItem("vobnexaLastPage", page);
   if (target) target.classList.remove("hidden");
 
   document.querySelectorAll(".nav-btn[data-page]").forEach(btn => {
@@ -1576,8 +1577,13 @@ loadPayers();
   );
 
   showScreen("appScreen");
-  showPage("overview");
+  const lastPage = localStorage.getItem("vobnexaLastPage") || "overview";
 
+if (document.getElementById("page-" + lastPage)) {
+  showPage(lastPage);
+} else {
+  showPage("overview");
+}
   if (profile.role === "super_admin") {
     loadAdminApplications();
   }
