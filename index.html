@@ -1303,7 +1303,24 @@ th {
   </div>
 
   <div class="panel">
+
+<div id="page-marketplace" class="page hidden">
+
+  <h1 class="page-title">Business Marketplace</h1>
+
+  <p class="page-description">
+    Discover healthcare services, payer networks and business opportunities.
+  </p>
+
+  <div class="notice">
+    Prototype mode: Use fictional test information only.
+  </div>
+
+  <!-- SEARCH MARKETPLACE -->
+  <div class="panel">
+
     <h3>Search Marketplace</h3>
+
     <input
       type="search"
       id="marketplaceSearch"
@@ -1317,7 +1334,126 @@ th {
       <option value="Medical Billing">Medical Billing</option>
       <option value="Healthcare Services">Healthcare Services</option>
     </select>
+
   </div>
+
+  <!-- ADD NEW LISTING -->
+  <div class="panel">
+
+    <h3>Add New Marketplace Listing</h3>
+
+    <form id="marketplaceForm">
+
+      <div class="form-grid">
+
+        <div class="field">
+          <label>Company / Service Name</label>
+          <input
+            type="text"
+            id="marketplaceName"
+            placeholder="Enter company or service name"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label>Category</label>
+          <select id="marketplaceListingCategory" required>
+            <option value="">Select Category</option>
+            <option value="Payer Networks">Payer Networks</option>
+            <option value="Credentialing">Credentialing</option>
+            <option value="Medical Billing">Medical Billing</option>
+            <option value="Healthcare Services">Healthcare Services</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Contact Email</label>
+          <input
+            type="email"
+            id="marketplaceEmail"
+            placeholder="company@example.com"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label>Listing Status</label>
+          <select id="marketplaceStatus" required>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Service Description</label>
+          <textarea
+            id="marketplaceDescription"
+            placeholder="Describe your company or service"
+            required
+          ></textarea>
+        </div>
+
+      </div>
+
+      <button type="submit">
+        Add Marketplace Listing
+      </button>
+
+      <p id="marketplaceMessage" class="message"></p>
+
+    </form>
+
+  </div>
+
+  <!-- MARKETPLACE LISTINGS -->
+  <div class="panel">
+
+    <h3>Marketplace Listings</h3>
+
+    <div
+      id="marketplaceListings"
+      class="form-grid"
+    >
+
+      <div class="panel marketplace-card">
+        <h3>ABC Health Network</h3>
+        <p><strong>Category:</strong> Payer Networks</p>
+        <p>Healthcare provider network listing.</p>
+        <span class="badge">Demo Listing</span>
+      </div>
+
+      <div class="panel marketplace-card">
+        <h3>Prime Credentialing Services</h3>
+        <p><strong>Category:</strong> Credentialing</p>
+        <p>Provider enrollment and credentialing support.</p>
+        <span class="badge">Demo Listing</span>
+      </div>
+
+      <div class="panel marketplace-card">
+        <h3>MedPro Billing Solutions</h3>
+        <p><strong>Category:</strong> Medical Billing</p>
+        <p>Medical billing and revenue cycle support.</p>
+        <span class="badge">Demo Listing</span>
+      </div>
+
+      <div class="panel marketplace-card">
+        <h3>CareConnect Healthcare</h3>
+        <p><strong>Category:</strong> Healthcare Services</p>
+        <p>Healthcare business support services.</p>
+        <span class="badge">Demo Listing</span>
+      </div>
+
+    </div>
+
+    <p id="marketplaceEmpty" style="display:none;">
+      No matching listings found.
+    </p>
+
+  </div>
+
+</div>
+
 
   <div class="panel">
     <h3>Marketplace Listings</h3>
@@ -1628,6 +1764,7 @@ loadClaims();
 loadDenials();
 loadAuthorizations();
 loadPayers();
+loadMarketplace();
   document.getElementById("userName").textContent =
     profile.full_name || user.email;
 
@@ -1874,35 +2011,125 @@ async function activateApplication(id) {
 <script>
 /* VOBNEXA PART 3 — WORKSPACE MODULES */
 
-/* MARKETPLACE SEARCH AND FILTER */
 
+/* MARKETPLACE MANAGEMENT */
+
+const marketplaceForm = document.getElementById("marketplaceForm");
 const marketplaceSearch = document.getElementById("marketplaceSearch");
 const marketplaceCategory = document.getElementById("marketplaceCategory");
+
+async function loadMarketplace() {
+  const container = document.getElementById("marketplaceListings");
+  const emptyMessage = document.getElementById("marketplaceEmpty");
+
+  if (!container || !currentUser) return;
+
+  const { data, error } = await db
+    .from("marketplace_listings")
+    .select("*")
+    .eq("listing_status", "Active")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.innerHTML =
+      `<p>Error loading listings: ${escapeHTML(error.message)}</p>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.innerHTML = "";
+    emptyMessage.style.display = "block";
+    emptyMessage.textContent = "No active marketplace listings yet.";
+    return;
+  }
+
+  container.innerHTML = data.map(item => `
+    <div class="panel marketplace-card">
+      <h3>${escapeHTML(item.listing_name || "")}</h3>
+      <p><strong>Category:</strong> ${escapeHTML(item.category || "")}</p>
+      <p>${escapeHTML(item.description || "")}</p>
+      <p><strong>Contact:</strong> ${escapeHTML(item.contact_email || "")}</p>
+      <span class="badge">Active Listing</span>
+    </div>
+  `).join("");
+
+  filterMarketplace();
+}
+
+if (marketplaceForm) {
+  marketplaceForm.addEventListener("submit", async function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const button = marketplaceForm.querySelector('button[type="submit"]');
+    const message = document.getElementById("marketplaceMessage");
+
+    if (!currentUser) {
+      message.textContent = "Please login before adding a listing.";
+      return;
+    }
+
+    button.disabled = true;
+    message.textContent = "Saving listing...";
+
+    const listingRecord = {
+      listing_name: document.getElementById("marketplaceName").value.trim(),
+      category: document.getElementById("marketplaceListingCategory").value,
+      contact_email: document.getElementById("marketplaceEmail").value.trim(),
+      listing_status: document.getElementById("marketplaceStatus").value,
+      description: document.getElementById("marketplaceDescription").value.trim(),
+      organization_id: currentProfile?.organization_id || null
+    };
+
+    const { error } = await db
+      .from("marketplace_listings")
+      .insert(listingRecord);
+
+    button.disabled = false;
+
+    if (error) {
+      message.textContent = "Save failed: " + error.message;
+      return;
+    }
+
+    message.textContent = "Marketplace listing saved successfully!";
+    marketplaceForm.reset();
+
+    await loadMarketplace();
+  });
+}
 
 function filterMarketplace() {
   const searchText = marketplaceSearch.value.toLowerCase().trim();
   const selectedCategory = marketplaceCategory.value;
-  const listings = document.querySelectorAll("#marketplaceListings .marketplace-card");
+
+  const cards = document.querySelectorAll(
+    "#marketplaceListings .marketplace-card"
+  );
 
   let visibleCount = 0;
 
-  listings.forEach(card => {
+  cards.forEach(card => {
     const cardText = card.textContent.toLowerCase();
-    const categoryText = cardText.includes(selectedCategory.toLowerCase());
-
     const matchesSearch = cardText.includes(searchText);
-    const matchesCategory = !selectedCategory || categoryText;
+    const matchesCategory =
+      !selectedCategory ||
+      cardText.includes(selectedCategory.toLowerCase());
 
-    if (matchesSearch && matchesCategory) {
-      card.style.display = "";
-      visibleCount++;
-    } else {
-      card.style.display = "none";
-    }
+    card.style.display =
+      matchesSearch && matchesCategory ? "" : "none";
+
+    if (matchesSearch && matchesCategory) visibleCount++;
   });
 
-  document.getElementById("marketplaceEmpty").style.display =
-    visibleCount === 0 ? "block" : "none";
+  const emptyMessage = document.getElementById("marketplaceEmpty");
+
+  if (emptyMessage) {
+    emptyMessage.style.display = visibleCount === 0 ? "block" : "none";
+    if (visibleCount === 0) {
+      emptyMessage.textContent = "No matching listings found.";
+    }
+  }
 }
 
 if (marketplaceSearch && marketplaceCategory) {
@@ -1910,7 +2137,8 @@ if (marketplaceSearch && marketplaceCategory) {
   marketplaceCategory.addEventListener("change", filterMarketplace);
 }
 
-/* END MARKETPLACE SEARCH AND FILTER */
+/* END MARKETPLACE MANAGEMENT */
+
 
 /* PAYER DIRECTORY SAVE */
 
