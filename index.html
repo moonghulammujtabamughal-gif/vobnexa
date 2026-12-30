@@ -2121,6 +2121,120 @@ async function sendBusinessConnectionRequest(receiverOrgId) {
   alert("Connection request sent successfully!");
 }
 
+// LOAD BUSINESS CONNECTION REQUESTS
+
+async function loadBusinessConnections() {
+  const incomingBox = document.getElementById("incomingConnections");
+  const sentBox = document.getElementById("sentConnections");
+  const myBox = document.getElementById("myConnections");
+
+  const myOrg = currentProfile?.organization_id;
+
+  if (!myOrg || !currentUser) return;
+
+  const { data: requests, error } = await db
+    .from("business_connections")
+    .select("*")
+    .or(`requester_org_id.eq.${myOrg},receiver_org_id.eq.${myOrg}`)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    incomingBox.innerHTML = "Error: " + escapeHTML(error.message);
+    return;
+  }
+
+  const rows = requests || [];
+  const companyIds = [...new Set(
+    rows.flatMap(r => [r.requester_org_id, r.receiver_org_id])
+  )];
+
+  let companies = [];
+
+  if (companyIds.length) {
+    const { data, error: companyError } = await db
+      .from("organizations")
+      .select("id,name,contact_email")
+      .in("id", companyIds);
+
+    if (companyError) {
+      incomingBox.innerHTML =
+        "Company loading error: " + escapeHTML(companyError.message);
+      return;
+    }
+
+    companies = data || [];
+  }
+
+  const companyName = id =>
+    companies.find(c => c.id === id)?.name || "Company";
+
+  const companyEmail = id =>
+    companies.find(c => c.id === id)?.contact_email || "Not provided";
+
+  const incoming = rows.filter(r =>
+    r.receiver_org_id === myOrg && r.status === "Pending"
+  );
+
+  const sent = rows.filter(r =>
+    r.requester_org_id === myOrg && r.status === "Pending"
+  );
+
+  const accepted = rows.filter(r => r.status === "Accepted");
+
+  incomingBox.innerHTML = incoming.length
+    ? incoming.map(r => `
+      <div class="panel">
+        <h3>${escapeHTML(companyName(r.requester_org_id))}</h3>
+        <p>${escapeHTML(companyEmail(r.requester_org_id))}</p>
+        <button type="button" onclick="respondBusinessConnection('${r.id}','Accepted')">Accept</button>
+        <button type="button" onclick="respondBusinessConnection('${r.id}','Rejected')">Reject</button>
+      </div>
+    `).join("")
+    : "<p>No incoming requests.</p>";
+
+  sentBox.innerHTML = sent.length
+    ? sent.map(r => `
+      <div class="panel">
+        <h3>${escapeHTML(companyName(r.receiver_org_id))}</h3>
+        <p>Status: Pending</p>
+      </div>
+    `).join("")
+    : "<p>No pending sent requests.</p>";
+
+  myBox.innerHTML = accepted.length
+    ? accepted.map(r => {
+        const otherId = r.requester_org_id === myOrg
+          ? r.receiver_org_id
+          : r.requester_org_id;
+
+        return `
+          <div class="panel">
+            <h3>${escapeHTML(companyName(otherId))}</h3>
+            <p>Contact: ${escapeHTML(companyEmail(otherId))}</p>
+            <span class="badge">Connected</span>
+          </div>
+        `;
+      }).join("")
+    : "<p>No accepted connections yet.</p>";
+}
+
+// ACCEPT OR REJECT REQUEST
+
+async function respondBusinessConnection(requestId, newStatus) {
+  const { error } = await db
+    .from("business_connections")
+    .update({ status: newStatus, updated_at: new Date().toISOString() })
+    .eq("id", requestId);
+
+  if (error) {
+    alert("Update failed: " + error.message);
+    return;
+  }
+
+  alert("Request " + newStatus.toLowerCase() + " successfully!");
+  await loadBusinessConnections();
+}
+
 const connectionSearchInput =
   document.getElementById("connectionSearch");
 
