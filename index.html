@@ -3572,5 +3572,284 @@ document.getElementById("statVob").textContent = "—";
 })();
 </script>
 
+<script>
+/* VOBNEXA TEAM MANAGEMENT — CONNECTED DIRECTORY */
+
+(function () {
+  const workspace = document.getElementById("teamWorkspace");
+  if (!workspace) return;
+
+  workspace.innerHTML = `
+    <style>
+      .tm-stats {
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+        gap:12px;
+        margin:18px 0;
+      }
+      .tm-stat {
+        background:white;
+        border:1px solid #dce6ef;
+        border-radius:12px;
+        padding:17px;
+      }
+      .tm-stat small {color:#718399}
+      .tm-stat h2 {
+        color:#1264a3;
+        font-size:25px;
+        margin-top:9px;
+      }
+      .tm-toolbar {
+        display:flex;
+        flex-wrap:wrap;
+        gap:10px;
+        margin-bottom:15px;
+      }
+      .tm-toolbar input {
+        flex:1;
+        min-width:180px;
+        padding:12px;
+        border:1px solid #dce6ef;
+        border-radius:8px;
+      }
+      .tm-badge {
+        display:inline-block;
+        padding:5px 10px;
+        border-radius:20px;
+        background:#e8f1f9;
+        color:#1264a3;
+        font-size:11px;
+      }
+      #tmMessage {
+        padding:12px;
+        background:#edf5fc;
+        border-radius:8px;
+        margin-bottom:14px;
+        font-size:13px;
+      }
+    </style>
+
+    <h1 class="page-title">Team Management</h1>
+    <p class="page-description">
+      Manage your organization and team directory.
+    </p>
+
+    <div class="tm-stats">
+      <div class="tm-stat">
+        <small>Total Team Members</small>
+        <h2 id="tmTotal">—</h2>
+      </div>
+      <div class="tm-stat">
+        <small>Organizations</small>
+        <h2 id="tmOrganizations">—</h2>
+      </div>
+      <div class="tm-stat">
+        <small>Your Role</small>
+        <h2 id="tmRole" style="font-size:15px">—</h2>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Team Members</h3>
+
+      <div class="tm-toolbar">
+        <input id="tmSearch" type="search"
+          placeholder="Search name, email or role...">
+        <button class="btn btn-light" id="tmRefresh">
+          Refresh
+        </button>
+      </div>
+
+      <div id="tmMessage">Loading team directory...</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Member Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Organization</th>
+            </tr>
+          </thead>
+          <tbody id="tmBody">
+            <tr><td colspan="4">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Team Administration</h3>
+      <p style="font-size:13px;line-height:1.8;color:#718399">
+        Team invitations, role changes and account activation
+        require a secure administrator backend. These controls
+        will be enabled after that backend is configured.
+      </p>
+    </div>
+  `;
+
+  const $ = id => document.getElementById(id);
+  let members = [];
+
+  function renderTeam() {
+    const term = $("tmSearch").value.toLowerCase().trim();
+
+    const filtered = members.filter(member =>
+      (member.full_name || "").toLowerCase().includes(term) ||
+      (member.email || "").toLowerCase().includes(term) ||
+      (member.role || "").toLowerCase().includes(term) ||
+      (member.organization_name || "").toLowerCase().includes(term)
+    );
+
+    $("tmBody").innerHTML = "";
+
+    if (!filtered.length) {
+      $("tmBody").innerHTML =
+        '<tr><td colspan="4">No matching members found.</td></tr>';
+      return;
+    }
+
+    filtered.forEach(member => {
+      const tr = document.createElement("tr");
+
+      [
+        member.full_name || "Unnamed Member",
+        member.email || "—",
+        member.role || "—",
+        member.organization_name || "Unassigned"
+      ].forEach((value, index) => {
+        const td = document.createElement("td");
+
+        if (index === 2) {
+          const badge = document.createElement("span");
+          badge.className = "tm-badge";
+          badge.textContent = value;
+          td.appendChild(badge);
+        } else {
+          td.textContent = value;
+        }
+
+        tr.appendChild(td);
+      });
+
+      $("tmBody").appendChild(tr);
+    });
+  }
+
+  async function loadTeam() {
+    $("tmMessage").textContent = "Loading team directory...";
+    $("tmBody").innerHTML =
+      '<tr><td colspan="4">Loading...</td></tr>';
+
+    if (!currentUser || !currentProfile) {
+      $("tmMessage").textContent = "Please sign in first.";
+      return;
+    }
+
+    const isSuperAdmin =
+      currentProfile.role === "super_admin";
+
+    const isCompany =
+      currentProfile.role === "billing_company";
+
+    $("tmRole").textContent = currentProfile.role;
+
+    if (!isSuperAdmin && !isCompany) {
+      $("tmMessage").textContent =
+        "Your account does not have team directory access.";
+      return;
+    }
+
+    if (!isSuperAdmin && !currentProfile.organization_id) {
+      $("tmMessage").textContent =
+        "Your account has no organization assigned.";
+      return;
+    }
+
+    let query = db
+      .from("profiles")
+      .select("id,email,full_name,role,organization_id")
+      .order("full_name", { ascending: true });
+
+    if (!isSuperAdmin) {
+      query = query.eq(
+        "organization_id",
+        currentProfile.organization_id
+      );
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      $("tmMessage").textContent =
+        "Unable to load members: " + error.message;
+      $("tmBody").innerHTML =
+        '<tr><td colspan="4">Data unavailable.</td></tr>';
+      return;
+    }
+
+    const rows = data || [];
+    const orgIds = [...new Set(
+      rows.map(member => member.organization_id).filter(Boolean)
+    )];
+
+    let organizationMap = {};
+
+    if (orgIds.length) {
+      const { data: orgData, error: orgError } = await db
+        .from("organizations")
+        .select("id,name")
+        .in("id", orgIds);
+
+      if (!orgError && orgData) {
+        orgData.forEach(org => {
+          organizationMap[org.id] = org.name;
+        });
+      }
+    }
+
+    members = rows.map(member => ({
+      ...member,
+      organization_name:
+        organizationMap[member.organization_id] || "Unassigned"
+    }));
+
+    $("tmTotal").textContent = members.length;
+    $("tmOrganizations").textContent = orgIds.length;
+
+    $("tmMessage").textContent = isSuperAdmin
+      ? "Super Admin directory: all organizations permitted by database policies."
+      : "Company directory: your organization only.";
+
+    renderTeam();
+  }
+
+  $("tmRefresh").addEventListener("click", loadTeam);
+  $("tmSearch").addEventListener("input", renderTeam);
+
+  /* Load whenever Team page is opened */
+  const originalShowPage = window.showPage;
+
+  if (typeof originalShowPage === "function") {
+    window.showPage = function(page) {
+      originalShowPage(page);
+
+      if (page === "team") {
+        setTimeout(loadTeam, 0);
+      }
+    };
+  }
+
+  document.querySelectorAll('.nav-btn[data-page="team"]')
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        setTimeout(loadTeam, 0);
+      });
+    });
+
+})();
+</script>
+
 </body>
 </html>
