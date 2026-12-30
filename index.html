@@ -3206,15 +3206,561 @@ document.getElementById("payerWorkspace").innerHTML = `
 </div>
 `;
 
-/* TEAM */
+/* VOBNEXA TEAM MANAGEMENT — PART 1 */
 
-document.getElementById("teamWorkspace").innerHTML = `
-<div class="panel">
-  <h3>Team Management</h3>
-  <p>Team invitations, employee roles and organization
-  permissions will be connected in a future release.</p>
+(function () {
+
+const workspace = document.getElementById("teamWorkspace");
+
+if (!workspace) return;
+
+const designations = [
+"Operations Manager",
+"RCM Manager",
+"Medical Billing Manager",
+"Billing Supervisor",
+"Team Lead",
+"Assistant Manager",
+"Quality Assurance Manager",
+"Training Manager",
+"Medical Billing Specialist",
+"Medical Billing Executive",
+"Senior Medical Biller",
+"Claims Processing Specialist",
+"Claims Submission Specialist",
+"Charge Entry Specialist",
+"Payment Posting Specialist",
+"Eligibility & Benefits Verification Specialist",
+"Insurance Verification Executive",
+"Prior Authorization Specialist",
+"Insurance Coordinator",
+"Benefits Verification Executive",
+"AR Specialist",
+"AR Caller",
+"AR Executive",
+"Denial Management Specialist",
+"Appeals Specialist",
+"Collections Specialist",
+"Medical Coder",
+"Coding Specialist",
+"Coding Auditor",
+"Credentialing Specialist",
+"Provider Enrollment Specialist",
+"Data Entry Specialist",
+"Patient Account Representative",
+"Client Relations Executive",
+"Account Manager",
+"Compliance Officer",
+"Reporting Analyst",
+"Administrative Coordinator",
+"HR Executive"
+];
+
+const departments = [
+"Management",
+"Medical Billing",
+"VOB / Insurance Verification",
+"Claims",
+"Accounts Receivable",
+"Denial Management",
+"Medical Coding",
+"Credentialing",
+"Quality Assurance",
+"Human Resources",
+"Administration",
+"Client Support"
+];
+
+const context = window.VOBNEXA_TEAM_CONTEXT;
+
+const isSuperAdmin =
+context &&
+context.currentProfile &&
+context.currentProfile.role === "super_admin";
+
+workspace.innerHTML = `
+<style>
+.vt-wrap {
+  color:#182230;
+}
+.vt-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:20px;
+}
+.vt-header h2 {
+  margin:0;
+  color:#10213a;
+}
+.vt-subtitle {
+  color:#64748b;
+  font-size:13px;
+  margin-top:6px;
+}
+.vt-stats {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:12px;
+  margin-bottom:20px;
+}
+.vt-stat {
+  background:white;
+  border:1px solid #e2e8f0;
+  border-radius:12px;
+  padding:16px;
+}
+.vt-stat strong {
+  display:block;
+  font-size:25px;
+  color:#155eef;
+  margin-top:8px;
+}
+.vt-panel {
+  background:white;
+  border:1px solid #e2e8f0;
+  border-radius:13px;
+  padding:18px;
+  margin-bottom:18px;
+}
+.vt-btn {
+  background:#155eef;
+  color:white;
+  border:0;
+  padding:11px 17px;
+  border-radius:8px;
+  font-weight:600;
+  cursor:pointer;
+}
+.vt-btn:hover {
+  background:#104ac0;
+}
+.vt-muted {
+  color:#64748b;
+  font-size:13px;
+}
+.vt-table-wrap {
+  overflow-x:auto;
+}
+.vt-table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:550px;
+}
+.vt-table th,
+.vt-table td {
+  padding:12px;
+  border-bottom:1px solid #e8edf4;
+  text-align:left;
+  font-size:13px;
+}
+.vt-table th {
+  background:#f5f8fc;
+  color:#475569;
+}
+.vt-status {
+  background:#fff7ed;
+  color:#c2410c;
+  padding:5px 9px;
+  border-radius:20px;
+  font-size:11px;
+}
+.vt-form-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:14px;
+}
+.vt-field label {
+  display:block;
+  font-size:13px;
+  font-weight:600;
+  margin-bottom:7px;
+}
+.vt-field input,
+.vt-field select {
+  width:100%;
+  box-sizing:border-box;
+  padding:11px;
+  border:1px solid #d5deea;
+  border-radius:8px;
+  background:white;
+}
+.vt-hidden {
+  display:none !important;
+}
+</style>
+
+<div class="vt-wrap">
+
+  <div class="vt-header">
+    <div>
+      <h2>Team Management</h2>
+      <div class="vt-subtitle">
+        Manage employees, departments and team invitations.
+      </div>
+    </div>
+
+    <button class="vt-btn" id="vtAddButton" type="button">
+      + Add Team Member
+    </button>
+  </div>
+
+  <div class="vt-stats">
+    <div class="vt-stat">
+      Total Team Members
+      <strong id="vtTotal">—</strong>
+    </div>
+    <div class="vt-stat">
+      Active Members
+      <strong id="vtActive">—</strong>
+    </div>
+    <div class="vt-stat">
+      Organizations
+      <strong id="vtOrganizations">—</strong>
+    </div>
+  </div>
+
+  <div class="vt-panel vt-hidden" id="vtFormPanel">
+    <h3>Add Team Member</h3>
+    <p class="vt-muted">
+      Enter employee information to send an invitation.
+    </p>
+
+    <form id="vtInviteForm">
+
+      <div class="vt-form-grid">
+
+        <div class="vt-field">
+          <label>Full Name</label>
+          <input id="vtFullName"
+            type="text"
+            required
+            maxlength="100"
+            placeholder="Employee full name">
+        </div>
+
+        <div class="vt-field">
+          <label>Email Address</label>
+          <input id="vtEmail"
+            type="email"
+            required
+            maxlength="254"
+            placeholder="employee@example.com">
+        </div>
+
+        <div class="vt-field">
+          <label>Designation</label>
+          <select id="vtDesignation" required>
+            <option value="">Select Designation</option>
+            ${designations.map(x =>
+              `<option value="${x}">${x}</option>`
+            ).join("")}
+          </select>
+        </div>
+
+        <div class="vt-field">
+          <label>Department</label>
+          <select id="vtDepartment" required>
+            <option value="">Select Department</option>
+            ${departments.map(x =>
+              `<option value="${x}">${x}</option>`
+            ).join("")}
+          </select>
+        </div>
+
+        ${isSuperAdmin ? `
+        <div class="vt-field">
+          <label>Organization</label>
+          <select id="vtOrganization" required>
+            <option value="">Select Organization</option>
+          </select>
+        </div>
+        ` : ""}
+
+      </div>
+
+      <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="vt-btn" type="submit">
+          Send Invitation
+        </button>
+
+        <button class="vt-btn"
+          id="vtCancelButton"
+          type="button"
+          style="background:#64748b">
+          Cancel
+        </button>
+      </div>
+
+      <p id="vtMessage" class="vt-muted"></p>
+
+    </form>
+  </div>
+
+  <div class="vt-panel">
+    <h3>Team Directory</h3>
+    <p class="vt-muted">
+      View your organization's team members and their designations.
+    </p>
+
+    <div class="vt-table-wrap">
+      <table class="vt-table">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Email</th>
+            <th>Designation</th>
+            <th>Department</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="vtTeamRows">
+          <tr>
+            <td colspan="5">Loading team members...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
 </div>
 `;
+
+/* VOBNEXA TEAM MANAGEMENT — PART 2 */
+
+/* ELEMENTS */
+const addButton = document.getElementById("vtAddButton");
+const formPanel = document.getElementById("vtFormPanel");
+const inviteForm = document.getElementById("vtInviteForm");
+const cancelButton = document.getElementById("vtCancelButton");
+const messageBox = document.getElementById("vtMessage");
+const teamRows = document.getElementById("vtTeamRows");
+const orgSelect = document.getElementById("vtOrganization");
+
+const teamContext = window.VOBNEXA_TEAM_CONTEXT;
+const teamDB = teamContext.db;
+const teamProfile = teamContext.currentProfile;
+
+const teamOrgId = teamProfile.organization_id;
+
+/* SAFE HTML */
+function vtEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(c) {
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[c];
+  });
+}
+
+/* MESSAGE */
+function vtMessage(text, type) {
+  messageBox.textContent = text;
+  messageBox.style.color =
+    type === "error" ? "#dc2626" : "#15803d";
+}
+
+/* FORM */
+addButton.addEventListener("click", function() {
+  formPanel.classList.remove("vt-hidden");
+});
+
+cancelButton.addEventListener("click", function() {
+  formPanel.classList.add("vt-hidden");
+  inviteForm.reset();
+  vtMessage("", "");
+});
+
+/* LOAD ORGANIZATIONS */
+async function vtLoadOrganizations() {
+
+  if (!isSuperAdmin || !orgSelect) return;
+
+  orgSelect.innerHTML =
+    '<option value="">Loading organizations...</option>';
+
+  const { data, error } = await teamDB
+    .from("organizations")
+    .select("id,name")
+    .order("name");
+
+  if (error) {
+    orgSelect.innerHTML =
+      '<option value="">Unable to load organizations</option>';
+    console.error(error);
+    return;
+  }
+
+  orgSelect.innerHTML =
+    '<option value="">Select Organization</option>';
+
+  (data || []).forEach(function(org) {
+    const option = document.createElement("option");
+    option.value = org.id;
+    option.textContent = org.name;
+    orgSelect.appendChild(option);
+  });
+}
+
+/* LOAD TEAM */
+async function vtLoadTeam() {
+
+  teamRows.innerHTML =
+    '<tr><td colspan="5">Loading team members...</td></tr>';
+
+  let query = teamDB
+    .from("profiles")
+    .select("id,email,full_name,role,organization_id,designation,department")
+    .eq("role", "team_member");
+
+  if (!isSuperAdmin) {
+    query = query.eq("organization_id", teamOrgId);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    console.error(error);
+    teamRows.innerHTML =
+      '<tr><td colspan="5">Unable to load team members. Check database permissions.</td></tr>';
+    return;
+  }
+
+  const members = data || [];
+
+  document.getElementById("vtTotal").textContent =
+    members.length;
+
+  document.getElementById("vtActive").textContent =
+    members.length;
+
+  if (isSuperAdmin) {
+    const { data: orgs } = await teamDB
+      .from("organizations")
+      .select("id");
+
+    document.getElementById("vtOrganizations").textContent =
+      orgs ? orgs.length : "—";
+  } else {
+    document.getElementById("vtOrganizations").textContent = "1";
+  }
+
+  if (!members.length) {
+    teamRows.innerHTML =
+      '<tr><td colspan="5">No team members found yet.</td></tr>';
+    return;
+  }
+
+  teamRows.innerHTML = members.map(function(member) {
+    return `
+      <tr>
+        <td>${vtEscape(member.full_name || "—")}</td>
+        <td>${vtEscape(member.email || "—")}</td>
+        <td>${vtEscape(member.designation || "—")}</td>
+        <td>${vtEscape(member.department || "—")}</td>
+        <td><span class="vt-status">Registered</span></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+/* SEND INVITATION */
+inviteForm.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  const fullName =
+    document.getElementById("vtFullName").value.trim();
+
+  const email =
+    document.getElementById("vtEmail").value.trim();
+
+  const designation =
+    document.getElementById("vtDesignation").value;
+
+  const department =
+    document.getElementById("vtDepartment").value;
+
+  const organizationId = isSuperAdmin
+    ? orgSelect.value
+    : teamOrgId;
+
+  if (!fullName || !email || !designation ||
+      !department || !organizationId) {
+    vtMessage("Please complete all required fields.", "error");
+    return;
+  }
+
+  const submitButton =
+    inviteForm.querySelector('button[type="submit"]');
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Sending Invitation...";
+
+  vtMessage("Sending invitation. Please wait...", "success");
+
+  try {
+
+    const { data, error } = await teamDB.functions.invoke(
+      "invite-team-member",
+      {
+        body: {
+          full_name: fullName,
+          email: email,
+          designation: designation,
+          department: department,
+          organization_id: organizationId
+        }
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || !data.success) {
+      throw new Error(
+        data?.error || "Invitation could not be completed."
+      );
+    }
+
+    vtMessage(
+      "Invitation sent successfully to " + email,
+      "success"
+    );
+
+    inviteForm.reset();
+
+    await vtLoadTeam();
+
+  } catch (error) {
+
+    console.error("VOBNEXA invitation error:", error);
+
+    vtMessage(
+      error.message || "Invitation failed. Please try again.",
+      "error"
+    );
+
+  } finally {
+
+    submitButton.disabled = false;
+    submitButton.textContent = "Send Invitation";
+
+  }
+
+});
+
+/* INITIALIZE */
+vtLoadOrganizations();
+vtLoadTeam();
+
+/* END PART 2 */
+
+})();
 
 /* REPORTS */
 
