@@ -1057,10 +1057,137 @@ th {
 </div>
 
 
-      <div id="page-authorizations" class="page hidden">
-        <h1 class="page-title">Prior Authorizations</h1>
-        <div id="authorizationWorkspace"></div>
+     
+<div id="page-authorizations" class="page hidden">
+  <h1 class="page-title">Prior Authorization Management</h1>
+  <p class="page-description">
+    Manage authorization requests and track approval status.
+  </p>
+
+  <div class="notice">
+    Prototype mode: Use fictional test information only.
+    Authorization requests are tracked manually and are not submitted to insurance payers.
+  </div>
+
+  <div class="panel">
+    <h3>Add New Authorization</h3>
+
+    <form id="authorizationForm">
+      <div class="form-grid">
+
+        <div class="field">
+          <label>Authorization ID</label>
+          <input id="authorizationId" placeholder="AUTH-001" required>
+        </div>
+
+        <div class="field">
+          <label>Patient ID</label>
+          <input id="authorizationPatientId" placeholder="PAT-001" required>
+        </div>
+
+        <div class="field">
+          <label>Patient Name</label>
+          <input id="authorizationPatientName" placeholder="John Test" required>
+        </div>
+
+        <div class="field">
+          <label>Insurance Provider</label>
+          <input id="authorizationInsurance" placeholder="Test Insurance" required>
+        </div>
+
+        <div class="field">
+          <label>Member ID</label>
+          <input id="authorizationMemberId" placeholder="TEST-1001">
+        </div>
+
+        <div class="field">
+          <label>Service / Procedure</label>
+          <input id="authorizationService" placeholder="Physical Therapy" required>
+        </div>
+
+        <div class="field">
+          <label>Request Date</label>
+          <input type="date" id="authorizationRequestDate" required>
+        </div>
+
+        <div class="field">
+          <label>Effective Date</label>
+          <input type="date" id="authorizationEffectiveDate">
+        </div>
+
+        <div class="field">
+          <label>Expiry Date</label>
+          <input type="date" id="authorizationExpiryDate">
+        </div>
+
+        <div class="field">
+          <label>Authorization Number</label>
+          <input id="authorizationNumber" placeholder="INS-AUTH-001">
+        </div>
+
+        <div class="field">
+          <label>Approved Visits</label>
+          <input type="number" id="authorizationVisits" min="0" placeholder="12">
+        </div>
+
+        <div class="field">
+          <label>Authorization Status</label>
+          <select id="authorizationStatus" required>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Denied">Denied</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Notes</label>
+          <input id="authorizationNotes" placeholder="Enter notes">
+        </div>
+
       </div>
+
+      <button class="btn btn-primary" type="submit">
+        Add Authorization
+      </button>
+    </form>
+
+    <p id="authorizationMessage"></p>
+  </div>
+
+  <div class="panel">
+    <h3>Authorization Records</h3>
+
+    <input
+      type="search"
+      id="authorizationSearch"
+      placeholder="Search Authorization ID or Patient Name..."
+    >
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Authorization ID</th>
+            <th>Patient ID</th>
+            <th>Patient Name</th>
+            <th>Service</th>
+            <th>Request Date</th>
+            <th>Expiry Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody id="authorizationTableBody">
+          <tr>
+            <td colspan="7">No authorization records added yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 
       <div id="page-payers" class="page hidden">
         <h1 class="page-title">Payer Directory</h1>
@@ -1573,6 +1700,95 @@ async function activateApplication(id) {
 
 <script>
 /* VOBNEXA PART 3 — WORKSPACE MODULES */
+
+/* AUTHORIZATION MANAGEMENT SAVE */
+
+const authorizationForm = document.getElementById("authorizationForm");
+
+if (authorizationForm) {
+  authorizationForm.addEventListener("submit", async function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const button = authorizationForm.querySelector('button[type="submit"]');
+    const message = document.getElementById("authorizationMessage");
+
+    button.disabled = true;
+    message.textContent = "Saving authorization...";
+
+    const authorizationRecord = {
+      authorization_id: document.getElementById("authorizationId").value.trim(),
+      patient_id: document.getElementById("authorizationPatientId").value.trim(),
+      patient_name: document.getElementById("authorizationPatientName").value.trim(),
+      insurance_provider: document.getElementById("authorizationInsurance").value.trim(),
+      member_id: document.getElementById("authorizationMemberId").value.trim() || null,
+      service_procedure: document.getElementById("authorizationService").value.trim(),
+      request_date: document.getElementById("authorizationRequestDate").value,
+      effective_date: document.getElementById("authorizationEffectiveDate").value || null,
+      expiry_date: document.getElementById("authorizationExpiryDate").value || null,
+      authorization_number: document.getElementById("authorizationNumber").value.trim() || null,
+      approved_visits: document.getElementById("authorizationVisits").value
+        ? Number(document.getElementById("authorizationVisits").value)
+        : null,
+      authorization_status: document.getElementById("authorizationStatus").value,
+      notes: document.getElementById("authorizationNotes").value.trim() || null,
+      organization_id: currentProfile?.organization_id || null
+    };
+
+    const { error } = await db
+      .from("authorizations")
+      .insert(authorizationRecord);
+
+    button.disabled = false;
+
+    if (error) {
+      message.textContent = "Save failed: " + error.message;
+      return;
+    }
+
+    message.textContent = "Authorization saved successfully!";
+    authorizationForm.reset();
+
+    loadAuthorizations();
+  });
+}
+
+async function loadAuthorizations() {
+  const table = document.getElementById("authorizationTableBody");
+
+  if (!table || !currentUser) return;
+
+  const { data, error } = await db
+    .from("authorizations")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    table.innerHTML =
+      `<tr><td colspan="7">Error: ${escapeHTML(error.message)}</td></tr>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    table.innerHTML =
+      '<tr><td colspan="7">No authorization records found.</td></tr>';
+    return;
+  }
+
+  table.innerHTML = data.map(a => `
+    <tr>
+      <td>${escapeHTML(a.authorization_id || "")}</td>
+      <td>${escapeHTML(a.patient_id || "")}</td>
+      <td>${escapeHTML(a.patient_name || "")}</td>
+      <td>${escapeHTML(a.service_procedure || "")}</td>
+      <td>${escapeHTML(a.request_date || "")}</td>
+      <td>${escapeHTML(a.expiry_date || "")}</td>
+      <td>${escapeHTML(a.authorization_status || "")}</td>
+    </tr>
+  `).join("");
+}
+
+/* END AUTHORIZATION MANAGEMENT SAVE */
  
 /* DENIALS MANAGEMENT SAVE */
 
