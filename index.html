@@ -1290,10 +1290,76 @@ th {
 </div>
 
 
-      <div id="page-marketplace" class="page hidden">
-        <h1 class="page-title">Business Marketplace</h1>
-        <div id="marketplaceWorkspace"></div>
+     
+<div id="page-marketplace" class="page hidden">
+  <h1 class="page-title">Business Marketplace</h1>
+
+  <p class="page-description">
+    Discover healthcare services, payer networks and business opportunities.
+  </p>
+
+  <div class="notice">
+    Prototype mode: Marketplace listings use fictional test information.
+  </div>
+
+  <div class="panel">
+    <h3>Search Marketplace</h3>
+    <input
+      type="search"
+      id="marketplaceSearch"
+      placeholder="Search services, companies or categories..."
+    >
+
+    <select id="marketplaceCategory">
+      <option value="">All Categories</option>
+      <option value="Payer Networks">Payer Networks</option>
+      <option value="Credentialing">Credentialing</option>
+      <option value="Medical Billing">Medical Billing</option>
+      <option value="Healthcare Services">Healthcare Services</option>
+    </select>
+  </div>
+
+  <div class="panel">
+    <h3>Marketplace Listings</h3>
+
+    <div id="marketplaceListings" class="form-grid">
+
+      <div class="panel marketplace-card">
+        <h3>ABC Health Network</h3>
+        <p><strong>Category:</strong> Payer Networks</p>
+        <p>Healthcare provider network listing.</p>
+        <span class="badge">Demo Listing</span>
       </div>
+
+      <div class="panel marketplace-card">
+        <h3>Prime Credentialing Services</h3>
+        <p><strong>Category:</strong> Credentialing</p>
+        <p>Provider enrollment and credentialing support.</p>
+        <span class="badge">Demo Listing</span>
+      </div>
+
+      <div class="panel marketplace-card">
+        <h3>MedPro Billing Solutions</h3>
+        <p><strong>Category:</strong> Medical Billing</p>
+        <p>Medical billing and revenue cycle support.</p>
+        <span class="badge">Demo Listing</span>
+      </div>
+
+      <div class="panel marketplace-card">
+        <h3>CareConnect Healthcare</h3>
+        <p><strong>Category:</strong> Healthcare Services</p>
+        <p>Healthcare business support services.</p>
+        <span class="badge">Demo Listing</span>
+      </div>
+
+    </div>
+
+    <p id="marketplaceEmpty" style="display:none;">
+      No matching listings found.
+    </p>
+  </div>
+</div>
+
 
       <div id="page-connections" class="page hidden">
         <h1 class="page-title">Business Connections</h1>
@@ -1807,6 +1873,44 @@ async function activateApplication(id) {
 
 <script>
 /* VOBNEXA PART 3 — WORKSPACE MODULES */
+
+/* MARKETPLACE SEARCH AND FILTER */
+
+const marketplaceSearch = document.getElementById("marketplaceSearch");
+const marketplaceCategory = document.getElementById("marketplaceCategory");
+
+function filterMarketplace() {
+  const searchText = marketplaceSearch.value.toLowerCase().trim();
+  const selectedCategory = marketplaceCategory.value;
+  const listings = document.querySelectorAll("#marketplaceListings .marketplace-card");
+
+  let visibleCount = 0;
+
+  listings.forEach(card => {
+    const cardText = card.textContent.toLowerCase();
+    const categoryText = cardText.includes(selectedCategory.toLowerCase());
+
+    const matchesSearch = cardText.includes(searchText);
+    const matchesCategory = !selectedCategory || categoryText;
+
+    if (matchesSearch && matchesCategory) {
+      card.style.display = "";
+      visibleCount++;
+    } else {
+      card.style.display = "none";
+    }
+  });
+
+  document.getElementById("marketplaceEmpty").style.display =
+    visibleCount === 0 ? "block" : "none";
+}
+
+if (marketplaceSearch && marketplaceCategory) {
+  marketplaceSearch.addEventListener("input", filterMarketplace);
+  marketplaceCategory.addEventListener("change", filterMarketplace);
+}
+
+/* END MARKETPLACE SEARCH AND FILTER */
 
 /* PAYER DIRECTORY SAVE */
 
