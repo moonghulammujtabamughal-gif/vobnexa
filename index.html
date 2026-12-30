@@ -1429,10 +1429,57 @@ th {
 </div>
 
 
-      <div id="page-connections" class="page hidden">
-        <h1 class="page-title">Business Connections</h1>
-        <div id="connectionsWorkspace"></div>
-      </div>
+     
+<div id="page-connections" class="page hidden">
+  <h1 class="page-title">Business Connections</h1>
+
+  <p class="page-description">
+    Discover registered healthcare companies and build business partnerships.
+  </p>
+
+  <div class="notice">
+    Connect with registered organizations using their business contact details.
+  </div>
+
+  <div class="panel">
+    <h3>Find Companies</h3>
+
+    <div class="field">
+      <label>Search Company</label>
+      <input
+        type="text"
+        id="connectionSearch"
+        placeholder="Search by company name..."
+      >
+    </div>
+
+    <div id="companySearchResults">
+      <p>Search registered companies to get started.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Incoming Requests</h3>
+    <div id="incomingConnections">
+      <p>Loading incoming requests...</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Sent Requests</h3>
+    <div id="sentConnections">
+      <p>Loading sent requests...</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>My Connections</h3>
+    <div id="myConnections">
+      <p>Loading your connections...</p>
+    </div>
+  </div>
+</div>
+
 
       <div id="page-team" class="page hidden">
         <h1 class="page-title">Team Management</h1>
@@ -1986,6 +2033,68 @@ async function loadMarketplace() {
   `).join("");
 
   filterMarketplace();
+}
+
+// BUSINESS CONNECTIONS - COMPANY SEARCH
+
+async function searchConnectionCompanies() {
+  const results = document.getElementById("companySearchResults");
+  const searchInput = document.getElementById("connectionSearch");
+
+  if (!results || !currentUser) return;
+
+  const searchTerm = searchInput.value.trim();
+
+  if (searchTerm.length < 2) {
+    results.innerHTML = "<p>Enter at least 2 characters to search.</p>";
+    return;
+  }
+
+  results.innerHTML = "<p>Searching companies...</p>";
+
+  let query = db
+    .from("organizations")
+    .select("id, name, contact_email, status")
+    .eq("status", "Active")
+    .ilike("name", `%${searchTerm}%`)
+    .limit(20);
+
+  if (currentProfile?.organization_id) {
+    query = query.neq("id", currentProfile.organization_id);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    results.innerHTML =
+      `<p>Search error: ${escapeHTML(error.message)}</p>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    results.innerHTML = "<p>No registered companies found.</p>";
+    return;
+  }
+
+  results.innerHTML = data.map(company => `
+    <div class="panel">
+      <h3>${escapeHTML(company.name || "")}</h3>
+      <p><strong>Contact Email:</strong>
+        ${escapeHTML(company.contact_email || "Not provided")}
+      </p>
+      <span class="badge">Registered Company</span>
+    </div>
+  `).join("");
+}
+
+const connectionSearchInput =
+  document.getElementById("connectionSearch");
+
+if (connectionSearchInput) {
+  connectionSearchInput.addEventListener(
+    "input",
+    searchConnectionCompanies
+  );
 }
 
 if (marketplaceForm) {
