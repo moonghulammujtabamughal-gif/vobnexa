@@ -1345,7 +1345,85 @@ async function activateApplication(id) {
 
 <script>
 /* VOBNEXA PART 3 — WORKSPACE MODULES */
+/* PATIENT MANAGEMENT SAVE */
 
+const patientForm = document.getElementById("patientForm");
+
+if (patientForm) {
+  patientForm.addEventListener("submit", async function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const button = patientForm.querySelector('button[type="submit"]');
+    const message = document.getElementById("patientMessage");
+
+    button.disabled = true;
+    message.textContent = "Saving patient...";
+
+    const patientRecord = {
+      patient_id: document.getElementById("patientId").value.trim(),
+      full_name: document.getElementById("patientName").value.trim(),
+      date_of_birth: document.getElementById("patientDOB").value || null,
+      gender: document.getElementById("patientGender").value || null,
+      phone: document.getElementById("patientPhone").value.trim() || null,
+      email: document.getElementById("patientEmail").value.trim() || null,
+      insurance_provider: document.getElementById("patientInsurance").value.trim() || null,
+      member_id: document.getElementById("patientMemberId").value.trim() || null,
+      organization_id: currentProfile?.organization_id || null
+    };
+
+    const { error } = await db
+      .from("patients")
+      .insert(patientRecord);
+
+    button.disabled = false;
+
+    if (error) {
+      message.textContent = "Save failed: " + error.message;
+      return;
+    }
+
+    message.textContent = "Patient saved successfully!";
+
+    patientForm.reset();
+
+    loadPatients();
+  });
+}
+
+async function loadPatients() {
+  const table = document.getElementById("patientTableBody");
+  if (!table || !currentUser) return;
+
+  const { data, error } = await db
+    .from("patients")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    table.innerHTML = `<tr><td colspan="5">Error: ${escapeHTML(error.message)}</td></tr>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    table.innerHTML = '<tr><td colspan="5">No patient records found.</td></tr>';
+    return;
+  }
+
+  table.innerHTML = data.map(p => `
+    <tr>
+      <td>${escapeHTML(p.patient_id || "")}</td>
+      <td>${escapeHTML(p.full_name || "")}</td>
+      <td>${escapeHTML(p.date_of_birth || "")}</td>
+      <td>${escapeHTML(p.insurance_provider || "")}</td>
+      <td>${escapeHTML(p.member_id || "")}</td>
+    </tr>
+  `).join("");
+}
+
+loadPatients();
+
+/* END PATIENT MANAGEMENT SAVE */
 /* VOB VERIFICATION CHECKLIST */
 
 let vobCurrentReport = null;
