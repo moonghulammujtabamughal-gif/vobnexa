@@ -1459,7 +1459,11 @@ async function loadUserProfile(user) {
 
   currentUser = user;
   currentProfile = profile;
-
+// Automatically load saved records after login
+loadPatients();
+loadClaims();
+loadDenials();
+loadAuthorizations();
   document.getElementById("userName").textContent =
     profile.full_name || user.email;
 
