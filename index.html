@@ -1967,12 +1967,20 @@ async function activateApplication(id) {
   );
 
   if (error) {
-    alert(
-      "Activation failed. Check Edge Function logs and configuration. " +
-      error.message
-    );
-    return;
+  let details = error.message;
+
+  try {
+    if (error.context) {
+      const response = await error.context.json();
+      details = response.error || JSON.stringify(response);
+    }
+  } catch (e) {
+    details = error.message;
   }
+
+  alert("Activation Error: " + details);
+  return;
+}
 
   if (!data?.success) {
     alert(data?.error || "Account activation failed.");
