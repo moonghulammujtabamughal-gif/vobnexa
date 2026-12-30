@@ -2076,15 +2076,49 @@ async function searchConnectionCompanies() {
     return;
   }
 
-  results.innerHTML = data.map(company => `
-    <div class="panel">
-      <h3>${escapeHTML(company.name || "")}</h3>
-      <p><strong>Contact Email:</strong>
-        ${escapeHTML(company.contact_email || "Not provided")}
-      </p>
-      <span class="badge">Registered Company</span>
-    </div>
-  `).join("");
+  
+results.innerHTML = data.map(company => `
+  <div class="panel">
+    <h3>${escapeHTML(company.name || "")}</h3>
+
+    <p><strong>Contact Email:</strong>
+      ${escapeHTML(company.contact_email || "Not provided")}
+    </p>
+
+    <span class="badge">Registered Company</span>
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      onclick="sendBusinessConnectionRequest('${company.id}')">
+      Send Request
+    </button>
+  </div>
+`).join("");
+
+}
+
+async function sendBusinessConnectionRequest(receiverOrgId) {
+  const requesterOrgId = currentProfile?.organization_id;
+
+  if (!currentUser || !requesterOrgId) {
+    alert("Your account is not linked to a company.");
+    return;
+  }
+
+  const { error } = await db
+    .from("business_connections")
+    .insert({
+      requester_org_id: requesterOrgId,
+      receiver_org_id: receiverOrgId
+    });
+
+  if (error) {
+    alert("Request failed: " + error.message);
+    return;
+  }
+
+  alert("Connection request sent successfully!");
 }
 
 const connectionSearchInput =
