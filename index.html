@@ -870,7 +870,15 @@ th {
           <label>Billed Amount ($)</label>
           <input type="number" id="claimAmount" min="0" step="0.01" placeholder="150.00" required>
         </div>
+<div class="field">
+  <label>Insurance Paid Amount ($)</label>
+  <input type="number" id="claimInsurancePaid" min="0" step="0.01" placeholder="100.00" value="0">
+</div>
 
+<div class="field">
+  <label>Remaining Balance ($)</label>
+  <input type="number" id="claimBalance" readonly>
+</div>
         <div class="field">
           <label>Claim Status</label>
           <select id="claimStatus" required>
@@ -910,13 +918,15 @@ th {
             <th>Patient Name</th>
             <th>Insurance</th>
             <th>Service Date</th>
-            <th>Amount</th>
+           <th>Billed Amount</th>
+<th>Insurance Paid</th>
+<th>Remaining Balance</th>
             <th>Status</th>
           </tr>
         </thead>
         <tbody id="claimTableBody">
           <tr>
-            <td colspan="7">No claims added yet.</td>
+            <td colspan="9">No claims added yet.</td>
           </tr>
         </tbody>
       </table>
@@ -2329,7 +2339,23 @@ async function loadDenials() {
 /* CLAIMS MANAGEMENT SAVE */
 
 const claimForm = document.getElementById("claimForm");
+function calculateClaimBalance() {
+  const billed = Number(document.getElementById("claimAmount").value || 0);
+  const paid = Number(document.getElementById("claimInsurancePaid").value || 0);
 
+  const balance = billed - paid;
+
+  document.getElementById("claimBalance").value =
+    balance >= 0 ? balance.toFixed(2) : "0.00";
+}
+
+document.getElementById("claimAmount").addEventListener(
+  "input", calculateClaimBalance
+);
+
+document.getElementById("claimInsurancePaid").addEventListener(
+  "input", calculateClaimBalance
+);
 if (claimForm) {
   claimForm.addEventListener("submit", async function(e) {
     e.preventDefault();
@@ -2341,17 +2367,32 @@ if (claimForm) {
     button.disabled = true;
     message.textContent = "Saving claim...";
 
-    const claimRecord = {
-      claim_id: document.getElementById("claimId").value.trim(),
-      patient_id: document.getElementById("claimPatientId").value.trim(),
-      patient_name: document.getElementById("claimPatientName").value.trim(),
-      insurance_provider: document.getElementById("claimInsurance").value.trim(),
-      member_id: document.getElementById("claimMemberId").value.trim() || null,
-      service_date: document.getElementById("claimServiceDate").value,
-      billed_amount: Number(document.getElementById("claimAmount").value),
-      claim_status: document.getElementById("claimStatus").value,
-      organization_id: currentProfile?.organization_id || null
-    };
+    const billedAmount = Number(
+  document.getElementById("claimAmount").value
+);
+
+const insurancePaid = Number(
+  document.getElementById("claimInsurancePaid").value || 0
+);
+
+if (insurancePaid > billedAmount) {
+  button.disabled = false;
+  message.textContent = "Insurance payment cannot exceed billed amount.";
+  return;
+}
+
+const claimRecord = {
+  claim_id: document.getElementById("claimId").value.trim(),
+  patient_id: document.getElementById("claimPatientId").value.trim(),
+  patient_name: document.getElementById("claimPatientName").value.trim(),
+  insurance_provider: document.getElementById("claimInsurance").value.trim(),
+  member_id: document.getElementById("claimMemberId").value.trim() || null,
+  service_date: document.getElementById("claimServiceDate").value,
+  billed_amount: billedAmount,
+  insurance_paid_amount: insurancePaid,
+  claim_status: document.getElementById("claimStatus").value,
+  organization_id: currentProfile?.organization_id || null
+};
 
     const { error } = await db
       .from("claims")
@@ -2384,27 +2425,35 @@ async function loadClaims() {
 
   if (error) {
     table.innerHTML =
-      `<tr><td colspan="7">Error: ${escapeHTML(error.message)}</td></tr>`;
+      `<tr><td colspan="9">Error: ${escapeHTML(error.message)}</td></tr>`;
     return;
   }
 
   if (!data || data.length === 0) {
     table.innerHTML =
-      '<tr><td colspan="7">No claims records found.</td></tr>';
+      '<tr><td colspan="9">No claims records found.</td></tr>';
     return;
   }
 
-  table.innerHTML = data.map(c => `
-    <tr>
-      <td>${escapeHTML(c.claim_id || "")}</td>
-      <td>${escapeHTML(c.patient_id || "")}</td>
-      <td>${escapeHTML(c.patient_name || "")}</td>
-      <td>${escapeHTML(c.insurance_provider || "")}</td>
-      <td>${escapeHTML(c.service_date || "")}</td>
-      <td>$${Number(c.billed_amount || 0).toFixed(2)}</td>
-      <td>${escapeHTML(c.claim_status || "")}</td>
-    </tr>
-  `).join("");
+  table.innerHTML = data.map(c => {
+    const billed = Number(c.billed_amount || 0);
+    const paid = Number(c.insurance_paid_amount || 0);
+    const balance = billed - paid;
+
+    return `
+      <tr>
+        <td>${escapeHTML(c.claim_id || "")}</td>
+        <td>${escapeHTML(c.patient_id || "")}</td>
+        <td>${escapeHTML(c.patient_name || "")}</td>
+        <td>${escapeHTML(c.insurance_provider || "")}</td>
+        <td>${escapeHTML(c.service_date || "")}</td>
+        <td>$${billed.toFixed(2)}</td>
+        <td>$${paid.toFixed(2)}</td>
+        <td>$${balance.toFixed(2)}</td>
+        <td>${escapeHTML(c.claim_status || "")}</td>
+      </tr>
+    `;
+  }).join("");
 }
 
 /* END CLAIMS MANAGEMENT SAVE */
