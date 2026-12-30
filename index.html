@@ -925,10 +925,137 @@ th {
 </div>
 
 
-      <div id="page-denials" class="page hidden">
-        <h1 class="page-title">Denial Management</h1>
-        <div id="denialsWorkspace"></div>
+     
+<div id="page-denials" class="page hidden">
+  <h1 class="page-title">Denial Management</h1>
+  <p class="page-description">
+    Track denied claims, investigate denial reasons and manage appeals.
+  </p>
+
+  <div class="notice">
+    Prototype mode: Use fictional test information only.
+    Appeals are tracked manually and are not submitted to insurance payers.
+  </div>
+
+  <div class="panel">
+    <h3>Add New Denial</h3>
+
+    <form id="denialForm">
+      <div class="form-grid">
+
+        <div class="field">
+          <label>Denial ID</label>
+          <input id="denialId" placeholder="DEN-001" required>
+        </div>
+
+        <div class="field">
+          <label>Claim ID</label>
+          <input id="denialClaimId" placeholder="CLM-001" required>
+        </div>
+
+        <div class="field">
+          <label>Patient Name</label>
+          <input id="denialPatientName" placeholder="Test Patient" required>
+        </div>
+
+        <div class="field">
+          <label>Denial Date</label>
+          <input type="date" id="denialDate" required>
+        </div>
+
+        <div class="field">
+          <label>Denial Amount ($)</label>
+          <input type="number" id="denialAmount" min="0" step="0.01" placeholder="150.00" required>
+        </div>
+
+        <div class="field">
+          <label>CARC Code</label>
+          <input id="denialCarc" placeholder="Example: CO-16">
+        </div>
+
+        <div class="field">
+          <label>RARC Code</label>
+          <input id="denialRarc" placeholder="Example: N290">
+        </div>
+
+        <div class="field">
+          <label>Denial Reason</label>
+          <select id="denialReason" required>
+            <option value="">Select Reason</option>
+            <option>Missing Information</option>
+            <option>Authorization Required</option>
+            <option>Eligibility Issue</option>
+            <option>Duplicate Claim</option>
+            <option>Medical Necessity</option>
+            <option>Incorrect Coding</option>
+            <option>Timely Filing</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Appeal Status</label>
+          <select id="appealStatus" required>
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Submitted">Submitted</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Appeal Deadline</label>
+          <input type="date" id="appealDeadline">
+        </div>
+
+        <div class="field">
+          <label>Denial Notes</label>
+          <input id="denialNotes" placeholder="Enter notes">
+        </div>
+
       </div>
+
+      <button class="btn btn-primary" type="submit">
+        Add Denial
+      </button>
+    </form>
+
+    <p id="denialMessage"></p>
+  </div>
+
+  <div class="panel">
+    <h3>Denial Records</h3>
+
+    <input
+      type="search"
+      id="denialSearch"
+      placeholder="Search by Denial ID, Claim ID or Patient Name..."
+    >
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Denial ID</th>
+            <th>Claim ID</th>
+            <th>Patient Name</th>
+            <th>Denial Date</th>
+            <th>Amount</th>
+            <th>Denial Reason</th>
+            <th>Appeal Status</th>
+          </tr>
+        </thead>
+
+        <tbody id="denialTableBody">
+          <tr>
+            <td colspan="7">No denial records added yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 
       <div id="page-authorizations" class="page hidden">
         <h1 class="page-title">Prior Authorizations</h1>
@@ -1446,7 +1573,92 @@ async function activateApplication(id) {
 
 <script>
 /* VOBNEXA PART 3 — WORKSPACE MODULES */
-  
+ 
+/* DENIALS MANAGEMENT SAVE */
+
+const denialForm = document.getElementById("denialForm");
+
+if (denialForm) {
+  denialForm.addEventListener("submit", async function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const button = denialForm.querySelector('button[type="submit"]');
+    const message = document.getElementById("denialMessage");
+
+    button.disabled = true;
+    message.textContent = "Saving denial...";
+
+    const denialRecord = {
+      denial_id: document.getElementById("denialId").value.trim(),
+      claim_id: document.getElementById("denialClaimId").value.trim(),
+      patient_name: document.getElementById("denialPatientName").value.trim(),
+      denial_date: document.getElementById("denialDate").value,
+      denial_amount: Number(document.getElementById("denialAmount").value),
+      carc_code: document.getElementById("denialCarc").value.trim() || null,
+      rarc_code: document.getElementById("denialRarc").value.trim() || null,
+      denial_reason: document.getElementById("denialReason").value,
+      appeal_status: document.getElementById("appealStatus").value,
+      appeal_deadline: document.getElementById("appealDeadline").value || null,
+      denial_notes: document.getElementById("denialNotes").value.trim() || null,
+      organization_id: currentProfile?.organization_id || null
+    };
+
+    const { error } = await db
+      .from("denials")
+      .insert(denialRecord);
+
+    button.disabled = false;
+
+    if (error) {
+      message.textContent = "Save failed: " + error.message;
+      return;
+    }
+
+    message.textContent = "Denial saved successfully!";
+    denialForm.reset();
+
+    loadDenials();
+  });
+}
+
+async function loadDenials() {
+  const table = document.getElementById("denialTableBody");
+
+  if (!table || !currentUser) return;
+
+  const { data, error } = await db
+    .from("denials")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    table.innerHTML =
+      `<tr><td colspan="7">Error: ${escapeHTML(error.message)}</td></tr>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    table.innerHTML =
+      '<tr><td colspan="7">No denial records found.</td></tr>';
+    return;
+  }
+
+  table.innerHTML = data.map(d => `
+    <tr>
+      <td>${escapeHTML(d.denial_id || "")}</td>
+      <td>${escapeHTML(d.claim_id || "")}</td>
+      <td>${escapeHTML(d.patient_name || "")}</td>
+      <td>${escapeHTML(d.denial_date || "")}</td>
+      <td>$${Number(d.denial_amount || 0).toFixed(2)}</td>
+      <td>${escapeHTML(d.denial_reason || "")}</td>
+      <td>${escapeHTML(d.appeal_status || "")}</td>
+    </tr>
+  `).join("");
+}
+
+/* END DENIALS MANAGEMENT SAVE */
+ 
 /* CLAIMS MANAGEMENT SAVE */
 
 const claimForm = document.getElementById("claimForm");
