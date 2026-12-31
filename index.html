@@ -972,28 +972,28 @@ async function registerUser() {
 
     if (error) throw error;
 
-    if (data.session) {
+   if (data.session) {
 
-      openApplication(data.user);
-      showAuthMessage("");
+  openApplication(data.user);
+  showAuthMessage("");
 
-    } else {
+} else {
 
-      showLogin();
+  showLogin();
 
-showAuthMessage(
-  "Registration submitted. Please check your email for confirmation.",
-  true
-);
+  showAuthMessage(
+    "Registration submitted. Please check your email for confirmation.",
+    true
+  );
 
-  } catch (error) {
-
-    showAuthMessage(error.message || "Registration failed.");
-
-  }
 }
 
+} catch (error) {
 
+  showAuthMessage(error.message || "Registration failed.");
+
+}
+}
 /* =====================================
    FORGOT PASSWORD
 ===================================== */
