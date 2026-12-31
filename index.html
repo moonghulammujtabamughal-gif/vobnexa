@@ -846,7 +846,7 @@ let supabaseClient = null;
 if (
   window.supabase &&
   SUPABASE_URL &&
-  SUPABASE_ANON_KEY !== "PASTE_YOUR_PUBLIC_SUPABASE_KEY_HERE"
+  SUPABASE_ANON_KEY !== "PASTE_YOUR_PUBLIC_SUPABASE_KEY_HERE""
 ) {
   supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
