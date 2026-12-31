@@ -1034,7 +1034,8 @@ function getAiAnswer(question) {
   return "I can help with general information about VOB, eligibility, benefits, copays, deductibles, claims, denials and prior authorization. For exact coverage, always confirm with the insurance payer.";
 }
 
-function sendAiMessage() {
+
+async function sendAiMessage() {
   const input = byId("vobAiInput");
   const question = input.value.trim();
 
@@ -1043,8 +1044,50 @@ function sendAiMessage() {
   addAiMessage(question, true);
   input.value = "";
 
-  setTimeout(() => addAiMessage(getAiAnswer(question)), 250);
+  const loading = document.createElement("div");
+  loading.className = "ai-message";
+  loading.textContent = "VOBNEXA AI is thinking...";
+  byId("vobAiMessages").appendChild(loading);
+
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+
+    if (!session) {
+      throw new Error("Please login again.");
+    }
+
+    const response = await fetch(
+      "https://drhcaexncpnkcrrnrany.supabase.co/functions/v1/vobnexa-ai",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`,
+          "apikey": SUPABASE_ANON_KEY
+        },
+        body: JSON.stringify({
+          messages: [
+            { role: "user", content: question }
+          ]
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "AI request failed.");
+    }
+
+    loading.remove();
+    addAiMessage(result.answer);
+
+  } catch (error) {
+    loading.remove();
+    addAiMessage("Error: " + error.message);
+  }
 }
+
 
 byId("vobAiSend").addEventListener("click", sendAiMessage);
 
