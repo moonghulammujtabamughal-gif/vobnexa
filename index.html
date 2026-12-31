@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,33 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VOBNEXA | Healthcare Management</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root {
+:root{
   --navy:#10243e;
   --blue:#2563eb;
   --light:#f3f6fb;
   --white:#ffffff;
-  --text:#26364a;
+  --text:#243247;
   --muted:#718096;
-  --border:#e1e8f0;
-  --red:#dc3545;
-  --green:#168653;
+  --border:#dce4ef;
+  --green:#16a34a;
+  --red:#dc2626;
 }
-* {box-sizing:border-box}
-body {
+*{box-sizing:border-box}
+body{
   margin:0;
-  font-family:Arial,Helvetica,sans-serif;
+  font-family:Arial,sans-serif;
   background:var(--light);
   color:var(--text);
 }
-button,input,select,textarea {font:inherit}
-button {cursor:pointer}
-.hidden {display:none!important}
-
-/* LOGIN */
-#loginPage {
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.btn{
+  border:0;
+  background:var(--blue);
+  color:white;
+  padding:11px 17px;
+  border-radius:8px;
+  font-weight:600;
+}
+.btn.secondary{background:#e8eef9;color:var(--navy)}
+.btn.danger{background:var(--red)}
+.field{
+  width:100%;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  margin:7px 0 15px;
+  background:white;
+}
+.card{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px;
+  margin-bottom:16px;
+}
+.muted{color:var(--muted)}
+h1,h2,h3{color:var(--navy)}
+#loginScreen{
   min-height:100vh;
   display:flex;
   align-items:center;
@@ -40,1076 +62,1568 @@ button {cursor:pointer}
   padding:20px;
   background:linear-gradient(135deg,#10243e,#2563eb);
 }
-.login-card {
-  background:white;
+.login-box{
   width:100%;
   max-width:420px;
-  padding:35px;
+  background:white;
+  padding:30px;
   border-radius:16px;
-  box-shadow:0 15px 50px #0003;
+  box-shadow:0 15px 45px #071a3533;
 }
-.logo {
+.brand{
   font-size:27px;
   font-weight:800;
   color:var(--navy);
   letter-spacing:1px;
 }
-.logo span {color:var(--blue)}
-.login-card h2 {margin-bottom:8px}
-.login-card p {color:var(--muted)}
-.field {margin:15px 0}
-.field label {
-  display:block;
-  margin-bottom:7px;
-  font-size:13px;
-  font-weight:700;
-}
-.field input,.field select,.field textarea,
-.search-input {
-  width:100%;
-  padding:12px;
-  border:1px solid var(--border);
-  border-radius:8px;
-  background:white;
-}
-.primary-btn,.secondary-btn,.danger-btn {
-  border:0;
-  border-radius:7px;
-  padding:11px 16px;
-  font-weight:700;
-}
-.primary-btn {background:var(--blue);color:white}
-.secondary-btn {background:#e8eef8;color:var(--navy)}
-.danger-btn {background:#fee2e2;color:#b42318}
-.full-btn {width:100%;margin-top:10px}
-#authMessage {font-size:13px;margin-top:14px;white-space:pre-wrap}
-
-/* APPLICATION */
-#appLayout {min-height:100vh}
-.sidebar {
-  position:fixed;
-  left:0;top:0;bottom:0;
+.brand span{color:var(--blue)}
+.login-box h2{margin-bottom:5px}
+#appScreen{display:none;min-height:100vh}
+.sidebar{
   width:245px;
   background:var(--navy);
   color:white;
-  padding:22px 14px;
+  position:fixed;
+  top:0;bottom:0;left:0;
   overflow-y:auto;
-  z-index:10;
+  padding:20px 13px;
+  z-index:5;
 }
-.sidebar .logo {color:white;padding:5px 12px 25px}
-.sidebar .logo span {color:#70a5ff}
-.nav-label {
-  font-size:10px;
-  color:#8da1ba;
-  padding:15px 12px 7px;
+.sidebar .brand{color:white;padding:8px 10px 22px}
+.sidebar .brand span{color:#60a5fa}
+.nav-label{
+  color:#91a7c5;
+  font-size:11px;
+  font-weight:bold;
+  padding:15px 10px 7px;
   text-transform:uppercase;
-  letter-spacing:1px;
 }
-.nav-btn {
-  display:block;
+.nav-btn{
   width:100%;
+  text-align:left;
+  padding:11px 12px;
   border:0;
-  color:#dce7f5;
+  color:#dce8f8;
   background:transparent;
-  text-align:left;
-  padding:12px;
-  border-radius:7px;
-  margin:3px 0;
-}
-.nav-btn:hover,.nav-btn.active {
-  background:#284668;
-  color:white;
-}
-.main-area {margin-left:245px;min-height:100vh}
-.topbar {
-  background:white;
-  padding:16px 25px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-bottom:1px solid var(--border);
-  gap:15px;
-}
-.topbar small {color:var(--muted)}
-.content {padding:26px;max-width:1500px;margin:auto}
-.page-title {font-size:25px;margin:0 0 7px}
-.page-description {color:var(--muted);margin:0 0 22px}
-.panel {
-  background:white;
-  padding:22px;
-  border:1px solid var(--border);
-  border-radius:12px;
-  margin-bottom:20px;
-}
-.panel h3 {margin-top:0}
-.stats {
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:15px;
-  margin-bottom:20px;
-}
-.stat-card {
-  background:white;
-  padding:20px;
-  border:1px solid var(--border);
-  border-radius:12px;
-}
-.stat-card small {color:var(--muted)}
-.stat-card h2 {margin:12px 0 0;color:var(--navy)}
-.form-grid {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:0 16px;
-}
-.table-wrap {overflow-x:auto}
-table {width:100%;border-collapse:collapse;min-width:650px}
-th,td {
-  padding:12px;
-  text-align:left;
-  border-bottom:1px solid var(--border);
-  font-size:13px;
-}
-th {background:#f7f9fc;color:#53657a}
-.empty {color:var(--muted);padding:20px;text-align:center}
-.notice {
-  padding:13px;
-  background:#fff7df;
-  border:1px solid #f1dfa5;
   border-radius:8px;
-  color:#775b13;
-  font-size:13px;
-  margin-bottom:18px;
+  margin:2px 0;
 }
-.status {font-weight:700;text-transform:capitalize}
-.mobile-menu {display:none}
-.ai-button {
-  position:fixed;
-  bottom:22px;
-  right:22px;
-  width:58px;height:58px;
-  border:0;border-radius:50%;
-  background:var(--blue);
-  color:white;font-size:25px;
-  box-shadow:0 5px 20px #0003;
-  z-index:30;
-}
-.ai-window {
-  position:fixed;
-  bottom:92px;right:22px;
-  width:340px;max-width:calc(100vw - 30px);
-  height:440px;
-  background:white;
-  border-radius:14px;
-  box-shadow:0 8px 35px #0003;
-  z-index:30;
-  display:flex;
-  flex-direction:column;
-  overflow:hidden;
-}
-.ai-header {
-  padding:16px;
-  background:var(--navy);
+.nav-btn:hover,.nav-btn.active{
+  background:#2563eb;
   color:white;
+}
+.main{
+  margin-left:245px;
+  min-height:100vh;
+}
+.topbar{
+  background:white;
+  border-bottom:1px solid var(--border);
+  padding:16px 24px;
   display:flex;
   justify-content:space-between;
+  align-items:center;
+  gap:12px;
 }
-.ai-messages {flex:1;overflow:auto;padding:14px}
-.ai-message {
-  padding:10px 12px;
-  border-radius:10px;
-  margin:8px 0;
-  font-size:13px;
-  line-height:1.5;
-  max-width:90%;
-  background:#eef3fa;
+.content{padding:24px;max-width:1500px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:15px;
+  margin:18px 0;
 }
-.ai-message.user {background:#dceaff;margin-left:auto}
-.ai-input {display:flex;padding:10px;border-top:1px solid var(--border);gap:7px}
-.ai-input input {min-width:0;flex:1;padding:10px;border:1px solid var(--border);border-radius:7px}
-
-@media(max-width:850px) {
-  .sidebar {width:220px}
-  .main-area {margin-left:220px}
-  .stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat{
+  background:white;
+  padding:18px;
+  border-radius:12px;
+  border:1px solid var(--border);
 }
-@media(max-width:650px) {
-  .sidebar {display:none}
-  .sidebar.open {display:block;width:250px}
-  .main-area {margin-left:0}
-  .mobile-menu {display:inline-block}
-  .content {padding:16px}
-  .topbar {padding:13px 16px}
-  .form-grid {grid-template-columns:1fr}
-  .stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat strong{
+  display:block;
+  font-size:27px;
+  color:var(--blue);
+  margin-top:8px;
+}
+.table-wrap{overflow-x:auto;background:white;border-radius:10px}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{padding:12px;text-align:left;border-bottom:1px solid var(--border)}
+th{background:#edf3fc;color:var(--navy)}
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:12px;
+}
+.form-grid label{font-size:13px;font-weight:600}
+.form-grid input,.form-grid select,.form-grid textarea{
+  width:100%;padding:11px;border:1px solid var(--border);
+  border-radius:8px;margin-top:6px;
+}
+.help-hero{
+  background:linear-gradient(120deg,#10243e,#2563eb);
+  color:white;padding:26px;border-radius:14px;margin-bottom:20px;
+}
+.help-hero h2{color:white;margin-top:0}
+.help-search{
+  width:100%;max-width:650px;padding:14px;border:0;
+  border-radius:9px;margin-top:10px;
+}
+.help-categories{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:12px;margin:18px 0;
+}
+.help-category{
+  background:white;border:1px solid var(--border);
+  padding:16px;border-radius:10px;text-align:left;
+  color:var(--navy);font-weight:600;
+}
+.help-category.active{border:2px solid var(--blue);background:#eff6ff}
+.faq-item{
+  background:white;border:1px solid var(--border);
+  border-radius:9px;margin:10px 0;overflow:hidden;
+}
+.faq-question{
+  padding:15px;width:100%;text-align:left;
+  border:0;background:white;color:var(--navy);
+  font-weight:600;
+}
+.faq-answer{padding:0 15px 15px;line-height:1.6}
+#vobAiButton{
+  position:fixed;right:20px;bottom:20px;
+  width:58px;height:58px;border:0;border-radius:50%;
+  background:var(--blue);color:white;font-size:25px;
+  box-shadow:0 5px 20px #10243e55;z-index:20;
+}
+#vobAiWindow{
+  position:fixed;right:20px;bottom:90px;
+  width:min(360px,calc(100vw - 30px));height:450px;
+  background:white;border:1px solid var(--border);
+  border-radius:14px;box-shadow:0 10px 35px #10243e33;
+  z-index:19;display:none;overflow:hidden;
+}
+.chat-head{background:var(--navy);color:white;padding:15px;font-weight:bold}
+.chat-body{height:325px;overflow-y:auto;padding:12px;background:#f7f9fc}
+.chat-msg{padding:10px 12px;border-radius:10px;margin:8px 0;max-width:90%;line-height:1.45}
+.chat-bot{background:white;border:1px solid var(--border)}
+.chat-user{background:#dbeafe;margin-left:auto}
+.chat-bottom{display:flex;padding:10px;gap:7px;border-top:1px solid var(--border)}
+.chat-bottom input{min-width:0;flex:1;padding:10px;border:1px solid var(--border);border-radius:8px}
+.chat-suggestions button{
+  border:1px solid var(--border);background:white;
+  border-radius:20px;padding:7px 10px;margin:4px;font-size:12px;
+}
+@media(max-width:760px){
+  .sidebar{width:72px;padding:12px 6px}
+  .sidebar .brand{font-size:12px;padding:10px 2px}
+  .nav-label{font-size:8px;padding-left:3px}
+  .nav-btn{font-size:0;text-align:center;padding:13px 2px}
+  .nav-btn::first-letter{font-size:17px}
+  .main{margin-left:72px}
+  .content{padding:14px}
+  .topbar{padding:13px}
 }
 </style>
 </head>
 
 <body>
 
-<!-- LOGIN -->
-<section id="loginPage">
-  <div class="login-card">
-    <div class="logo">VOB<span>NEXA</span></div>
-    <p>Healthcare Verification & Management Platform</p>
-    <h2>Welcome Back</h2>
+<!-- LOGIN SCREEN -->
+<section id="loginScreen">
+  <div class="login-box">
+    <div class="brand">VOB<span>NEXA</span></div>
+    <p class="muted">Healthcare Management Platform</p>
 
-    <div class="field">
+    <div id="loginForm">
+      <h2>Welcome Back</h2>
+      <p class="muted">Sign in to your account</p>
       <label>Email Address</label>
-      <input id="loginEmail" type="email" placeholder="Enter your email">
-    </div>
-
-    <div class="field">
+      <input class="field" id="loginEmail" type="email" placeholder="Enter email">
       <label>Password</label>
-      <input id="loginPassword" type="password" placeholder="Enter your password">
+      <input class="field" id="loginPassword" type="password" placeholder="Enter password">
+      <button class="btn" style="width:100%" onclick="loginUser()">Sign In</button>
+      <p style="text-align:center">
+        <a href="#" onclick="showRegister();return false">Create an account</a>
+      </p>
+      <p style="text-align:center">
+        <a href="#" onclick="forgotPassword();return false">Forgot password?</a>
+      </p>
     </div>
 
-    <button class="primary-btn full-btn" id="signInBtn">Sign In</button>
-    <button class="secondary-btn full-btn" id="registerBtn">Create Account</button>
-    <button class="secondary-btn full-btn" id="forgotBtn">Forgot Password?</button>
-    <div id="authMessage"></div>
+    <div id="registerForm" class="hidden">
+      <h2>Create Account</h2>
+      <label>Full Name</label>
+      <input class="field" id="registerName" placeholder="Full name">
+      <label>Email Address</label>
+      <input class="field" id="registerEmail" type="email" placeholder="Email">
+      <label>Password</label>
+      <input class="field" id="registerPassword" type="password" placeholder="Password">
+      <button class="btn" style="width:100%" onclick="registerUser()">Submit Registration</button>
+      <p><a href="#" onclick="showLogin();return false">Back to login</a></p>
+    </div>
   </div>
 </section>
 
-<!-- APPLICATION -->
-<div id="appLayout" class="hidden">
+<!-- MAIN APPLICATION -->
+<section id="appScreen">
 
-  <aside class="sidebar" id="sidebar">
-    <div class="logo">VOB<span>NEXA</span></div>
+<aside class="sidebar">
+  <div class="brand">VOB<span>NEXA</span></div>
 
-    <div class="nav-label">Main</div>
-    <button class="nav-btn active" data-page="dashboard">▦ Dashboard</button>
-    <button class="nav-btn" data-page="patients">♙ Patients</button>
-    <button class="nav-btn" data-page="claims">▤ Claims</button>
-    <button class="nav-btn" data-page="denials">⚠ Denials</button>
-    <button class="nav-btn" data-page="authorizations">✓ Authorizations</button>
+  <div class="nav-label">Workspace</div>
+  <button class="nav-btn active" onclick="openPage('dashboard',this)">▦ Dashboard</button>
+  <button class="nav-btn" onclick="openPage('patients',this)">♙ Patients</button>
+  <button class="nav-btn" onclick="openPage('claims',this)">▤ Claims</button>
+  <button class="nav-btn" onclick="openPage('denials',this)">⚠ Denials</button>
+  <button class="nav-btn" onclick="openPage('authorizations',this)">✓ Authorizations</button>
+  <button class="nav-btn" onclick="openPage('payers',this)">▣ Payer Directory</button>
+  <button class="nav-btn" onclick="openPage('vob',this)">✚ VOB Verification</button>
 
-    <div class="nav-label">Verification</div>
-    <button class="nav-btn" data-page="payers">▣ Payer Directory</button>
-    <button class="nav-btn" data-page="vob">◈ VOB Verification</button>
+  <div class="nav-label">Network</div>
+  <button class="nav-btn" onclick="openPage('marketplace',this)">◇ Marketplace</button>
+  <button class="nav-btn" onclick="openPage('connections',this)">⇄ Connections</button>
 
-    <div class="nav-label">Network</div>
-    <button class="nav-btn" data-page="marketplace">▧ Marketplace</button>
-    <button class="nav-btn" data-page="connections">⇄ Connections</button>
+  <div class="nav-label">Administration</div>
+  <button class="nav-btn" onclick="openPage('helpcenter',this)">❔ Help Center</button>
+  <button class="nav-btn" onclick="openPage('team',this)">♧ Team Management</button>
+  <button class="nav-btn" onclick="openPage('reports',this)">▥ Reports</button>
+  <button class="nav-btn" onclick="openPage('settings',this)">⚙ Settings</button>
+</aside>
 
-    <div class="nav-label">Administration</div>
-    <button class="nav-btn" data-page="team">♧ Team Management</button>
-    <button class="nav-btn" data-page="reports">▥ Reports</button>
-    <button class="nav-btn" data-page="settings">⚙ Settings</button>
-  </aside>
-
-  <main class="main-area">
-    <header class="topbar">
-      <div>
-        <button class="secondary-btn mobile-menu" id="mobileMenuBtn">☰</button>
-        <strong id="topTitle">Dashboard</strong>
-      </div>
-      <div>
-        <small id="currentUser">Loading user...</small>
-        <button class="danger-btn" id="logoutBtn">Logout</button>
-      </div>
-    </header>
-
-    <div class="content">
-
-      <section class="page" id="page-dashboard">
-        <h1 class="page-title">Dashboard</h1>
-        <p class="page-description">Welcome to your VOBNEXA workspace.</p>
-
-        <div class="stats">
-          <div class="stat-card"><small>Patients</small><h2 id="statPatients">0</h2></div>
-          <div class="stat-card"><small>Claims</small><h2 id="statClaims">0</h2></div>
-          <div class="stat-card"><small>Denials</small><h2 id="statDenials">0</h2></div>
-          <div class="stat-card"><small>VOB Requests</small><h2 id="statVob">0</h2></div>
-        </div>
-
-        <div class="panel">
-          <h3>Account Information</h3>
-          <p><strong>Name:</strong> <span id="dashName">—</span></p>
-          <p><strong>Email:</strong> <span id="dashEmail">—</span></p>
-          <p><strong>Role:</strong> <span id="dashRole">—</span></p>
-          <p><strong>Organization:</strong> <span id="dashOrg">—</span></p>
-        </div>
-      </section>
-
-      <section class="page hidden" id="page-patients">
-        <h1 class="page-title">Patients</h1>
-        <p class="page-description">Manage patient records.</p>
-        <div id="patientsWorkspace"></div>
-      </section>
-
-      <section class="page hidden" id="page-claims">
-        <h1 class="page-title">Claims Management</h1>
-        <p class="page-description">Create and manage claims.</p>
-        <div id="claimsWorkspace"></div>
-      </section>
-
-      <section class="page hidden" id="page-denials">
-        <h1 class="page-title">Denial Management</h1>
-        <p class="page-description">Track denials and appeals.</p>
-        <div id="denialsWorkspace"></div>
-      </section>
-
-      <section class="page hidden" id="page-authorizations">
-        <h1 class="page-title">Authorizations</h1>
-        <p class="page-description">Manage prior authorization records.</p>
-        <div id="authorizationsWorkspace"></div>
-      </section>
-
-      <section class="page hidden" id="page-payers">
-        <h1 class="page-title">Payer Directory</h1>
-        <p class="page-description">Maintain payer information.</p>
-        <div id="payersWorkspace"></div>
-      </section>
-
-      <section class="page hidden" id="page-vob">
-        <h1 class="page-title">VOB Verification</h1>
-        <p class="page-description">Track verification of benefits requests.</p>
-        <div id="vobWorkspace"></div>
-      </section>
-
-      <section class="page hidden" id="page-marketplace">
-        <h1 class="page-title">Marketplace</h1>
-        <p class="page-description">Marketplace applications and opportunities.</p>
-        <div id="marketplaceWorkspace"></div>
-      </section>
-
-      <section class="page hidden" id="page-connections">
-        <h1 class="page-title">Connections</h1>
-        <p class="page-description">Manage business connections.</p>
-        <div id="connectionsWorkspace"></div>
-      </section>
-
-      <section class="page hidden" id="page-team">
-        <h1 class="page-title">Team Management</h1>
-        <p class="page-description">Manage your organization team.</p>
-        <div id="teamWorkspace"></div>
-      </section>
-
-      <section class="page hidden" id="page-reports">
-        <h1 class="page-title">Reports</h1>
-        <p class="page-description">Workspace activity overview.</p>
-        <div id="reportsWorkspace"></div>
-      </section>
-
-      <section class="page hidden" id="page-settings">
-        <h1 class="page-title">Settings</h1>
-        <p class="page-description">Account and application settings.</p>
-        <div id="settingsWorkspace"></div>
-      </section>
-
+<main class="main">
+  <header class="topbar">
+    <strong id="pageHeading">Dashboard</strong>
+    <div>
+      <span id="currentUser">User</span>
+      <button class="btn secondary" onclick="logoutUser()">Logout</button>
     </div>
-  </main>
+  </header>
+
+  <div class="content">
+
+    <section class="page active" id="page-dashboard">
+      <h2>Dashboard Overview</h2>
+      <p class="muted">Welcome to your VOBNEXA workspace.</p>
+      <div class="stats">
+        <div class="stat">Total Patients<strong id="statPatients">0</strong></div>
+        <div class="stat">Claims<strong id="statClaims">0</strong></div>
+        <div class="stat">Pending Denials<strong id="statDenials">0</strong></div>
+        <div class="stat">VOB Checks<strong id="statVob">0</strong></div>
+      </div>
+      <div class="card">
+        <h3>Quick Overview</h3>
+        <p class="muted">Use the navigation menu to access your billing workspace.</p>
+      </div>
+    </section>
+
+    <section class="page" id="page-patients">
+      <h2>Patients</h2>
+      <div id="patientsWorkspace"></div>
+    </section>
+
+    <section class="page" id="page-claims">
+      <h2>Claims Management</h2>
+      <div id="claimsWorkspace"></div>
+    </section>
+
+    <section class="page" id="page-denials">
+      <h2>Denial Management</h2>
+      <div id="denialsWorkspace"></div>
+    </section>
+
+    <section class="page" id="page-authorizations">
+      <h2>Prior Authorizations</h2>
+      <div id="authorizationsWorkspace"></div>
+    </section>
+
+    <section class="page" id="page-payers">
+      <h2>Payer Directory</h2>
+      <div id="payersWorkspace"></div>
+    </section>
+
+    <section class="page" id="page-vob">
+      <h2>Verification of Benefits</h2>
+      <div id="vobWorkspace"></div>
+    </section>
+
+    <section class="page" id="page-marketplace">
+      <h2>Marketplace</h2>
+      <div id="marketplaceWorkspace"></div>
+    </section>
+
+    <section class="page" id="page-connections">
+      <h2>Connections</h2>
+      <div id="connectionsWorkspace"></div>
+    </section>
+
+    <section class="page" id="page-helpcenter">
+      <div class="help-hero">
+        <h2>VOBNEXA Help Center</h2>
+        <p>Find answers and learn how to use medical billing workflows.</p>
+        <input id="helpSearch" class="help-search" placeholder="Search questions and topics..." oninput="searchFAQs(this.value)">
+      </div>
+      <div id="helpCategories" class="help-categories"></div>
+      <h3 id="faqHeading">Frequently Asked Questions</h3>
+      <div id="faqResults"></div>
+    </section>
+
+    <section class="page" id="page-team">
+      <h2>Team Management</h2>
+      <div id="teamWorkspace"></div>
+    </section>
+
+    <section class="page" id="page-reports">
+      <h2>Reports</h2>
+      <div id="reportsWorkspace"></div>
+    </section>
+
+    <section class="page" id="page-settings">
+      <h2>Settings</h2>
+      <div id="settingsWorkspace"></div>
+    </section>
+
+  </div>
+</main>
+</section>
+
+<!-- FLOATING HELP CHATBOT -->
+<button id="vobAiButton" onclick="toggleChat()">✦</button>
+
+<div id="vobAiWindow">
+  <div class="chat-head">
+    VOBNEXA Assistant
+    <span style="float:right;cursor:pointer" onclick="toggleChat()">✕</span>
+  </div>
+  <div class="chat-body" id="chatBody">
+    <div class="chat-msg chat-bot">
+      Welcome to VOBNEXA Help Assistant. I can answer questions from our Help Center.
+      Please do not enter patient names, dates of birth, insurance IDs, or other private patient information.
+    </div>
+    <div class="chat-suggestions" id="chatSuggestions"></div>
+  </div>
+  <div class="chat-bottom">
+    <input id="chatInput" placeholder="Ask a question..." onkeydown="if(event.key==='Enter')sendAiMessage()">
+    <button class="btn" onclick="sendAiMessage()">Send</button>
+  </div>
 </div>
 
-<!-- AI ASSISTANT -->
-<button class="ai-button hidden" id="vobAiButton" title="VOBNEXA AI">✦</button>
-
-<div class="ai-window hidden" id="vobAiWindow">
-  <div class="ai-header">
-    <div><strong>VOBNEXA AI</strong><br><small>Client Support Assistant</small></div>
-    <button id="vobAiClose" style="background:none;color:white;border:0">✕</button>
-  </div>
-  <div class="ai-messages" id="vobAiMessages">
-    <div class="ai-message">Hello! I am VOBNEXA Assistant. How can I help you?</div>
-  </div>
-  <div class="ai-input">
-    <input id="vobAiInput" placeholder="Ask a question...">
-    <button class="primary-btn" id="vobAiSend">Send</button>
-  </div>
-</div>
+<!-- PART 2 CONTINUES HERE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-/* =========================================
-   VOBNEXA CONFIGURATION
-========================================= */
-
-/* Replace this with your existing Supabase public
-   anon/publishable key. Never put a service_role key here. */
+/* =====================================
+   VOBNEXA SUPABASE CONFIGURATION
+===================================== */
 
 const SUPABASE_URL = "https://drhcaexncpnkcrrnrany.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_kMQ6A1JYHdrmEZXGLv_KcA_9vn6XDsZ";
+const SUPABASE_ANON_KEY = "PASTE_YOUR_PUBLIC_SUPABASE_KEY_HERE";
 
-let db = null;
+let supabaseClient = null;
 let currentProfile = null;
 let currentUser = null;
 
-const moduleData = {
-  patients: [],
-  claims: [],
-  denials: [],
-  authorizations: [],
-  payers: [],
-  vob: [],
-  marketplace: [],
-  connections: []
-};
-
-const moduleNames = {
-  patients:"Patients",
-  claims:"Claims",
-  denials:"Denials",
-  authorizations:"Authorizations",
-  payers:"Payer Directory",
-  vob:"VOB Verification",
-  marketplace:"Marketplace",
-  connections:"Connections",
-  team:"Team Management",
-  reports:"Reports",
-  settings:"Settings"
-};
-
-function byId(id) {
-  return document.getElementById(id);
+try {
+  if (
+    window.supabase &&
+    SUPABASE_ANON_KEY !== "PASTE_YOUR_PUBLIC_SUPABASE_KEY_HERE"
+  ) {
+    supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+  }
+} catch (error) {
+  console.error("Supabase initialization error:", error);
 }
 
-function safeText(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[char]);
+/* =====================================
+   COMMON MESSAGE
+===================================== */
+
+function showMessage(message) {
+  alert(message);
 }
 
-function authMessage(message, isError = true) {
-  const box = byId("authMessage");
-  box.textContent = message;
-  box.style.color = isError ? "#c62828" : "#168653";
-}
-
-function showApplication() {
-  byId("loginPage").classList.add("hidden");
-  byId("appLayout").classList.remove("hidden");
-  byId("vobAiButton").classList.remove("hidden");
-}
+/* =====================================
+   LOGIN / REGISTER SCREEN
+===================================== */
 
 function showLogin() {
-  byId("appLayout").classList.add("hidden");
-  byId("vobAiButton").classList.add("hidden");
-  byId("loginPage").classList.remove("hidden");
+  document.getElementById("loginForm").classList.remove("hidden");
+  document.getElementById("registerForm").classList.add("hidden");
 }
 
-function profileValue(profile, ...keys) {
-  for (const key of keys) {
-    if (profile && profile[key] !== undefined && profile[key] !== null) {
-      return profile[key];
-    }
-  }
-  return "";
+function showRegister() {
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("registerForm").classList.remove("hidden");
 }
 
-/* =========================================
-   AUTHENTICATION
-========================================= */
+function showApp() {
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("appScreen").style.display = "block";
 
-async function initializeSupabase() {
-  if (!window.supabase || !window.supabase.createClient) {
-    authMessage("Supabase library could not load. Check your internet connection.");
-    return;
+  const userLabel = document.getElementById("currentUser");
+  if (userLabel && currentUser) {
+    userLabel.textContent =
+      currentProfile?.full_name ||
+      currentUser.email ||
+      "User";
   }
 
-  if (SUPABASE_ANON_KEY.includes("PASTE_YOUR")) {
-    authMessage("Please add your existing Supabase public key in the code.");
-    return;
-  }
-
-  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-  db.auth.onAuthStateChange((event, session) => {
-    if (event === "SIGNED_OUT") {
-      currentProfile = null;
-      currentUser = null;
-      showLogin();
-    }
-
-    if (event === "SIGNED_IN" && session?.user) {
-      setTimeout(() => loadVobnexaSession(session.user), 0);
-    }
-  });
-
-  const { data, error } = await db.auth.getSession();
-
-  if (error) {
-    authMessage(error.message);
-    return;
-  }
-
-  if (data.session?.user) {
-    await loadVobnexaSession(data.session.user);
-  }
-}
-
-async function loadVobnexaSession(user) {
-  if (!db || !user) return;
-
-  currentUser = user;
-
-  const { data, error } = await db
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (error) {
-    authMessage("Profile could not be loaded: " + error.message);
-    return;
-  }
-
-  if (!data) {
-    authMessage("Your login exists, but no VOBNEXA profile was found. Please contact your administrator.");
-    return;
-  }
-
-  currentProfile = data;
-  showApplication();
-  updateAccountInformation();
-  updateDashboard();
   openPage("dashboard");
-  renderTeamManagement();
 }
 
-function updateAccountInformation() {
-  const name = profileValue(currentProfile, "full_name", "Full_name") || currentUser.email;
-  const role = profileValue(currentProfile, "role") || "user";
-  const org = profileValue(currentProfile, "organization_id") || "Not assigned";
+/* =====================================
+   LOAD USER PROFILE
+===================================== */
 
-  byId("currentUser").textContent = name + " (" + role + ")";
-  byId("dashName").textContent = name;
-  byId("dashEmail").textContent = currentUser.email;
-  byId("dashRole").textContent = role;
-  byId("dashOrg").textContent = org;
-}
+async function loadUserProfile(user) {
+  currentUser = user;
+  currentProfile = null;
 
-byId("signInBtn").addEventListener("click", async () => {
-  if (!db) {
-    authMessage("Supabase is not ready. Check your public key.");
-    return;
-  }
+  if (!supabaseClient || !user) return;
 
-  const email = byId("loginEmail").value.trim();
-  const password = byId("loginPassword").value;
+  try {
+    const { data, error } = await supabaseClient
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .maybeSingle();
 
-  if (!email || !password) {
-    authMessage("Please enter email and password.");
-    return;
-  }
-
-  byId("signInBtn").disabled = true;
-  authMessage("Signing in...", false);
-
-  const { error } = await db.auth.signInWithPassword({email,password});
-
-  byId("signInBtn").disabled = false;
-
-  if (error) authMessage(error.message);
-});
-
-byId("registerBtn").addEventListener("click", async () => {
-  if (!db) {
-    authMessage("Supabase is not ready. Check your public key.");
-    return;
-  }
-
-  const email = byId("loginEmail").value.trim();
-  const password = byId("loginPassword").value;
-
-  if (!email || password.length < 6) {
-    authMessage("Enter a valid email and password of at least 6 characters.");
-    return;
-  }
-
-  const { error } = await db.auth.signUp({email,password});
-
-  if (error) authMessage(error.message);
-  else authMessage("Registration request submitted. Check your email if confirmation is enabled.", false);
-});
-
-byId("forgotBtn").addEventListener("click", async () => {
-  if (!db) {
-    authMessage("Supabase is not ready.");
-    return;
-  }
-
-  const email = byId("loginEmail").value.trim();
-
-  if (!email) {
-    authMessage("Enter your email address first.");
-    return;
-  }
-
-  const { error } = await db.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin
-  });
-
-  if (error) authMessage(error.message);
-  else authMessage("Password recovery email requested. Check your inbox.", false);
-});
-
-byId("logoutBtn").addEventListener("click", async () => {
-  if (db) {
-    const { error } = await db.auth.signOut();
-    if (error) alert(error.message);
-  }
-});
-
-async function restoreSession() {
-  await initializeSupabase();
-}
-
-/* =========================================
-   NAVIGATION
-========================================= */
-
-function openPage(page) {
-  document.querySelectorAll(".page").forEach(section => {
-    section.classList.add("hidden");
-  });
-
-  const target = byId("page-" + page);
-  if (!target) return;
-
-  target.classList.remove("hidden");
-
-  document.querySelectorAll(".nav-btn").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === page);
-  });
-
-  byId("topTitle").textContent = moduleNames[page] || "Dashboard";
-  byId("sidebar").classList.remove("open");
-
-  if (page === "dashboard") updateDashboard();
-  if (page === "team") renderTeamManagement();
-  if (page === "reports") renderReports();
-  if (page === "settings") renderSettings();
-}
-
-document.querySelectorAll(".nav-btn").forEach(button => {
-  button.addEventListener("click", () => openPage(button.dataset.page));
-});
-
-byId("mobileMenuBtn").addEventListener("click", () => {
-  byId("sidebar").classList.toggle("open");
-});
-
-/* =========================================
-   LOCAL MODULE RECORDS
-   Database connection will be added after
-   the frontend and table structure are checked.
-========================================= */
-
-function updateDashboard() {
-  byId("statPatients").textContent = moduleData.patients.length;
-  byId("statClaims").textContent = moduleData.claims.length;
-  byId("statDenials").textContent = moduleData.denials.length;
-  byId("statVob").textContent = moduleData.vob.length;
-}
-
-function renderModule(module, fields, title) {
-  const workspace = byId(module + "Workspace");
-  if (!workspace) return;
-
-  const formFields = fields.map(field => {
-    const input = field.type === "select"
-      ? `<select id="field_${field.key}">
-          ${field.options.map(option => `<option value="${safeText(option)}">${safeText(option)}</option>`).join("")}
-         </select>`
-      : `<input id="field_${field.key}" type="${field.type || "text"}" placeholder="${safeText(field.label)}">`;
-
-    return `<div class="field"><label>${safeText(field.label)}</label>${input}</div>`;
-  }).join("");
-
-  workspace.innerHTML = `
-    <div class="notice">Frontend preview: records are currently stored in this browser only. Database integration will be completed after the modules are checked.</div>
-    <div class="panel">
-      <h3>Add ${safeText(title)}</h3>
-      <div class="form-grid">${formFields}</div>
-      <button class="primary-btn" id="add_${module}">Add Record</button>
-    </div>
-    <div class="panel">
-      <h3>${safeText(title)} Records</h3>
-      <input class="search-input" id="search_${module}" placeholder="Search records..." style="margin-bottom:15px">
-      <div class="table-wrap">
-        <table>
-          <thead><tr>
-            ${fields.map(field => `<th>${safeText(field.label)}</th>`).join("")}
-            <th>Actions</th>
-          </tr></thead>
-          <tbody id="body_${module}"></tbody>
-        </table>
-      </div>
-    </div>
-  `;
-
-  byId("add_" + module).addEventListener("click", () => {
-    const record = {};
-
-    for (const field of fields) {
-      const value = byId("field_" + field.key).value.trim();
-      if (field.required && !value) {
-        alert(field.label + " is required.");
-        return;
-      }
-      record[field.key] = value;
-    }
-
-    record._id = Date.now() + Math.random();
-    moduleData[module].push(record);
-    renderModule(module, fields, title);
-    updateDashboard();
-  });
-
-  byId("search_" + module).addEventListener("input", event => {
-    displayModuleRecords(module, fields, event.target.value);
-  });
-
-  displayModuleRecords(module, fields, "");
-}
-
-function displayModuleRecords(module, fields, search) {
-  const body = byId("body_" + module);
-  if (!body) return;
-
-  const records = moduleData[module].filter(record =>
-    fields.some(field =>
-      String(record[field.key] || "").toLowerCase().includes(search.toLowerCase())
-    )
-  );
-
-  if (!records.length) {
-    body.innerHTML = `<tr><td class="empty" colspan="${fields.length + 1}">No records found.</td></tr>`;
-    return;
-  }
-
-  body.innerHTML = records.map(record => `
-    <tr>
-      ${fields.map(field => `<td>${safeText(record[field.key])}</td>`).join("")}
-      <td><button class="danger-btn" data-delete="${record._id}">Delete</button></td>
-    </tr>
-  `).join("");
-
-  body.querySelectorAll("[data-delete]").forEach(button => {
-    button.addEventListener("click", () => {
-      if (!confirm("Delete this record?")) return;
-      moduleData[module] = moduleData[module].filter(item =>
-        String(item._id) !== button.dataset.delete
-      );
-      displayModuleRecords(module, fields, byId("search_" + module).value);
-      updateDashboard();
-    });
-  });
-}
-
-/* PATIENTS */
-function renderPatients() {
-  renderModule("patients", [
-    {key:"name",label:"Patient Name",required:true},
-    {key:"member",label:"Member ID"},
-    {key:"dob",label:"Date of Birth",type:"date"},
-    {key:"payer",label:"Payer"},
-    {key:"phone",label:"Phone"}
-  ], "Patient");
-}
-
-/* CLAIMS */
-function renderClaims() {
-  renderModule("claims", [
-    {key:"patient",label:"Patient Name",required:true},
-    {key:"number",label:"Claim Number",required:true},
-    {key:"date",label:"Service Date",type:"date"},
-    {key:"amount",label:"Amount",type:"number"},
-    {key:"status",label:"Status",type:"select",options:["Pending","Submitted","Approved","Denied"]}
-  ], "Claim");
-}
-
-/* DENIALS */
-function renderDenials() {
-  renderModule("denials", [
-    {key:"patient",label:"Patient Name",required:true},
-    {key:"claim",label:"Claim Number",required:true},
-    {key:"reason",label:"Denial Reason",required:true},
-    {key:"date",label:"Denial Date",type:"date"},
-    {key:"status",label:"Appeal Status",type:"select",options:["Open","Appeal Submitted","Resolved"]}
-  ], "Denial");
-}
-
-/* AUTHORIZATIONS */
-function renderAuthorizations() {
-  renderModule("authorizations", [
-    {key:"patient",label:"Patient Name",required:true},
-    {key:"payer",label:"Payer"},
-    {key:"service",label:"Service"},
-    {key:"number",label:"Authorization Number"},
-    {key:"status",label:"Status",type:"select",options:["Pending","Approved","Denied","Expired"]}
-  ], "Authorization");
-}
-
-/* PAYERS */
-function renderPayers() {
-  renderModule("payers", [
-    {key:"name",label:"Payer Name",required:true},
-    {key:"phone",label:"Phone"},
-    {key:"website",label:"Website"},
-    {key:"portal",label:"Provider Portal"}
-  ], "Payer");
-}
-
-/* VOB */
-function renderVob() {
-  renderModule("vob", [
-    {key:"patient",label:"Patient Name",required:true},
-    {key:"payer",label:"Insurance Payer",required:true},
-    {key:"member",label:"Member ID"},
-    {key:"date",label:"Verification Date",type:"date"},
-    {key:"status",label:"Status",type:"select",options:["Pending","In Progress","Verified","Unable to Verify"]}
-  ], "VOB Request");
-}
-
-/* MARKETPLACE */
-function renderMarketplace() {
-  renderModule("marketplace", [
-    {key:"name",label:"Application Name",required:true},
-    {key:"organization",label:"Organization"},
-    {key:"type",label:"Application Type"},
-    {key:"status",label:"Status",type:"select",options:["Pending","Under Review","Approved","Rejected"]}
-  ], "Marketplace Application");
-}
-
-/* CONNECTIONS */
-function renderConnections() {
-  renderModule("connections", [
-    {key:"name",label:"Contact / Organization",required:true},
-    {key:"email",label:"Email"},
-    {key:"type",label:"Connection Type"},
-    {key:"status",label:"Status",type:"select",options:["Pending","Connected","Inactive"]}
-  ], "Connection");
-}
-
-/* =========================================
-   TEAM MANAGEMENT
-========================================= */
-
-function renderTeamManagement() {
-  const workspace = byId("teamWorkspace");
-  if (!workspace) return;
-
-  const role = String(profileValue(currentProfile, "role")).toLowerCase();
-  const isSuperAdmin = role === "super_admin";
-
-  if (!isSuperAdmin) {
-    workspace.innerHTML = `
-      <div class="panel">
-        <h3>Access Restricted</h3>
-        <p>Only Super Admin can manage team members and assign Admin roles.</p>
-      </div>`;
-    return;
-  }
-
-  workspace.innerHTML = `
-    <div class="notice">
-      Team management backend connection is not enabled in this frontend preview.
-      No invitations or role changes will be made from this screen yet.
-    </div>
-    <div class="panel">
-      <h3>Add New Team Member</h3>
-      <div class="form-grid">
-        <div class="field"><label>Full Name</label><input id="teamName" placeholder="Full name"></div>
-        <div class="field"><label>Email</label><input id="teamEmail" type="email" placeholder="Email address"></div>
-        <div class="field"><label>Designation</label><input id="teamDesignation" placeholder="Designation"></div>
-        <div class="field"><label>Department</label><input id="teamDepartment" placeholder="Department"></div>
-        <div class="field"><label>Role</label>
-          <select id="teamRole">
-            <option value="admin">Admin</option>
-            <option value="manager">Manager</option>
-            <option value="staff">Staff</option>
-          </select>
-        </div>
-      </div>
-      <button class="primary-btn" id="teamPreviewBtn">Preview Team Member</button>
-      <div id="teamPreviewResult"></div>
-    </div>
-    <div class="panel">
-      <h3>Team Management Rules</h3>
-      <p>Super Admin: can assign Admin, Manager and Staff roles.</p>
-      <p>Admin: cannot assign or promote another Admin.</p>
-      <p>Manager and Staff: no role assignment privileges.</p>
-    </div>
-  `;
-
-  byId("teamPreviewBtn").addEventListener("click", () => {
-    const name = byId("teamName").value.trim();
-    const email = byId("teamEmail").value.trim();
-    const roleChoice = byId("teamRole").value;
-
-    if (!name || !email) {
-      alert("Enter team member name and email.");
+    if (error) {
+      console.warn("Profile loading notice:", error.message);
       return;
     }
 
-    byId("teamPreviewResult").innerHTML =
-      `<p><strong>Preview only:</strong> ${safeText(name)} — ${safeText(email)} — ${safeText(roleChoice)}</p>
-       <p>This has not been saved or invited.</p>`;
-  });
+    currentProfile = data || null;
+  } catch (error) {
+    console.warn("Profile could not be loaded:", error);
+  }
 }
 
-/* =========================================
-   REPORTS & SETTINGS
-========================================= */
+/* =====================================
+   LOGIN
+===================================== */
 
-function renderReports() {
-  byId("reportsWorkspace").innerHTML = `
-    <div class="stats">
-      <div class="stat-card"><small>Patients</small><h2>${moduleData.patients.length}</h2></div>
-      <div class="stat-card"><small>Claims</small><h2>${moduleData.claims.length}</h2></div>
-      <div class="stat-card"><small>Denials</small><h2>${moduleData.denials.length}</h2></div>
-      <div class="stat-card"><small>Authorizations</small><h2>${moduleData.authorizations.length}</h2></div>
-    </div>
-    <div class="notice">These totals reflect preview records in this browser only.</div>
-  `;
-}
-
-function renderSettings() {
-  byId("settingsWorkspace").innerHTML = `
-    <div class="panel">
-      <h3>Account Settings</h3>
-      <p><strong>Email:</strong> ${safeText(currentUser?.email || "")}</p>
-      <p><strong>Role:</strong> ${safeText(profileValue(currentProfile,"role"))}</p>
-      <p><strong>Organization:</strong> ${safeText(profileValue(currentProfile,"organization_id"))}</p>
-    </div>
-  `;
-}
-
-/* =========================================
-   AI ASSISTANT
-========================================= */
-
-byId("vobAiButton").addEventListener("click", () => {
-  byId("vobAiWindow").classList.toggle("hidden");
-});
-
-byId("vobAiClose").addEventListener("click", () => {
-  byId("vobAiWindow").classList.add("hidden");
-});
-
-function addAiMessage(message, isUser = false) {
-  const item = document.createElement("div");
-  item.className = "ai-message" + (isUser ? " user" : "");
-  item.textContent = message;
-  byId("vobAiMessages").appendChild(item);
-  byId("vobAiMessages").scrollTop = byId("vobAiMessages").scrollHeight;
-}
-
-function getAiAnswer(question) {
-  const q = question.toLowerCase();
-
-  if (q.includes("vob") || q.includes("benefit")) {
-    return "VOB means Verification of Benefits. It helps check a member's insurance coverage, eligibility, benefits and relevant limitations. Always verify details with the payer.";
+async function loginUser() {
+  if (!supabaseClient) {
+    showMessage(
+      "Supabase public key is not configured. Please add your public key first."
+    );
+    return;
   }
 
-  if (q.includes("deductible")) {
-    return "A deductible is the amount a member may need to pay for covered services before the insurance plan starts paying according to its terms.";
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if (!email || !password) {
+    showMessage("Please enter your email and password.");
+    return;
   }
 
-  if (q.includes("copay") || q.includes("copayment")) {
-    return "A copay is a fixed amount a member may pay for a covered service. The amount depends on the insurance plan.";
-  }
+  const loginButton = document.querySelector(
+    '#loginForm button[onclick="loginUser()"]'
+  );
 
-  if (q.includes("authorization") || q.includes("prior auth")) {
-    return "Prior authorization is approval that may be required by an insurance payer before certain services are provided.";
-  }
-
-  if (q.includes("claim")) {
-    return "A claim is a request submitted to an insurance payer for payment of healthcare services.";
-  }
-
-  if (q.includes("denial") || q.includes("appeal")) {
-    return "A denial means the payer has not approved a claim or service. Review the explanation of benefits and payer instructions before submitting an appeal.";
-  }
-
-  if (q.includes("network")) {
-    return "Network status describes whether a provider has a contract with an insurance plan. Confirm network status directly with the payer.";
-  }
-
-  if (q.includes("hello") || q.includes("hi")) {
-    return "Hello! Welcome to VOBNEXA. Ask me about VOB, eligibility, benefits, claims, denials or authorizations.";
-  }
-
-  return "I can help with general information about VOB, eligibility, benefits, copays, deductibles, claims, denials and prior authorization. For exact coverage, always confirm with the insurance payer.";
-}
-
-
-async function sendAiMessage() {
-  const input = byId("vobAiInput");
-  const question = input.value.trim();
-
-  if (!question) return;
-
-  addAiMessage(question, true);
-  input.value = "";
-
-  const loading = document.createElement("div");
-  loading.className = "ai-message";
-  loading.textContent = "VOBNEXA AI is thinking...";
-  byId("vobAiMessages").appendChild(loading);
+  if (loginButton) loginButton.disabled = true;
 
   try {
-   const { data: { session } } = await db.auth.getSession();
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
 
-    if (!session) {
-      throw new Error("Please login again.");
+    if (error) throw error;
+
+    await loadUserProfile(data.user);
+    showApp();
+
+  } catch (error) {
+    showMessage("Login failed: " + error.message);
+  } finally {
+    if (loginButton) loginButton.disabled = false;
+  }
+}
+
+/* =====================================
+   REGISTRATION
+===================================== */
+
+async function registerUser() {
+  if (!supabaseClient) {
+    showMessage("Supabase public key is not configured.");
+    return;
+  }
+
+  const fullName =
+    document.getElementById("registerName").value.trim();
+
+  const email =
+    document.getElementById("registerEmail").value.trim();
+
+  const password =
+    document.getElementById("registerPassword").value;
+
+  if (!fullName || !email || !password) {
+    showMessage("Please complete all registration fields.");
+    return;
+  }
+
+  if (password.length < 6) {
+    showMessage("Password must contain at least 6 characters.");
+    return;
+  }
+
+  try {
+    const { data, error } =
+      await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: fullName
+          }
+        }
+      });
+
+    if (error) throw error;
+
+    showMessage(
+      "Registration submitted. Please check your email if confirmation is required. Your account may need administrator approval."
+    );
+
+    showLogin();
+
+  } catch (error) {
+    showMessage("Registration failed: " + error.message);
+  }
+}
+
+/* =====================================
+   FORGOT PASSWORD
+===================================== */
+
+async function forgotPassword() {
+  if (!supabaseClient) {
+    showMessage("Supabase public key is not configured.");
+    return;
+  }
+
+  const email =
+    document.getElementById("loginEmail").value.trim();
+
+  if (!email) {
+    showMessage("Please enter your email address first.");
+    return;
+  }
+
+  try {
+    const { error } =
+      await supabaseClient.auth.resetPasswordForEmail(email);
+
+    if (error) throw error;
+
+    showMessage("Password reset instructions have been requested.");
+
+  } catch (error) {
+    showMessage("Request failed: " + error.message);
+  }
+}
+
+/* =====================================
+   LOGOUT
+===================================== */
+
+async function logoutUser() {
+  if (supabaseClient) {
+    try {
+      await supabaseClient.auth.signOut();
+    } catch (error) {
+      console.warn("Logout notice:", error);
+    }
+  }
+
+  currentUser = null;
+  currentProfile = null;
+
+  document.getElementById("appScreen").style.display = "none";
+  document.getElementById("loginScreen").style.display = "flex";
+
+  showLogin();
+}
+
+/* =====================================
+   SESSION RESTORE
+===================================== */
+
+async function restoreSession() {
+  if (!supabaseClient) {
+    showLogin();
+    return;
+  }
+
+  try {
+    const { data, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session?.user) {
+      await loadUserProfile(data.session.user);
+      showApp();
+    } else {
+      showLogin();
     }
 
-    const response = await fetch(
-      "https://drhcaexncpnkcrrnrany.supabase.co/functions/v1/intex-ts",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${session.access_token}`,
-          "apikey": SUPABASE_ANON_KEY
-        },
-        body: JSON.stringify({
-          messages: [
-            { role: "user", content: question }
-          ]
-        })
+    supabaseClient.auth.onAuthStateChange(
+      async (event, session) => {
+        if (event === "SIGNED_OUT") {
+          currentUser = null;
+          currentProfile = null;
+
+          document.getElementById("appScreen").style.display = "none";
+          document.getElementById("loginScreen").style.display = "flex";
+        }
       }
     );
 
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.error || "AI request failed.");
-    }
-
-    loading.remove();
-    addAiMessage(result.answer);
-
   } catch (error) {
-    loading.remove();
-    addAiMessage("Error: " + error.message);
+    console.error("Session restore error:", error);
+    showLogin();
   }
 }
 
+/* =====================================
+   PAGE NAVIGATION
+===================================== */
 
-byId("vobAiSend").addEventListener("click", sendAiMessage);
+function openPage(pageName, button) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
 
-byId("vobAiInput").addEventListener("keydown", event => {
-  if (event.key === "Enter") sendAiMessage();
+  const target =
+    document.getElementById("page-" + pageName);
+
+  if (!target) {
+    console.warn("Page not found:", pageName);
+    return;
+  }
+
+  target.classList.add("active");
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  if (button) {
+    button.classList.add("active");
+  } else {
+    const matchingButton = Array.from(
+      document.querySelectorAll(".nav-btn")
+    ).find(btn =>
+      btn.getAttribute("onclick")?.includes(
+        "'" + pageName + "'"
+      )
+    );
+
+    if (matchingButton) {
+      matchingButton.classList.add("active");
+    }
+  }
+
+  const heading = document.getElementById("pageHeading");
+
+  if (heading) {
+    heading.textContent =
+      pageName.charAt(0).toUpperCase() +
+      pageName.slice(1).replace(/([A-Z])/g, " $1");
+  }
+
+  if (pageName === "helpcenter") {
+    renderHelpCenter();
+  }
+
+  if (pageName === "team") {
+    renderTeamManagement();
+  }
+}
+
+/* =====================================
+   VOBNEXA WORKSPACE MODULES
+===================================== */
+
+const vobStorage = {
+  get(key) {
+    try {
+      return JSON.parse(localStorage.getItem("vobnexa_" + key) || "[]");
+    } catch {
+      return [];
+    }
+  },
+  save(key, value) {
+    localStorage.setItem("vobnexa_" + key, JSON.stringify(value));
+  }
+};
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function moduleForm(title, fields, key) {
+  const inputs = fields.map(field => `
+    <label>${escapeHTML(field.label)}
+      <input
+        class="field"
+        id="${key}_${field.id}"
+        placeholder="${escapeHTML(field.placeholder || field.label)}"
+        ${field.type ? `type="${field.type}"` : ""}
+      >
+    </label>
+  `).join("");
+
+  return `
+    <div class="card">
+      <h3>${escapeHTML(title)}</h3>
+      <div class="form-grid">${inputs}</div>
+      <button class="btn" onclick="saveModuleRecord('${key}')">
+        Save Record
+      </button>
+    </div>
+    <div id="${key}Records"></div>
+  `;
+}
+
+function saveModuleRecord(key) {
+  const container = document.getElementById(key + "Records");
+  const inputs = document.querySelectorAll(`[id^="${key}_"]`);
+  const record = {};
+
+  inputs.forEach(input => {
+    if (input.id.startsWith(key + "_")) {
+      record[input.id.replace(key + "_", "")] = input.value.trim();
+    }
+  });
+
+  if (!Object.values(record).some(Boolean)) {
+    showMessage("Please enter record details first.");
+    return;
+  }
+
+  const records = vobStorage.get(key);
+  record.createdAt = new Date().toISOString();
+  records.push(record);
+  vobStorage.save(key, records);
+
+  inputs.forEach(input => input.value = "");
+
+  renderModuleRecords(key, container);
+  updateDashboardStats();
+  showMessage("Record saved in this browser.");
+}
+
+function renderModuleRecords(key, container) {
+  if (!container) {
+    container = document.getElementById(key + "Records");
+  }
+  if (!container) return;
+
+  const records = vobStorage.get(key);
+
+  if (!records.length) {
+    container.innerHTML = `
+      <div class="card muted">No records available yet.</div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="card">
+      <h3>Saved Records</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Record</th>
+              <th>Details</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${records.map(record => `
+              <tr>
+                <td>${escapeHTML(Object.values(record)[0] || "Record")}</td>
+                <td>${escapeHTML(
+                  Object.entries(record)
+                    .filter(([k]) => k !== "createdAt")
+                    .map(([k,v]) => `${k}: ${v}`)
+                    .join(" | ")
+                )}</td>
+                <td>${escapeHTML(
+                  record.createdAt
+                    ? new Date(record.createdAt).toLocaleDateString()
+                    : "-"
+                )}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        These records are currently stored in this browser only.
+      </p>
+    </div>
+  `;
+}
+
+/* =====================================
+   PATIENTS
+===================================== */
+
+function renderPatients() {
+  const el = document.getElementById("patientsWorkspace");
+  if (!el) return;
+
+  el.innerHTML = moduleForm("Register Patient", [
+    {id:"name",label:"Patient Name"},
+    {id:"dob",label:"Date of Birth",type:"date"},
+    {id:"phone",label:"Phone Number"},
+    {id:"insurance",label:"Insurance Provider"},
+    {id:"member",label:"Member ID"}
+  ], "patients");
+
+  renderModuleRecords("patients");
+}
+
+/* =====================================
+   CLAIMS
+===================================== */
+
+function renderClaims() {
+  const el = document.getElementById("claimsWorkspace");
+  if (!el) return;
+
+  el.innerHTML = moduleForm("New Claim", [
+    {id:"patient",label:"Patient Name"},
+    {id:"claimid",label:"Claim Reference"},
+    {id:"payer",label:"Insurance Payer"},
+    {id:"amount",label:"Claim Amount"},
+    {id:"status",label:"Claim Status"}
+  ], "claims");
+
+  renderModuleRecords("claims");
+}
+
+/* =====================================
+   DENIALS
+===================================== */
+
+function renderDenials() {
+  const el = document.getElementById("denialsWorkspace");
+  if (!el) return;
+
+  el.innerHTML = moduleForm("Denial Record", [
+    {id:"claim",label:"Claim Reference"},
+    {id:"reason",label:"Denial Reason"},
+    {id:"code",label:"Denial Code"},
+    {id:"action",label:"Follow-up Action"}
+  ], "denials");
+
+  renderModuleRecords("denials");
+}
+
+/* =====================================
+   AUTHORIZATIONS
+===================================== */
+
+function renderAuthorizations() {
+  const el = document.getElementById("authorizationsWorkspace");
+  if (!el) return;
+
+  el.innerHTML = moduleForm("Authorization Request", [
+    {id:"patient",label:"Patient Name"},
+    {id:"payer",label:"Insurance Payer"},
+    {id:"service",label:"Requested Service"},
+    {id:"reference",label:"Authorization Reference"},
+    {id:"status",label:"Authorization Status"}
+  ], "authorizations");
+
+  renderModuleRecords("authorizations");
+}
+
+/* =====================================
+   PAYER DIRECTORY
+===================================== */
+
+function renderPayers() {
+  const el = document.getElementById("payersWorkspace");
+  if (!el) return;
+
+  el.innerHTML = moduleForm("Add Insurance Payer", [
+    {id:"name",label:"Payer Name"},
+    {id:"phone",label:"Provider Phone"},
+    {id:"website",label:"Payer Website"},
+    {id:"notes",label:"Notes"}
+  ], "payers");
+
+  renderModuleRecords("payers");
+}
+
+/* =====================================
+   VOB VERIFICATION
+===================================== */
+
+function renderVOB() {
+  const el = document.getElementById("vobWorkspace");
+  if (!el) return;
+
+  el.innerHTML = `
+    <div class="card">
+      <h3>Verification of Benefits Checklist</h3>
+      <p class="muted">
+        Record information confirmed directly with the payer.
+      </p>
+
+      <div class="form-grid">
+        <label>Patient / Internal Reference
+          <input class="field" id="vob_patient">
+        </label>
+        <label>Insurance Payer
+          <input class="field" id="vob_payer">
+        </label>
+        <label>Member ID
+          <input class="field" id="vob_member">
+        </label>
+        <label>Policy Effective Date
+          <input class="field" type="date" id="vob_effective">
+        </label>
+        <label>Policy Termination Date
+          <input class="field" type="date" id="vob_termination">
+        </label>
+        <label>Provider Network Status
+          <select class="field" id="vob_network">
+            <option value="">Select</option>
+            <option>In Network</option>
+            <option>Out of Network</option>
+            <option>Not Confirmed</option>
+          </select>
+        </label>
+        <label>Copay Per Visit
+          <input class="field" id="vob_copay">
+        </label>
+        <label>Deductible Amount
+          <input class="field" id="vob_deductible">
+        </label>
+        <label>Deductible Met
+          <input class="field" id="vob_met">
+        </label>
+        <label>Deductible Remaining
+          <input class="field" id="vob_remaining">
+        </label>
+        <label>Prior Authorization
+          <select class="field" id="vob_pa">
+            <option value="">Select</option>
+            <option>Required</option>
+            <option>Not Required</option>
+            <option>Not Confirmed</option>
+          </select>
+        </label>
+        <label>Visit Limit
+          <input class="field" id="vob_visits">
+        </label>
+      </div>
+
+      <button class="btn" onclick="saveVOB()">Save VOB Record</button>
+    </div>
+    <div id="vobRecords"></div>
+  `;
+
+  renderModuleRecords("vob", document.getElementById("vobRecords"));
+}
+
+function saveVOB() {
+  const ids = [
+    "patient","payer","member","effective","termination",
+    "network","copay","deductible","met","remaining","pa","visits"
+  ];
+
+  const record = {};
+
+  ids.forEach(id => {
+    const input = document.getElementById("vob_" + id);
+    record[id] = input ? input.value.trim() : "";
+  });
+
+  if (!record.patient || !record.payer) {
+    showMessage("Please enter the patient reference and payer.");
+    return;
+  }
+
+  const records = vobStorage.get("vob");
+  record.createdAt = new Date().toISOString();
+  records.push(record);
+  vobStorage.save("vob", records);
+
+  renderModuleRecords("vob");
+  updateDashboardStats();
+  showMessage("VOB record saved in this browser.");
+}
+
+/* =====================================
+   MARKETPLACE & CONNECTIONS
+===================================== */
+
+function renderMarketplace() {
+  document.getElementById("marketplaceWorkspace").innerHTML = `
+    <div class="card">
+      <h3>VOBNEXA Marketplace</h3>
+      <p>Explore available healthcare and billing service connections.</p>
+      <p class="muted">Marketplace listings are currently a preview.</p>
+    </div>
+  `;
+}
+
+function renderConnections() {
+  document.getElementById("connectionsWorkspace").innerHTML = `
+    <div class="card">
+      <h3>Connections</h3>
+      <p>Organization and service connections workspace.</p>
+      <p class="muted">
+        External organization integrations are not enabled in this preview.
+      </p>
+    </div>
+  `;
+}
+
+/* =====================================
+   TEAM MANAGEMENT
+===================================== */
+
+function renderTeamManagement() {
+  const el = document.getElementById("teamWorkspace");
+  if (!el) return;
+
+  const role = String(currentProfile?.role || "").toLowerCase();
+
+  if (!currentUser) {
+    el.innerHTML = `<div class="card">Please sign in first.</div>`;
+    return;
+  }
+
+  if (!["super_admin","admin"].includes(role)) {
+    el.innerHTML = `
+      <div class="card">
+        <h3>Access Restricted</h3>
+        <p>Your account does not have permission to manage the team.</p>
+      </div>
+    `;
+    return;
+  }
+
+  el.innerHTML = `
+    <div class="card">
+      <h3>Team Management</h3>
+      <p>Manage team members and organization access.</p>
+      <p class="muted">
+        Team management backend connection is not enabled in this frontend preview.
+        No invitations or role changes will be made from this screen yet.
+      </p>
+    </div>
+  `;
+}
+
+/* =====================================
+   REPORTS
+===================================== */
+
+function renderReports() {
+  const el = document.getElementById("reportsWorkspace");
+  if (!el) return;
+
+  el.innerHTML = `
+    <div class="card">
+      <h3>Workspace Reports</h3>
+      <p>Current browser preview statistics:</p>
+      <div class="stats">
+        <div class="stat">Patients<strong>${vobStorage.get("patients").length}</strong></div>
+        <div class="stat">Claims<strong>${vobStorage.get("claims").length}</strong></div>
+        <div class="stat">Denials<strong>${vobStorage.get("denials").length}</strong></div>
+        <div class="stat">VOB<strong>${vobStorage.get("vob").length}</strong></div>
+      </div>
+      <p class="muted">These figures use browser-local preview records.</p>
+    </div>
+  `;
+}
+
+/* =====================================
+   SETTINGS
+===================================== */
+
+function renderSettings() {
+  const el = document.getElementById("settingsWorkspace");
+  if (!el) return;
+
+  el.innerHTML = `
+    <div class="card">
+      <h3>Account Settings</h3>
+      <p><strong>Email:</strong> ${escapeHTML(currentUser?.email || "Not available")}</p>
+      <p><strong>Role:</strong> ${escapeHTML(currentProfile?.role || "Not available")}</p>
+      <p><strong>Organization:</strong> ${escapeHTML(currentProfile?.organization_name || "Not available")}</p>
+      <p class="muted">
+        Organization and profile details depend on your Supabase profile data.
+      </p>
+    </div>
+  `;
+}
+
+/* =====================================
+   DASHBOARD COUNTERS
+===================================== */
+
+function updateDashboardStats() {
+  const counts = {
+    statPatients: vobStorage.get("patients").length,
+    statClaims: vobStorage.get("claims").length,
+    statDenials: vobStorage.get("denials").length,
+    statVob: vobStorage.get("vob").length
+  };
+
+  Object.entries(counts).forEach(([id, count]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = count;
+  });
+}
+
+/* =====================================
+   MODULE INITIALIZATION
+===================================== */
+
+function initializeModules() {
+  renderPatients();
+  renderClaims();
+  renderDenials();
+  renderAuthorizations();
+  renderPayers();
+  renderVOB();
+  renderMarketplace();
+  renderConnections();
+  renderReports();
+  renderSettings();
+  updateDashboardStats();
+}
+
+/* =====================================
+   HELP CENTER KNOWLEDGE BASE
+   100 CURATED FAQ ENTRIES
+===================================== */
+
+const helpCategories = [
+  "Medical Billing Fundamentals",
+  "Patient Registration & Demographics",
+  "Verification of Benefits (VOB)",
+  "Prior Authorization & Referrals",
+  "Medical Coding",
+  "Charge Entry & Claim Submission",
+  "Claim Status & Adjudication",
+  "Payment Posting",
+  "Denial Management & Appeals",
+  "Accounts Receivable",
+  "Complete RCM",
+  "HIPAA & Compliance",
+  "Provider & Practice Management",
+  "Reporting & Performance",
+  "VOBNEXA Software Support"
+];
+
+const helpFAQs = [
+["Medical Billing Fundamentals","What is medical billing?","Medical billing is the process of preparing and submitting healthcare claims to insurance payers and tracking payments."],
+["Medical Billing Fundamentals","What is the revenue cycle?","The revenue cycle covers patient registration, eligibility, coding, claim submission, payment posting and follow-up."],
+["Medical Billing Fundamentals","What is a medical claim?","A medical claim is a request submitted to a payer for payment for healthcare services."],
+["Medical Billing Fundamentals","Who is a payer?","A payer is an organization such as an insurance company that processes and pays eligible healthcare claims."],
+["Medical Billing Fundamentals","What is a provider?","A provider is a healthcare professional or organization that delivers medical services."],
+["Medical Billing Fundamentals","What is a clearinghouse?","A clearinghouse checks and formats electronic claims before forwarding them to insurance payers."],
+["Medical Billing Fundamentals","What is a superbill?","A superbill is a document listing services, diagnoses and charges used to prepare a claim."],
+
+["Patient Registration & Demographics","What information is collected during registration?","Common information includes patient name, date of birth, contact details, payer and member information."],
+["Patient Registration & Demographics","Why is accurate patient information important?","Incorrect details can cause eligibility issues, claim rejections or payment delays."],
+["Patient Registration & Demographics","What is a subscriber?","The subscriber is the person who holds the insurance policy."],
+["Patient Registration & Demographics","What is a dependent?","A dependent is a person covered under another person's insurance policy."],
+["Patient Registration & Demographics","What is a member ID?","A member ID is an identifier used by an insurance payer to locate a covered person's policy."],
+["Patient Registration & Demographics","What is a guarantor?","A guarantor is the person financially responsible for a patient's bill."],
+["Patient Registration & Demographics","How should demographic errors be corrected?","Verify the correct information with an authorized source and update the approved patient record."],
+
+["Verification of Benefits (VOB)","What is VOB?","Verification of Benefits checks insurance eligibility and plan benefits for a proposed service."],
+["Verification of Benefits (VOB)","What does active coverage mean?","It means the payer reports that the policy is active for the date being checked."],
+["Verification of Benefits (VOB)","What is an effective date?","The effective date is the date insurance coverage begins."],
+["Verification of Benefits (VOB)","What is a termination date?","It is the date coverage ends, if the payer has reported one."],
+["Verification of Benefits (VOB)","What does in-network mean?","An in-network provider has a contracted relationship with the payer for the relevant plan."],
+["Verification of Benefits (VOB)","What is a copay?","A copay is a fixed amount a member may owe for a covered service."],
+["Verification of Benefits (VOB)","What is a deductible?","A deductible is the amount a member may need to pay for eligible services before certain plan payments begin."],
+
+["Prior Authorization & Referrals","What is prior authorization?","Prior authorization is a payer review that may be required before certain services are provided."],
+["Prior Authorization & Referrals","Does every service need authorization?","No. Requirements depend on the payer, plan, service and provider."],
+["Prior Authorization & Referrals","What is a referral?","A referral is a recommendation or direction from one healthcare provider to another."],
+["Prior Authorization & Referrals","What is an authorization number?","It is a reference assigned by a payer to an authorization request."],
+["Prior Authorization & Referrals","Does authorization guarantee payment?","No. Authorization does not guarantee claim payment; other coverage and claim rules still apply."],
+["Prior Authorization & Referrals","What should be checked before a service?","Confirm the service, provider, dates, network status and payer authorization requirements."],
+
+["Medical Coding","What is ICD-10-CM?","ICD-10-CM is a diagnosis coding system used to classify medical conditions."],
+["Medical Coding","What is CPT coding?","CPT codes describe medical, surgical and diagnostic services and procedures."],
+["Medical Coding","What are HCPCS codes?","HCPCS codes describe certain services, supplies and products not fully represented by CPT."],
+["Medical Coding","Why is coding accuracy important?","Accurate coding supports correct claim processing and reduces avoidable errors."],
+["Medical Coding","What is a modifier?","A modifier provides additional information about a service or procedure when appropriate."],
+["Medical Coding","Who should assign medical codes?","Qualified coding professionals should assign codes using current official guidance and documentation."],
+
+["Charge Entry & Claim Submission","What is charge entry?","Charge entry is recording services, codes, units and charges for billing."],
+["Charge Entry & Claim Submission","What is a CMS-1500 form?","CMS-1500 is a standard paper claim form commonly used for professional services."],
+["Charge Entry & Claim Submission","What is an electronic claim?","An electronic claim is submitted digitally using an approved transaction format."],
+["Charge Entry & Claim Submission","What is a clean claim?","A clean claim contains the required information and can be processed without avoidable correction requests."],
+["Charge Entry & Claim Submission","What is a claim clearinghouse rejection?","It means the clearinghouse did not accept a claim for forwarding, often due to format or data errors."],
+["Charge Entry & Claim Submission","What should be checked before submission?","Check patient, payer, provider, dates, codes, charges and required supporting information."],
+
+["Claim Status & Adjudication","What does claim adjudication mean?","Adjudication is the payer's process of reviewing a claim and determining its outcome."],
+["Claim Status & Adjudication","What does pending claim mean?","A pending claim is still being processed by the payer."],
+["Claim Status & Adjudication","What does a paid claim mean?","The payer has processed the claim and issued or scheduled payment."],
+ does a rejected claim mean?","A rejected claim was not accepted for processing and usually needs correction."],
+["Claim Status & Adjudication","What is an EOB?","An Explanation of Benefits describes how a payer processed a claim."],
+["Claim Status & Adjudication","What is an ERA?","An Electronic Remittance Advice is an electronic explanation of claim payment and adjustments."],
+
+["Payment Posting","What is payment posting?","Payment posting records payer and patient payments against the appropriate accounts."],
+["Payment Posting","What is an adjustment?","An adjustment changes the amount due based on contractual or other approved billing rules."],
+["Payment Posting","What is a contractual adjustment?","It is an adjustment made according to the provider's applicable payer contract."],
+["Payment Posting","What is patient responsibility?","It is the amount assigned to the patient under the plan's benefit rules."],
+["Payment Posting","What is a takeback?","A takeback is a payer recovery of a previous payment."],
+["Payment Posting","Why reconcile payments?","Reconciliation helps confirm that recorded payments match remittance and bank information."],
+
+["Denial Management & Appeals","What is a claim denial?","A denial occurs when a payer determines that a claim or service is not payable as submitted."],
+["Denial Management & Appeals","What is a denial reason code?","It is a code explaining why a payer denied or adjusted a claim."],
+["Denial Management & Appeals","What is an appeal?","An appeal is a formal request asking a payer to reconsider a claim decision."],
+["Denial Management & Appeals","What is a corrected claim?","A corrected claim is a revised submission that fixes information on a previously submitted claim."],
+["Denial Management & Appeals","What is timely filing?","Timely filing is the payer's deadline for submitting a claim."],
+["Denial Management & Appeals","How should denials be prioritized?","Prioritize by filing deadlines, financial impact, denial reason and available documentation."],
+["Denial Management & Appeals","Should every denial be appealed?","No. Review the reason, payer rules and supporting evidence before deciding the next action."],
+
+["Accounts Receivable","What is accounts receivable?","Accounts receivable represents money owed to a provider for services already delivered."],
+["Accounts Receivable","What is an AR aging report?","It groups unpaid balances by how long they have remained outstanding."],
+["Accounts Receivable","What is an aging bucket?","An aging bucket is a time range used to group outstanding balances."],
+["Accounts Receivable","What is an AR follow-up?","It is the process of checking unpaid claims and taking appropriate next steps."],
+["Accounts Receivable","What is a write-off?","A write-off is an approved removal of a balance from accounts receivable."],
+["Accounts Receivable","Why monitor old AR?","Older unpaid balances may become harder to recover and can approach filing or appeal deadlines."],
+
+["Complete RCM","What are the main RCM stages?","Common stages include registration, eligibility, authorization, coding, billing, payment posting and follow-up."],
+["Complete RCM","Why is eligibility checked early?","Early checks can identify coverage issues before services are delivered."],
+["Complete RCM","What is front-end revenue cycle work?","It includes registration, demographic verification, insurance checks and authorization review."],
+["Complete RCM","What is back-end revenue cycle work?","It includes claim processing, payment posting, denial handling and accounts receivable follow-up."],
+["Complete RCM","How can claim rejections be reduced?","Use accurate registration, payer details, coding checks and claim validation."],
+["Complete RCM","What is the goal of RCM?","The goal is to manage the financial process accurately and efficiently from registration through final account resolution."],
+
+["HIPAA & Compliance","What is HIPAA?","HIPAA is a United States law that includes standards for protecting certain health information."],
+["HIPAA & Compliance","What is PHI?","Protected Health Information is individually identifiable health information protected under applicable HIPAA rules."],
+["HIPAA & Compliance","Should patient details be shared in a chatbot?","No. Do not enter patient names, dates of birth, member IDs or other private patient information here."],
+["HIPAA & Compliance","What is minimum necessary access?","It means limiting access or use of protected information to what is needed for the task, where the rule applies."],
+["HIPAA & Compliance","Why use strong passwords?","Strong unique passwords help reduce unauthorized account access."],
+["HIPAA & Compliance","What should staff do after a suspected privacy incident?","Follow the organization's incident reporting procedure promptly and notify the designated privacy or security contact."],
+
+["Provider & Practice Management","What is provider credentialing?","Credentialing is the process of verifying a provider's qualifications and professional information."],
+["Provider & Practice Management","What is provider enrollment?","Enrollment is the process of registering a provider with a payer for participation or billing."],
+["Provider & Practice Management","What is an NPI?","A National Provider Identifier is a standard identifier used for covered healthcare providers in the United States."],
+["Provider & Practice Management","What is a group practice?","A group practice is an organization where multiple healthcare professionals provide services."],
+["Provider & Practice Management","Why maintain provider information?","Accurate provider details support correct enrollment, claims and payer communication."],
+["Provider & Practice Management","What is a payer contract?","It is an agreement describing applicable terms between a payer and a participating provider."],
+
+["Reporting & Performance","What is a denial rate?","It is a metric showing the share of claims denied during a defined reporting period."],
+["Reporting & Performance","What is a clean claim rate?","It measures the share of claims accepted for processing without avoidable errors."],
+["Reporting & Performance","What is days in AR?","It estimates how many days of revenue are tied up in outstanding receivables."],
+["Reporting & Performance","Why review billing reports?","Reports help teams identify delays, trends, errors and opportunities for improvement."],
+["Reporting & Performance","What is collection rate?","It measures collections against a defined amount or period, using a clearly stated calculation."],
+["Reporting & Performance","Why define reporting periods?","Consistent reporting periods make performance comparisons more meaningful."],
+
+["VOBNEXA Software Support","How do I log in to VOBNEXA?","Open the VOBNEXA website, enter your registered email and password, then select Sign In."],
+["VOBNEXA Software Support","How do I register?","Choose Create an Account, enter your details and submit the registration form."],
+["VOBNEXA Software Support","What if I forget my password?","Enter your registered email on the login screen and select Forgot Password."],
+["VOBNEXA Software Support","Where is the Help Center?","Select Help Center from the Administration section in the sidebar."],
+["VOBNEXA Software Support","Why are some records browser-local?","Some modules are currently frontend previews and store sample records in the current browser, not the shared database."],
+["VOBNEXA Software Support","Is Team Management fully connected?","Team Management currently displays a preview notice. Invitations and role changes are not enabled from this screen."],
+["VOBNEXA Software Support","Does the chatbot use generative AI?","No. This assistant uses a curated FAQ knowledge base and scripted matching. It does not generate unrestricted AI answers."]
+];
+
+if (helpFAQs.length !== 100) {
+  console.warn("Help Center FAQ count:", helpFAQs.length);
+}
+
+/* =====================================
+   PART 4 CONTINUES HERE
+===================================== */
+/* =========================================
+   PART 4 — HELP CENTER
+========================================= */
+
+let activeHelpCategory = "All";
+let activeFaqIndex = -1;
+
+function renderHelpCenter(){
+
+  const container = document.getElementById("helpCenter");
+  if(!container) return;
+
+  const categories = [
+    "All",
+    ...new Set(helpFAQs.map(item => item[0]))
+  ];
+
+  container.innerHTML = `
+    <div class="help-hero">
+      <h2>VOBNEXA Help Center</h2>
+      <p>Find answers and learn how to use VOBNEXA.</p>
+
+      <input
+        class="help-search"
+        id="helpSearchInput"
+        placeholder="Search help articles..."
+        oninput="filterHelpFAQs()"
+      >
+    </div>
+
+    <div class="help-categories" id="helpCategories">
+      ${categories.map(category => `
+        <button
+          class="btn"
+          onclick="selectHelpCategory(${JSON.stringify(category)})"
+        >
+          ${category}
+        </button>
+      `).join("")}
+    </div>
+
+    <div id="helpFaqResults"></div>
+  `;
+
+  filterHelpFAQs();
+}
+
+function selectHelpCategory(category){
+
+  activeHelpCategory = category;
+  activeFaqIndex = -1;
+
+  document.querySelectorAll("#helpCategories button")
+    .forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.textContent.trim() === category
+      );
+    });
+
+  filterHelpFAQs();
+}
+
+function filterHelpFAQs(){
+
+  const searchInput = document.getElementById("helpSearchInput");
+  const results = document.getElementById("helpFaqResults");
+
+  if(!results) return;
+
+  const query = searchInput
+    ? searchInput.value.toLowerCase().trim()
+    : "";
+
+  const filtered = helpFAQs.filter(item => {
+
+    const categoryMatch =
+      activeHelpCategory === "All" ||
+      item[0] === activeHelpCategory;
+
+    const textMatch =
+      item[1].toLowerCase().includes(query) ||
+      item[2].toLowerCase().includes(query) ||
+      item[0].toLowerCase().includes(query);
+
+    return categoryMatch && textMatch;
+  });
+
+  if(filtered.length === 0){
+    results.innerHTML = `
+      <div class="card">
+        <h3>No results found</h3>
+        <p>Try another search term.</p>
+      </div>
+    `;
+    return;
+  }
+
+  results.innerHTML = filtered.map((item,index) => `
+    <div class="faq-item">
+      <div
+        class="faq-question"
+        onclick="toggleHelpFaq(${index})"
+      >
+        <strong>${item[1]}</strong>
+        <span>${activeFaqIndex === index ? "−" : "+"}</span>
+      </div>
+
+      <div
+        class="faq-answer"
+        style="display:${activeFaqIndex === index ? "block" : "none"}"
+      >
+        ${item[2]}
+      </div>
+    </div>
+  `).join("");
+}
+
+function toggleHelpFaq(index){
+
+  activeFaqIndex =
+    activeFaqIndex === index ? -1 : index;
+
+  filterHelpFAQs();
+}
+/* =========================================
+   PART 4 — VOBNEXA CHATBOT
+========================================= */
+
+function toggleChat(){
+
+  const chat = document.getElementById("vobAiWindow");
+
+  if(!chat) return;
+
+  chat.style.display =
+    chat.style.display === "block" ? "none" : "block";
+}
+
+function addChatMessage(message,type){
+
+  const body = document.getElementById("chatBody");
+
+  if(!body) return;
+
+  const div = document.createElement("div");
+
+  div.className =
+    "chat-msg " + (type === "user" ? "chat-user" : "chat-bot");
+
+  div.textContent = message;
+
+  body.appendChild(div);
+  body.scrollTop = body.scrollHeight;
+}
+
+function findChatAnswer(question){
+
+  const q = question.toLowerCase().trim();
+
+  if(!q) return "Please enter a question.";
+
+  const matches = helpFAQs.filter(item => {
+
+    const words = (item[0] + " " + item[1] + " " + item[2])
+      .toLowerCase();
+
+    return q.split(/\s+/).some(word =>
+      word.length > 2 && words.includes(word)
+    );
+  });
+
+  if(matches.length > 0){
+    return matches[0][2];
+  }
+
+  return "I could not find an exact answer. Please search the VOBNEXA Help Center or contact your administrator for assistance.";
+}
+
+function sendAiMessage(){
+
+  const input = document.getElementById("chatInput");
+
+  if(!input) return;
+
+  const question = input.value.trim();
+
+  if(!question) return;
+
+  addChatMessage(question,"user");
+
+  input.value = "";
+
+  const answer = findChatAnswer(question);
+
+  setTimeout(() => {
+    addChatMessage(answer,"bot");
+  },300);
+}
+
+/* CHATBOT QUICK SUGGESTIONS */
+
+function loadChatSuggestions(){
+
+  const box = document.getElementById("chatSuggestions");
+
+  if(!box) return;
+
+  const suggestions = [
+    "How does VOB verification work?",
+    "What is a claim denial?",
+    "What is a deductible?",
+    "How do I manage my team?"
+  ];
+
+  box.innerHTML = suggestions.map(question => `
+    <button
+      class="btn"
+      onclick="document.getElementById('chatInput').value=${JSON.stringify(question)};sendAiMessage()"
+    >
+      ${question}
+    </button>
+  `).join("");
+}
+/* =========================================
+   PART 4 — FINAL INITIALIZATION
+========================================= */
+
+function initializeVOBNEXA(){
+
+  try {
+
+    if(typeof renderHelpCenter === "function"){
+      renderHelpCenter();
+    }
+
+    if(typeof loadChatSuggestions === "function"){
+      loadChatSuggestions();
+    }
+
+    console.log("VOBNEXA initialized successfully.");
+
+  } catch(error) {
+
+    console.error("VOBNEXA initialization error:",error);
+
+  }
+}
+
+document.addEventListener("DOMContentLoaded",function(){
+
+  initializeVOBNEXA();
+
+  if(typeof restoreSession === "function"){
+    restoreSession();
+  }
+
 });
 
 /* =========================================
-   MODULE INITIALIZATION
+   END OF VOBNEXA APPLICATION
 ========================================= */
 
-document.querySelector('[data-page="patients"]').addEventListener("click", renderPatients);
-document.querySelector('[data-page="claims"]').addEventListener("click", renderClaims);
-document.querySelector('[data-page="denials"]').addEventListener("click", renderDenials);
-document.querySelector('[data-page="authorizations"]').addEventListener("click", renderAuthorizations);
-document.querySelector('[data-page="payers"]').addEventListener("click", renderPayers);
-document.querySelector('[data-page="vob"]').addEventListener("click", renderVob);
-document.querySelector('[data-page="marketplace"]').addEventListener("click", renderMarketplace);
-document.querySelector('[data-page="connections"]').addEventListener("click", renderConnections);
-
-restoreSession();
 </script>
-
 </body>
 </html>
