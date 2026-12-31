@@ -1050,7 +1050,7 @@ async function sendAiMessage() {
   byId("vobAiMessages").appendChild(loading);
 
   try {
-    const { data: { session } } = await supabase.auth.getSession();
+   const { data: { session } } = await db.auth.getSession();
 
     if (!session) {
       throw new Error("Please login again.");
