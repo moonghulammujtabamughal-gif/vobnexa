@@ -1,5488 +1,1172 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VOBNEXA | Healthcare Workspace</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root{
+:root {
   --navy:#102b50;
   --blue:#1769aa;
   --light:#f2f6fc;
   --white:#ffffff;
+  --text:#24364b;
   --border:#dce5ef;
-  --text:#1d2939;
-  --muted:#667085;
-  --green:#15803d;
-  --red:#dc2626;
-  --orange:#c2410c;
+  --green:#16865b;
+  --red:#d64545;
 }
-*{box-sizing:border-box}
-body{
+
+* {
+  box-sizing:border-box;
+}
+
+body {
   margin:0;
   font-family:Arial,sans-serif;
   background:var(--light);
   color:var(--text);
 }
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
-.screen{min-height:100vh}
-.auth-screen{
+
+button,input,select,textarea {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+}
+
+.hidden {
+  display:none !important;
+}
+
+#loginPage {
+  min-height:100vh;
   display:flex;
-  justify-content:center;
   align-items:center;
-  padding:25px;
+  justify-content:center;
+  padding:20px;
   background:linear-gradient(135deg,#102b50,#1769aa);
 }
-.auth-card{
-  width:100%;
-  max-width:480px;
+
+.login-card {
   background:white;
-  padding:30px;
+  width:100%;
+  max-width:420px;
+  padding:32px;
   border-radius:16px;
-  box-shadow:0 15px 45px #0002;
+  box-shadow:0 12px 40px rgba(0,0,0,.2);
 }
-.brand{
+
+.logo {
   color:var(--navy);
   font-size:27px;
-  font-weight:800;
-  letter-spacing:1px;
+  font-weight:bold;
+  text-align:center;
   margin-bottom:8px;
 }
-.auth-card h2{margin:10px 0;color:var(--navy)}
-.auth-card p{color:var(--muted);line-height:1.6}
-.field{margin:15px 0}
-.field label{
+
+.login-subtitle {
+  text-align:center;
+  color:#718096;
+  margin-bottom:25px;
+}
+
+.field {
+  margin-bottom:16px;
+}
+
+.field label {
   display:block;
-  font-weight:600;
   font-size:13px;
+  font-weight:bold;
   margin-bottom:7px;
 }
-.field input,.field select,.field textarea,
-.form-control{
+
+.field input,
+.field select,
+.field textarea {
   width:100%;
   padding:12px;
   border:1px solid var(--border);
   border-radius:8px;
-  background:white;
   outline:none;
 }
-.field input:focus,.field select:focus,
-.field textarea:focus,.form-control:focus{
+
+.field input:focus,
+.field select:focus {
   border-color:var(--blue);
-  box-shadow:0 0 0 3px #1769aa18;
 }
-.field textarea{min-height:90px;resize:vertical}
-.btn{
-  border:0;
-  border-radius:8px;
-  padding:11px 17px;
-  font-weight:600;
+
+.primary-btn {
   background:var(--blue);
   color:white;
+  border:0;
+  padding:12px 18px;
+  border-radius:8px;
+  font-weight:bold;
 }
-.btn:hover{filter:brightness(.94)}
-.btn-block{width:100%;margin-top:10px}
-.btn-light{background:#e8f1f9;color:var(--navy)}
-.btn-danger{background:var(--red)}
-.btn-success{background:var(--green)}
-.btn-muted{background:#64748b}
-.auth-links{
+
+.primary-btn:hover {
+  background:var(--navy);
+}
+
+.full-btn {
+  width:100%;
+}
+
+.auth-links {
   display:flex;
   justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
+  gap:10px;
   margin-top:18px;
+  flex-wrap:wrap;
 }
-.auth-links button{
-  background:none;
-  border:0;
-  color:var(--blue);
-  padding:5px 0;
-}
-.message{font-size:13px;margin-top:12px;line-height:1.5}
-.message.error{color:var(--red)}
-.message.success{color:var(--green)}
 
-.app-shell{display:flex;min-height:100vh}
-.sidebar{
-  width:245px;
-  flex-shrink:0;
+.auth-links button {
+  border:0;
+  background:none;
+  color:var(--blue);
+  font-size:13px;
+}
+
+#authMessage {
+  margin-top:15px;
+  font-size:13px;
+  line-height:1.5;
+}
+
+#appLayout {
+  min-height:100vh;
+  display:flex;
+}
+
+.sidebar {
+  width:250px;
   background:var(--navy);
   color:white;
   padding:22px 14px;
+  flex-shrink:0;
 }
-.sidebar-brand{
-  font-size:22px;
-  font-weight:800;
-  letter-spacing:1px;
-  padding:5px 10px 25px;
+
+.sidebar-logo {
+  font-size:23px;
+  font-weight:bold;
+  padding:10px;
+  margin-bottom:25px;
 }
-.sidebar small{
+
+.sidebar nav button {
   display:block;
-  color:#a9c4e1;
-  padding:12px 10px 7px;
-  font-size:10px;
-  text-transform:uppercase;
-  letter-spacing:1px;
-}
-.nav-btn{
   width:100%;
-  display:flex;
-  align-items:center;
-  gap:10px;
+  padding:12px;
+  margin-bottom:5px;
   text-align:left;
-  border:0;
-  border-radius:8px;
+  color:#e6eef8;
   background:transparent;
-  color:#e5eef8;
-  padding:11px 12px;
-  margin:3px 0;
-  font-size:13px;
+  border:0;
+  border-radius:7px;
 }
-.nav-btn:hover,.nav-btn.active{
-  background:#ffffff1c;
-  color:white;
+
+.sidebar nav button:hover,
+.sidebar nav button.active {
+  background:#214b77;
 }
-.sidebar-bottom{margin-top:22px}
-.main-area{flex:1;min-width:0}
-.topbar{
-  height:68px;
+
+.main-area {
+  flex:1;
+  min-width:0;
+}
+
+.topbar {
   background:white;
-  border-bottom:1px solid var(--border);
+  padding:17px 24px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  padding:0 25px;
-  gap:15px;
+  border-bottom:1px solid var(--border);
 }
-.topbar strong{color:var(--navy)}
-.top-user{font-size:13px;color:var(--muted)}
-.content{padding:26px;max-width:1500px;margin:auto}
-.page{display:none}
-.page.active{display:block}
-.page-title{
+
+.topbar strong {
   color:var(--navy);
-  font-size:25px;
+}
+
+.content {
+  padding:25px;
+}
+
+.page {
+  display:none;
+}
+
+.page.active {
+  display:block;
+}
+
+.page-title {
+  color:var(--navy);
   margin:0 0 8px;
 }
-.page-description{
-  color:var(--muted);
-  font-size:14px;
-  line-height:1.6;
-  margin:0 0 22px;
+
+.page-description {
+  color:#718096;
+  margin-bottom:22px;
 }
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:16px;
-}
-.stat-card,.panel,.action-card{
+
+.panel {
   background:white;
   border:1px solid var(--border);
   border-radius:12px;
-  padding:19px;
-  margin-bottom:17px;
+  padding:20px;
+  margin-bottom:20px;
 }
-.stat-card small{color:var(--muted)}
-.stat-card strong{
-  display:block;
-  color:var(--blue);
-  font-size:27px;
-  margin-top:10px;
-}
-.panel h3,.action-card h3{
-  color:var(--navy);
-  margin:0 0 13px;
-}
-.notice{
-  background:#fff8e8;
-  border:1px solid #f3dfad;
-  color:#855b13;
-  border-radius:8px;
-  padding:12px;
-  font-size:13px;
-  line-height:1.6;
-  margin:12px 0;
-}
-.table-wrap{width:100%;overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:620px}
-th,td{
-  padding:12px;
-  border-bottom:1px solid #e8edf4;
-  text-align:left;
-  font-size:13px;
-  vertical-align:middle;
-}
-th{background:#f5f8fc;color:#475569}
-.badge{
-  display:inline-block;
-  border-radius:20px;
-  padding:5px 9px;
-  background:#e8f1f9;
-  color:var(--blue);
-  font-size:11px;
-}
-.form-grid{
+
+.grid-cards {
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:14px;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:16px;
 }
-.form-actions{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  margin-top:15px;
+
+.stat-card {
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  border:1px solid var(--border);
 }
-.section-gap{margin-top:22px}
-@media(max-width:800px){
-  .sidebar{width:68px;padding:15px 7px}
-  .sidebar-brand{font-size:0;padding:5px}
-  .sidebar-brand:after{content:"V";font-size:22px}
-  .sidebar small{font-size:0;padding:10px 4px}
-  .nav-btn{justify-content:center;font-size:0;padding:13px 5px}
-  .nav-btn span{font-size:18px}
-  .content{padding:17px}
-  .topbar{padding:0 15px}
+
+.stat-card h3 {
+  margin:0 0 10px;
+  color:#718096;
+  font-size:14px;
 }
-@media(max-width:480px){
-  .auth-card{padding:22px}
-  .content{padding:13px}
-  .page-title{font-size:21px}
-  .top-user{font-size:11px}
+
+.stat-card strong {
+  font-size:27px;
+  color:var(--navy);
+}
+
+.table-wrap {
+  overflow-x:auto;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  background:white;
+}
+
+th,td {
+  padding:12px;
+  text-align:left;
+  border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+
+th {
+  background:#f4f7fb;
+  color:var(--navy);
+}
+
+.secondary-btn {
+  padding:9px 14px;
+  border:1px solid var(--border);
+  background:white;
+  border-radius:7px;
+}
+
+.danger-btn {
+  background:var(--red);
+  color:white;
+  border:0;
+  padding:9px 14px;
+  border-radius:7px;
+}
+
+@media(max-width:800px) {
+  #appLayout {
+    display:block;
+  }
+
+  .sidebar {
+    width:100%;
+    padding:12px;
+  }
+
+  .sidebar-logo {
+    margin-bottom:10px;
+  }
+
+  .sidebar nav {
+    display:flex;
+    overflow-x:auto;
+    gap:5px;
+  }
+
+  .sidebar nav button {
+    white-space:nowrap;
+    width:auto;
+  }
+
+  .content {
+    padding:15px;
+  }
+
+  .topbar {
+    padding:14px;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<!-- LOGIN -->
-<section id="loginScreen" class="screen auth-screen">
-  <div class="auth-card">
-    <div class="brand">VOBNEXA</div>
-    <p>Healthcare & Medical Billing Workspace</p>
-    <h2>Welcome Back</h2>
-    <p>Sign in to access your organization workspace.</p>
+<!-- LOGIN PAGE -->
+<section id="loginPage">
+  <div class="login-card">
 
-    <form id="loginForm">
+    <div class="logo">VOBNEXA</div>
+    <div class="login-subtitle">Healthcare Verification Workspace</div>
+
+    <div id="loginForm">
+
       <div class="field">
         <label>Email Address</label>
-        <input id="loginEmail" type="email" required autocomplete="email">
+        <input type="email" id="loginEmail" placeholder="Enter your email">
       </div>
+
       <div class="field">
         <label>Password</label>
-        <input id="loginPassword" type="password" required autocomplete="current-password">
+        <input type="password" id="loginPassword" placeholder="Enter password">
       </div>
-      <button class="btn btn-block" id="loginButton" type="submit">Sign In</button>
-      <div id="loginMessage" class="message"></div>
-    </form>
 
-    <div class="auth-links">
-      <button type="button" id="forgotPasswordButton">Forgot Password?</button>
-      <button type="button" id="showRegisterButton">Register Business</button>
+      <button class="primary-btn full-btn" id="signInBtn" type="button">
+        Sign In
+      </button>
+
+      <div class="auth-links">
+        <button id="registerBtn" type="button">Register Business</button>
+        <button id="forgotBtn" type="button">Forgot Password?</button>
+      </div>
+
     </div>
-  </div>
-</section>
 
-<!-- BUSINESS REGISTRATION -->
-<section id="registerScreen" class="screen auth-screen hidden">
-  <div class="auth-card">
-    <div class="brand">VOBNEXA</div>
-    <h2>Business Registration</h2>
-    <p>Submit your company application for administrator review.</p>
-
-    <form id="registerForm">
-      <div class="field">
-        <label>Account Type</label>
-        <select id="regAccountType" required>
-          <option value="">Select Account Type</option>
-          <option value="provider">Healthcare Provider</option>
-          <option value="billing_company">Medical Billing Company</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Company Name</label>
-        <input id="regCompanyName" required maxlength="150">
-      </div>
-      <div class="field">
-        <label>Contact Person</label>
-        <input id="regContactPerson" required maxlength="100">
-      </div>
-      <div class="field">
-        <label>Business Email</label>
-        <input id="regEmail" type="email" required>
-      </div>
-      <div class="field">
-        <label>Phone</label>
-        <input id="regPhone" type="tel">
-      </div>
-      <div class="field">
-        <label>Website</label>
-        <input id="regWebsite" type="url">
-      </div>
-      <div class="field">
-        <label>Services</label>
-        <textarea id="regServices"></textarea>
-      </div>
-      <div class="field">
-        <label>Specialties</label>
-        <textarea id="regSpecialties"></textarea>
-      </div>
-      <div class="field">
-        <label>Supported US States</label>
-        <input id="regStates" placeholder="e.g. Texas, Florida">
-      </div>
-      <div class="field">
-        <label>Additional Information</label>
-        <textarea id="regMessage"></textarea>
-      </div>
-      <button class="btn btn-block" id="registerButton" type="submit">Submit Application</button>
-      <div id="registerMessage" class="message"></div>
-    </form>
-
-    <div class="auth-links">
-      <button type="button" id="showLoginButton">Back to Login</button>
-    </div>
+    <div id="authMessage"></div>
   </div>
 </section>
 
 <!-- MAIN APPLICATION -->
-<section id="appScreen" class="screen hidden">
-  <div class="app-shell">
+<div id="appLayout" class="hidden">
 
-    <aside class="sidebar">
-      <div class="sidebar-brand">VOBNEXA</div>
+  <aside class="sidebar">
+    <div class="sidebar-logo">VOBNEXA</div>
 
-      <small>Workspace</small>
-      <button class="nav-btn active" data-page="overview"><span>▦</span> Overview</button>
-      <button class="nav-btn" data-page="verification"><span>✓</span> VOB Verification</button>
-      <button class="nav-btn" data-page="patients"><span>♙</span> Patients</button>
-      <button class="nav-btn" data-page="claims"><span>▤</span> Claims</button>
-      <button class="nav-btn" data-page="denials"><span>!</span> Denials</button>
-      <button class="nav-btn" data-page="authorizations"><span>▣</span> Authorizations</button>
-      <button class="nav-btn" data-page="payers"><span>⌕</span> Payer Directory</button>
+    <nav id="mainNavigation">
+      <button class="active" data-page="dashboard">Dashboard</button>
+      <button data-page="patients">Patients</button>
+      <button data-page="claims">Claims</button>
+      <button data-page="denials">Denials</button>
+      <button data-page="authorizations">Authorizations</button>
+      <button data-page="payers">Payer Directory</button>
+      <button data-page="vob">VOB Verification</button>
+      <button data-page="marketplace">Business Marketplace</button>
+      <button data-page="connections">Connections</button>
+      <button data-page="team">Team Management</button>
+    </nav>
+  </aside>
 
-      <small>Business Network</small>
-      <button class="nav-btn" data-page="marketplace"><span>◇</span> Marketplace</button>
-      <button class="nav-btn" data-page="connections"><span>⇄</span> Connections</button>
+  <main class="main-area">
 
-      <small>Administration</small>
-      <button class="nav-btn" data-page="team"><span>♧</span> Team Management</button>
-      <button class="nav-btn" data-page="reports"><span>▥</span> Reports</button>
-      <button class="nav-btn" data-page="settings"><span>⚙</span> Settings</button>
-      <button class="nav-btn hidden" id="adminNavButton" data-page="admin"><span>★</span> Super Admin</button>
+    <header class="topbar">
+      <strong id="welcomeUser">Healthcare Workspace</strong>
+      <button id="logoutBtn" class="secondary-btn" type="button">
+        Sign Out
+      </button>
+    </header>
 
-      <div class="sidebar-bottom">
-        <button class="nav-btn" id="logoutButton"><span>↪</span> Sign Out</button>
-      </div>
-    </aside>
+    <div class="content">
 
-    <main class="main-area">
-      <header class="topbar">
-        <strong id="topbarTitle">Overview</strong>
-        <div class="top-user">
-          <span id="topUserName">User</span>
-          · <span id="topUserRole">Account</span>
-        </div>
-      </header>
+      <section id="page-dashboard" class="page active">
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-description">Welcome to your VOBNEXA workspace.</p>
+        <div id="dashboardWorkspace"></div>
+      </section>
 
-      <div class="content">
+      <section id="page-patients" class="page">
+        <h1 class="page-title">Patients</h1>
+        <div id="patientsWorkspace"></div>
+      </section>
 
-        <!-- OVERVIEW -->
-        <div id="page-overview" class="page active">
-          <h1 class="page-title">Dashboard Overview</h1>
-          <p class="page-description">Your VOBNEXA workspace at a glance.</p>
-          <div class="grid">
-            <div class="stat-card"><small>Applications</small><strong id="statApplications">—</strong></div>
-            <div class="stat-card"><small>Business Connections</small><strong id="statConnections">—</strong></div>
-            <div class="stat-card"><small>VOB Verifications</small><strong id="statVob">—</strong></div>
-            <div class="stat-card"><small>Account Type</small><strong id="statRole" style="font-size:17px">—</strong></div>
-          </div>
-          <div class="panel">
-            <h3>Welcome to VOBNEXA</h3>
-            <p class="page-description">Manage insurance benefit verification, patient information, claims workflows and business connections from one workspace.</p>
-          </div>
-        </div>
+      <section id="page-claims" class="page">
+        <h1 class="page-title">Claims Management</h1>
+        <div id="claimsWorkspace"></div>
+      </section>
 
-        <!-- VOB -->
-        <div id="page-verification" class="page">
-          <h1 class="page-title">VOB Verification</h1>
-          <p class="page-description">Record and review insurance eligibility and benefits information.</p>
-          <div id="vobWorkspace"></div>
-        </div>
+      <section id="page-denials" class="page">
+        <h1 class="page-title">Denial Management</h1>
+        <div id="denialsWorkspace"></div>
+      </section>
 
-        <!-- PATIENTS -->
-        <div id="page-patients" class="page">
-          <h1 class="page-title">Patients</h1>
-          <p class="page-description">Manage patient records for your organization.</p>
-          <div id="patientsWorkspace"></div>
-        </div>
+      <section id="page-authorizations" class="page">
+        <h1 class="page-title">Authorization Management</h1>
+        <div id="authorizationWorkspace"></div>
+      </section>
 
-        <!-- CLAIMS -->
-        <div id="page-claims" class="page">
-          <h1 class="page-title">Claims</h1>
-          <p class="page-description">Track claim information and payment status.</p>
-          <div id="claimsWorkspace"></div>
-        </div>
+      <section id="page-payers" class="page">
+        <h1 class="page-title">Payer Directory</h1>
+        <div id="payerWorkspace"></div>
+      </section>
 
-        <!-- DENIALS -->
-        <div id="page-denials" class="page">
-          <h1 class="page-title">Denials</h1>
-          <p class="page-description">Track denied claims and follow-up information.</p>
-          <div id="denialsWorkspace"></div>
-        </div>
+      <section id="page-vob" class="page">
+        <h1 class="page-title">VOB Verification</h1>
+        <div id="vobWorkspace"></div>
+      </section>
 
-        <!-- AUTHORIZATIONS -->
-        <div id="page-authorizations" class="page">
-          <h1 class="page-title">Authorizations</h1>
-          <p class="page-description">Manage prior authorization records.</p>
-          <div id="authorizationWorkspace"></div>
-        </div>
+      <section id="page-marketplace" class="page">
+        <h1 class="page-title">Business Marketplace</h1>
+        <div id="marketplaceWorkspace"></div>
+      </section>
 
-        <!-- PAYERS -->
-        <div id="page-payers" class="page">
-          <h1 class="page-title">Payer Directory</h1>
-          <p class="page-description">Manage insurance payer information.</p>
-          <div id="payerWorkspace"></div>
-        </div>
+      <section id="page-connections" class="page">
+        <h1 class="page-title">Connections Management</h1>
+        <div id="connectionsWorkspace"></div>
+      </section>
 
-        <!-- MARKETPLACE -->
-        <div id="page-marketplace" class="page">
-          <h1 class="page-title">Business Marketplace</h1>
-          <p class="page-description">Discover healthcare providers, billing companies and business opportunities.</p>
-          <div id="marketplaceWorkspace"></div>
-        </div>
+      <section id="page-team" class="page">
+        <h1 class="page-title">Team Management</h1>
+        <div id="teamWorkspace"></div>
+      </section>
 
-        <!-- CONNECTIONS -->
-        <div id="page-connections" class="page">
-          <h1 class="page-title">Business Connections</h1>
-          <p class="page-description">Manage organization connection requests.</p>
-          <div id="connectionsWorkspace"></div>
-        </div>
+    </div>
+  </main>
+</div>
 
-        <!-- TEAM -->
-        <div id="page-team" class="page">
-          <h1 class="page-title">Team Management</h1>
-          <p class="page-description">Manage employees, roles, organization access and account status.</p>
-          <div id="teamWorkspace"></div>
-        </div>
+<!-- VOBNEXA SCRIPTS WILL BE ADDED IN NEXT PARTS -->
 
-        <!-- REPORTS -->
-        <div id="page-reports" class="page">
-          <h1 class="page-title">Reports & Analytics</h1>
-          <p class="page-description">Review workspace activity and operational reports.</p>
-          <div id="reportsWorkspace"></div>
-        </div>
+</body>
+</html>
 
-        <!-- SETTINGS -->
-        <div id="page-settings" class="page">
-          <h1 class="page-title">Settings</h1>
-          <p class="page-description">Manage your account information and security.</p>
-          <div id="settingsWorkspace"></div>
-        </div>
-
-        <!-- SUPER ADMIN -->
-        <div id="page-admin" class="page">
-          <h1 class="page-title">Super Admin</h1>
-          <p class="page-description">Manage marketplace applications and account approvals.</p>
-          <div id="adminWorkspace"></div>
-        </div>
-
-      </div>
-    </main>
-  </div>
-</section>
+<script>
 /* =========================================
-   VOBNEXA — PART 2
-   SUPABASE, AUTHENTICATION & NAVIGATION
+   VOBNEXA PART 2 — SUPABASE & AUTHENTICATION
 ========================================= */
 
-const SUPABASE_URL =
-  "https://drhcaexncpnkcrrnrany.supabase.co";
+// EXISTING SUPABASE PROJECT
+const SUPABASE_URL = "https://drhcaexncpnkcrrnrany.supabase.co";
 
-const SUPABASE_KEY =
-  "sb_publishable_kMQ6A1JYHdrmEZXGLv_KcA_9vn6XDsZ";
+// Apni existing publishable / anon public key yahan paste karo.
+// Service Role Key kabhi yahan paste mat karna.
+const SUPABASE_ANON_KEY = "PASTE_YOUR_EXISTING_PUBLIC_KEY_HERE";
+
+if (!window.supabase) {
+  throw new Error("Supabase library failed to load.");
+}
+
+if (
+  !SUPABASE_ANON_KEY ||
+  SUPABASE_ANON_KEY === "PASTE_YOUR_EXISTING_PUBLIC_KEY_HERE"
+) {
+  throw new Error("Supabase public key is missing.");
+}
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_ANON_KEY
 );
 
 let currentUser = null;
 let currentProfile = null;
-let vobCurrentReport = null;
 
-/* HELPERS */
-
-function showMessage(id, message, type = "") {
-  const element = document.getElementById(id);
-  if (!element) return;
-
-  element.textContent = message;
-  element.className = "message " + type;
+// AUTH MESSAGE
+function showAuthMessage(message, isError = true) {
+  const box = document.getElementById("authMessage");
+  box.textContent = message;
+  box.style.color = isError ? "#d64545" : "#16865b";
 }
 
-function showScreen(id) {
-  document.querySelectorAll(".screen").forEach(screen => {
-    screen.classList.add("hidden");
-  });
+// SIGN IN
+document.getElementById("signInBtn").addEventListener("click", async () => {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
 
-  const target = document.getElementById(id);
-  if (target) target.classList.remove("hidden");
-}
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[character]);
-}
-
-function splitValues(value) {
-  return String(value || "")
-    .split(",")
-    .map(item => item.trim())
-    .filter(Boolean);
-}
-
-/* NAVIGATION */
-
-function showPage(page) {
-  if (page === "admin" && currentProfile?.role !== "super_admin") {
+  if (!email || !password) {
+    showAuthMessage("Please enter email and password.");
     return;
   }
 
-  document.querySelectorAll(".page").forEach(element => {
-    element.classList.remove("active");
-  });
-
-  document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.page === page
-    );
-  });
-
-  const target = document.getElementById("page-" + page);
-
-  if (!target) return;
-
-  target.classList.add("active");
-
-  const activeButton = document.querySelector(
-    '.nav-btn[data-page="' + page + '"]'
-  );
-
-  document.getElementById("topbarTitle").textContent =
-    activeButton
-      ? activeButton.textContent.trim()
-      : "VOBNEXA";
+  const button = document.getElementById("signInBtn");
+  button.disabled = true;
+  button.textContent = "Signing in...";
 
   try {
-    localStorage.setItem("vobnexaLastPage", page);
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    await loadVobnexaSession(data.user);
+
   } catch (error) {
-    console.warn("Page preference unavailable.");
+    showAuthMessage(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Sign In";
   }
-
-  if (page === "admin") {
-    loadAdminApplications();
-  }
-
-  if (page === "team") {
-    if (typeof loadVobnexaTeam === "function") {
-      loadVobnexaTeam();
-    }
-  }
-
-  if (page === "verification") {
-    if (typeof loadVOBHistory === "function") {
-      loadVOBHistory();
-    }
-  }
-}
-
-document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
-  button.addEventListener("click", () => {
-    showPage(button.dataset.page);
-  });
 });
 
-document.querySelectorAll("[data-goto]").forEach(button => {
-  button.addEventListener("click", () => {
-    showPage(button.dataset.goto);
-  });
-});
+// REGISTER BUSINESS
+document.getElementById("registerBtn").addEventListener("click", async () => {
+  const email = document.getElementById("loginEmail").value.trim();
 
-/* AUTH SCREEN NAVIGATION */
-
-document.getElementById("showRegisterButton").onclick = () => {
-  showScreen("registerScreen");
-};
-
-document.getElementById("showLoginButton").onclick = () => {
-  showScreen("loginScreen");
-};
-
-/* LOGIN */
-
-document.getElementById("loginForm").addEventListener(
-  "submit",
-  async function(event) {
-    event.preventDefault();
-
-    const email = document.getElementById("loginEmail").value
-      .trim()
-      .toLowerCase();
-
-    const password = document.getElementById("loginPassword").value;
-
-    const button = document.getElementById("loginButton");
-
-    button.disabled = true;
-    button.textContent = "Signing In...";
-
-    showMessage("loginMessage", "Checking account...", "");
-
-    try {
-      const { data, error } = await db.auth.signInWithPassword({
-        email,
-        password
-      });
-
-      if (error) throw error;
-
-      if (!data.user) {
-        throw new Error("User account was not returned.");
-      }
-
-      await loadUserProfile(data.user);
-
-    } catch (error) {
-      showMessage(
-        "loginMessage",
-        error.message || "Login failed.",
-        "error"
-      );
-    } finally {
-      button.disabled = false;
-      button.textContent = "Sign In";
-    }
-  }
-);
-
-/* FORGOT PASSWORD */
-
-document.getElementById("forgotPasswordButton").onclick =
-  async function() {
-
-    const email = document.getElementById("loginEmail")
-      .value.trim().toLowerCase();
-
-    if (!email) {
-      showMessage(
-        "loginMessage",
-        "Please enter your email address first.",
-        "error"
-      );
-      return;
-    }
-
-    const { error } = await db.auth.resetPasswordForEmail(email);
-
-    showMessage(
-      "loginMessage",
-      error
-        ? error.message
-        : "Password reset email requested. Check your inbox.",
-      error ? "error" : "success"
-    );
-  };
-
-/* BUSINESS REGISTRATION */
-
-document.getElementById("registerForm").addEventListener(
-  "submit",
-  async function(event) {
-
-    event.preventDefault();
-
-    const button = document.getElementById("registerButton");
-
-    const accountType =
-      document.getElementById("regAccountType").value;
-
-    const companyName =
-      document.getElementById("regCompanyName").value.trim();
-
-    const contactPerson =
-      document.getElementById("regContactPerson").value.trim();
-
-    const businessEmail =
-      document.getElementById("regEmail").value.trim().toLowerCase();
-
-    if (!accountType || !companyName ||
-        !contactPerson || !businessEmail) {
-
-      showMessage(
-        "registerMessage",
-        "Please complete all required fields.",
-        "error"
-      );
-      return;
-    }
-
-    button.disabled = true;
-    button.textContent = "Submitting...";
-
-    try {
-
-      const application = {
-        account_type: accountType,
-        company_name: companyName,
-        contact_person: contactPerson,
-        business_email: businessEmail,
-
-        phone: document.getElementById("regPhone").value.trim(),
-        website: document.getElementById("regWebsite").value.trim(),
-
-        services: splitValues(
-          document.getElementById("regServices").value
-        ),
-
-        specialties: splitValues(
-          document.getElementById("regSpecialties").value
-        ),
-
-        supported_states: splitValues(
-          document.getElementById("regStates").value
-        ),
-
-        message: document.getElementById("regMessage").value.trim(),
-
-        status: "pending"
-      };
-
-      const { error } = await db
-        .from("marketplace_applications")
-        .insert(application);
-
-      if (error) throw error;
-
-      showMessage(
-        "registerMessage",
-        "Application submitted successfully. Await administrator review.",
-        "success"
-      );
-
-      document.getElementById("registerForm").reset();
-
-    } catch (error) {
-      showMessage(
-        "registerMessage",
-        error.message || "Application submission failed.",
-        "error"
-      );
-    } finally {
-      button.disabled = false;
-      button.textContent = "Submit Application";
-    }
-  }
-);
-
-/* USER PROFILE */
-
-async function loadUserProfile(user) {
-
-  if (!user) {
-    currentUser = null;
-    currentProfile = null;
-    showScreen("loginScreen");
+  if (!email) {
+    showAuthMessage("Enter your business email first.");
     return;
   }
+
+  const password = prompt("Create a password (minimum 8 characters):");
+  if (!password) return;
+
+  if (password.length < 8) {
+    showAuthMessage("Password must be at least 8 characters.");
+    return;
+  }
+
+  const fullName = prompt("Enter your full name:");
+  if (!fullName || !fullName.trim()) return;
+
+  const button = document.getElementById("registerBtn");
+  button.disabled = true;
+
+  try {
+    const { data, error } = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName.trim()
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    showAuthMessage(
+      "Registration submitted. Check your email for confirmation. Account access may require administrator approval.",
+      false
+    );
+
+  } catch (error) {
+    showAuthMessage(error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// FORGOT PASSWORD
+document.getElementById("forgotBtn").addEventListener("click", async () => {
+  const email = document.getElementById("loginEmail").value.trim();
+
+  if (!email) {
+    showAuthMessage("Enter your registered email first.");
+    return;
+  }
+
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + window.location.pathname
+    });
+
+    if (error) throw error;
+
+    showAuthMessage(
+      "Password recovery email sent. Please check your inbox.",
+      false
+    );
+
+  } catch (error) {
+    showAuthMessage(error.message);
+  }
+});
+
+// LOAD USER PROFILE
+async function loadVobnexaSession(user) {
+  currentUser = user;
 
   const { data: profile, error } = await db
     .from("profiles")
-    .select("id,email,full_name,role,organization_id")
+    .select("*")
     .eq("id", user.id)
-    .single();
+    .maybeSingle();
 
-  if (error || !profile) {
-
-    console.error("Profile loading error:", error);
-
-    currentUser = null;
-    currentProfile = null;
-
-    await db.auth.signOut();
-
-    showScreen("loginScreen");
-
-    showMessage(
-      "loginMessage",
-      error?.message || "Account profile could not be loaded.",
-      "error"
-    );
-
+  if (error) {
+    showAuthMessage("Unable to load profile: " + error.message);
     return;
   }
 
-  currentUser = user;
+  if (!profile) {
+    showAuthMessage(
+      "Your login exists, but your VOBNEXA profile is not ready. Contact administrator."
+    );
+    return;
+  }
+
   currentProfile = profile;
 
-  document.getElementById("topUserName").textContent =
-    profile.full_name || user.email || "User";
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("appLayout").classList.remove("hidden");
 
-  document.getElementById("topUserRole").textContent =
-    profile.role || "Account";
+  document.getElementById("welcomeUser").textContent =
+    "Welcome, " + (profile.full_name || user.email);
 
-  document.getElementById("statRole").textContent =
-    profile.role || "—";
+  showAuthMessage("", false);
+}
 
-  const isSuperAdmin = profile.role === "super_admin";
+// SIGN OUT
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  const { error } = await db.auth.signOut();
 
-  document.getElementById("adminNavButton")
-    .classList.toggle("hidden", !isSuperAdmin);
-
-  showScreen("appScreen");
-
-  /* LOAD EXISTING MODULES */
-
-  const moduleLoaders = [
-    "loadPatients",
-    "loadClaims",
-    "loadDenials",
-    "loadAuthorizations",
-    "loadPayers",
-    "loadMarketplace",
-    "loadBusinessConnections"
-  ];
-
-  moduleLoaders.forEach(name => {
-    if (typeof window[name] === "function") {
-      Promise.resolve(window[name]()).catch(error => {
-        console.error(name + " error:", error);
-      });
-    }
-  });
-
-  let lastPage = "overview";
-
-  try {
-    lastPage = localStorage.getItem("vobnexaLastPage") || "overview";
-  } catch (error) {}
-
-  const validPages = [
-    "overview",
-    "verification",
-    "patients",
-    "claims",
-    "denials",
-    "authorizations",
-    "payers",
-    "marketplace",
-    "connections",
-    "team",
-    "reports",
-    "settings",
-    "admin"
-  ];
-
-  if (!validPages.includes(lastPage)) {
-    lastPage = "overview";
+  if (error) {
+    alert(error.message);
+    return;
   }
 
-  if (lastPage === "admin" && !isSuperAdmin) {
-    lastPage = "overview";
+  currentUser = null;
+  currentProfile = null;
+
+  document.getElementById("appLayout").classList.add("hidden");
+  document.getElementById("loginPage").classList.remove("hidden");
+});
+
+// RESTORE EXISTING SESSION
+async function restoreVobnexaSession() {
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    showAuthMessage(error.message);
+    return;
   }
 
-  showPage(lastPage);
-
-  if (typeof loadVobnexaTeam === "function") {
-    loadVobnexaTeam();
+  if (data.session?.user) {
+    await loadVobnexaSession(data.session.user);
   }
 }
 
-/* AUTH STATE CHANGES */
+restoreVobnexaSession();
 
-db.auth.onAuthStateChange((event, session) => {
+console.log("VOBNEXA Part 2 authentication initialized.");
+</script>
 
-  if (event === "SIGNED_OUT") {
-    currentUser = null;
-    currentProfile = null;
-    showScreen("loginScreen");
-    return;
-  }
+<script>
+/* =========================================
+   VOBNEXA PART 3 — NAVIGATION & DASHBOARD
+========================================= */
 
-  if (
-    session?.user &&
-    (event === "SIGNED_IN" || event === "INITIAL_SESSION")
-  ) {
-    setTimeout(() => {
-      if (!currentProfile ||
-          currentProfile.id !== session.user.id) {
-        loadUserProfile(session.user);
-      }
-    }, 0);
-  }
+// PAGE NAVIGATION
+document.querySelectorAll("#mainNavigation button").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    const pageName = button.dataset.page;
+
+    document.querySelectorAll(".page").forEach(page => {
+      page.classList.remove("active");
+    });
+
+    document.querySelectorAll("#mainNavigation button").forEach(nav => {
+      nav.classList.remove("active");
+    });
+
+    const selectedPage = document.getElementById("page-" + pageName);
+
+    if (selectedPage) {
+      selectedPage.classList.add("active");
+      button.classList.add("active");
+    }
+
+  });
+
 });
 
-/* LOGOUT */
+// DASHBOARD
+async function loadVobnexaDashboard() {
 
-document.getElementById("logoutButton").onclick =
-  async function() {
+  const workspace = document.getElementById("dashboardWorkspace");
 
-    const { error } = await db.auth.signOut();
-
-    if (error) {
-      alert("Sign out failed: " + error.message);
-    }
-  };
-
-/* SUPER ADMIN — APPLICATION MANAGEMENT */
-
-async function loadAdminApplications() {
-
-  const workspace = document.getElementById("adminWorkspace");
-
-  if (!workspace) return;
-
-  if (currentProfile?.role !== "super_admin") {
-    workspace.innerHTML =
-      '<div class="notice">Super Admin access required.</div>';
+  if (!currentUser || !currentProfile) {
+    workspace.innerHTML = "<div class='panel'>Please sign in to continue.</div>";
     return;
   }
+
+  const role = currentProfile.role || "staff";
+  const company = currentProfile.organization_id || "Not assigned";
+
+  workspace.innerHTML = `
+    <div class="grid-cards">
+
+      <div class="stat-card">
+        <h3>Account Name</h3>
+        <strong style="font-size:18px">
+          ${escapeDashboardText(currentProfile.full_name || "User")}
+        </strong>
+      </div>
+
+      <div class="stat-card">
+        <h3>Account Role</h3>
+        <strong style="font-size:18px">
+          ${escapeDashboardText(role)}
+        </strong>
+      </div>
+
+      <div class="stat-card">
+        <h3>Organization</h3>
+        <strong style="font-size:15px">
+          ${escapeDashboardText(company)}
+        </strong>
+      </div>
+
+      <div class="stat-card">
+        <h3>Account Status</h3>
+        <strong style="font-size:18px;color:#16865b">
+          Active
+        </strong>
+      </div>
+
+    </div>
+
+    <div class="panel" style="margin-top:20px">
+      <h2>Welcome to VOBNEXA</h2>
+      <p>
+        Your healthcare verification and business management workspace
+        is ready.
+      </p>
+      <p>
+        Use the navigation menu to access your workspace modules.
+      </p>
+    </div>
+  `;
+}
+
+// SAFE TEXT DISPLAY
+function escapeDashboardText(value) {
+
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+
+}
+
+// CONNECT DASHBOARD TO LOGIN
+const originalLoadVobnexaSession = loadVobnexaSession;
+
+loadVobnexaSession = async function(user) {
+
+  await originalLoadVobnexaSession(user);
+
+  if (currentProfile) {
+    await loadVobnexaDashboard();
+  }
+
+};
+
+console.log("VOBNEXA Part 3 dashboard initialized.");
+</script>
+
+<script>
+/* =========================================
+   VOBNEXA PART 4 — PATIENT MANAGEMENT
+========================================= */
+
+let vobPatients = [];
+
+function renderVobnexaPatients() {
+
+  const workspace = document.getElementById("patientsWorkspace");
 
   workspace.innerHTML = `
     <div class="panel">
-      <h3>Marketplace Applications</h3>
-      <p class="page-description">
-        Review provider and billing company applications.
-      </p>
-      <div id="adminApplicationMessage" class="message"></div>
+      <h3>Add New Patient</h3>
+
+      <div class="field">
+        <label>Patient Full Name</label>
+        <input id="patientName" placeholder="Full name">
+      </div>
+
+      <div class="field">
+        <label>Date of Birth</label>
+        <input id="patientDOB" type="date">
+      </div>
+
+      <div class="field">
+        <label>Insurance Member ID</label>
+        <input id="patientMemberID" placeholder="Member ID">
+      </div>
+
+      <div class="field">
+        <label>Insurance Payer</label>
+        <input id="patientPayer" placeholder="Insurance company">
+      </div>
+
+      <div class="field">
+        <label>Phone</label>
+        <input id="patientPhone" placeholder="Phone number">
+      </div>
+
+      <button class="primary-btn" onclick="saveVobnexaPatient()">
+        Save Patient
+      </button>
+    </div>
+
+    <div class="panel">
+      <h3>Patient Records</h3>
+      <input id="patientSearch"
+        placeholder="Search patients..."
+        oninput="filterVobnexaPatients()"
+        style="width:100%;padding:11px;margin-bottom:15px;border:1px solid #dce5ef;border-radius:7px">
+
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Company</th>
-              <th>Contact</th>
-              <th>Email</th>
-              <th>Type</th>
-              <th>Status</th>
-              <th>Actions</th>
+              <th>Name</th>
+              <th>DOB</th>
+              <th>Member ID</th>
+              <th>Payer</th>
+              <th>Phone</th>
+              <th>Action</th>
             </tr>
           </thead>
-          <tbody id="adminApplicationRows">
-            <tr><td colspan="6">Loading applications...</td></tr>
+          <tbody id="patientsTableBody">
+            <tr><td colspan="6">Loading patients...</td></tr>
           </tbody>
         </table>
       </div>
     </div>
   `;
 
-  const { data, error } = await db
-    .from("marketplace_applications")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  const rows = document.getElementById("adminApplicationRows");
-
-  if (error) {
-    rows.innerHTML =
-      `<tr><td colspan="6">${escapeHTML(error.message)}</td></tr>`;
-    return;
-  }
-
-  if (!data || !data.length) {
-    rows.innerHTML =
-      '<tr><td colspan="6">No applications found.</td></tr>';
-    return;
-  }
-
-  rows.innerHTML = data.map(application => {
-
-    const id = escapeHTML(application.id);
-    const status = escapeHTML(application.status || "pending");
-
-    return `
-      <tr>
-        <td>${escapeHTML(application.company_name)}</td>
-        <td>${escapeHTML(application.contact_person)}</td>
-        <td>${escapeHTML(application.business_email)}</td>
-        <td>${escapeHTML(application.account_type)}</td>
-        <td><span class="badge">${status}</span></td>
-        <td>
-          <button class="btn btn-success"
-            data-admin-action="approve"
-            data-id="${id}">Approve</button>
-
-          <button class="btn btn-danger"
-            data-admin-action="reject"
-            data-id="${id}">Reject</button>
-
-          <button class="btn"
-            data-admin-action="activate"
-            data-id="${id}">Activate</button>
-        </td>
-      </tr>
-    `;
-  }).join("");
-
-  rows.querySelectorAll("[data-admin-action]").forEach(button => {
-    button.addEventListener("click", async () => {
-
-      const action = button.dataset.adminAction;
-      const id = button.dataset.id;
-
-      if (action === "approve") {
-        await approveApplication(id);
-      }
-
-      if (action === "reject") {
-        await rejectApplication(id);
-      }
-
-      if (action === "activate") {
-        await activateApplication(id);
-      }
-
-    });
-  });
+  loadVobnexaPatients();
 }
 
-/* APPROVE APPLICATION */
+async function loadVobnexaPatients() {
 
-async function approveApplication(id) {
+  const body = document.getElementById("patientsTableBody");
 
-  if (currentProfile?.role !== "super_admin") return;
+  if (!currentUser || !currentProfile) return;
 
-  const { error } = await db
-    .from("marketplace_applications")
-    .update({
-      status: "approved",
-      reviewed_at: new Date().toISOString()
-    })
-    .eq("id", id);
+  let query = db.from("patients").select("*");
 
-  if (error) {
-    alert("Approval failed: " + error.message);
-    return;
+  if (currentProfile.role !== "super_admin") {
+    query = query.eq("organization_id", currentProfile.organization_id);
   }
 
-  await loadAdminApplications();
-}
-
-/* REJECT APPLICATION */
-
-async function rejectApplication(id) {
-
-  if (currentProfile?.role !== "super_admin") return;
-
-  const { error } = await db
-    .from("marketplace_applications")
-    .update({
-      status: "rejected",
-      reviewed_at: new Date().toISOString()
-    })
-    .eq("id", id);
-
-  if (error) {
-    alert("Rejection failed: " + error.message);
-    return;
-  }
-
-  await loadAdminApplications();
-}
-
-/* ACTIVATE APPLICATION */
-
-async function activateApplication(id) {
-
-  if (currentProfile?.role !== "super_admin") return;
-
-  if (!confirm("Activate this business application?")) return;
-
-  const message = document.getElementById(
-    "adminApplicationMessage"
-  );
-
-  if (message) message.textContent = "Creating account invitation...";
-
-  try {
-
-    const { data, error } = await db.functions.invoke(
-      "create-customer",
-      {
-        body: {
-          application_id: id
-        }
-      }
-    );
-
-    if (error) {
-
-      let details = error.message;
-
-      try {
-        if (error.context?.json) {
-          const body = await error.context.json();
-          details = body.message || body.error || details;
-        }
-      } catch (e) {}
-
-      throw new Error(details);
-    }
-
-    if (!data?.success) {
-      throw new Error(
-        data?.error || "Account activation failed."
-      );
-    }
-
-    if (message) {
-      message.textContent =
-        "Invitation created successfully for " + (data.email || "the customer") + ".";
-      message.className = "message success";
-    }
-
-    await loadAdminApplications();
-
-  } catch (error) {
-
-    if (message) {
-      message.textContent = "Activation Error: " + error.message;
-      message.className = "message error";
-    }
-  }
-}
-
-/* STARTUP SESSION CHECK */
-
-(async function startVobnexa() {
-
-  showScreen("loginScreen");
-
-  const { data, error } = await db.auth.getSession();
-
-  if (error) {
-    console.error("Session error:", error);
-    return;
-  }
-
-  if (data.session?.user) {
-    await loadUserProfile(data.session.user);
-  }
-
-})();
-      /* =========================================
-   VOBNEXA — PART 3
-   VOB VERIFICATION SYSTEM
-========================================= */
-
-(function () {
-
-  const workspace = document.getElementById("vobWorkspace");
-  if (!workspace) return;
-
-  workspace.innerHTML = `
-    <div class="panel">
-      <h3>New Insurance Verification</h3>
-
-      <div class="notice">
-        Manual entry only. This form does not connect to
-        insurance payer systems and does not independently
-        verify coverage.
-      </div>
-
-      <form id="vobForm">
-
-        <div class="form-grid">
-
-          <div class="field">
-            <label>Reference ID</label>
-            <input id="vobReference" required maxlength="100">
-          </div>
-
-          <div class="field">
-            <label>Patient Name</label>
-            <input id="vobPatientName" required maxlength="150">
-          </div>
-
-          <div class="field">
-            <label>Date of Birth</label>
-            <input id="vobPatientDob" type="date">
-          </div>
-
-          <div class="field">
-            <label>Member ID</label>
-            <input id="vobMemberId" required maxlength="100">
-          </div>
-
-          <div class="field">
-            <label>Insurance Payer</label>
-            <input id="vobPayer" required maxlength="150">
-          </div>
-
-          <div class="field">
-            <label>Coverage Status</label>
-            <select id="vobStatus">
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-              <option value="Pending">Pending</option>
-              <option value="Unknown">Unknown</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>Effective Date</label>
-            <input id="vobEffectiveDate" type="date">
-          </div>
-
-          <div class="field">
-            <label>Termination Date</label>
-            <input id="vobTerminationDate" type="date">
-          </div>
-
-          <div class="field">
-            <label>Provider In-Network?</label>
-            <select id="vobNetwork">
-              <option value="Yes">Yes</option>
-              <option value="No">No</option>
-              <option value="Unknown">Unknown</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>Copay ($)</label>
-            <input id="vobCopay" type="number" min="0" step="0.01">
-          </div>
-
-          <div class="field">
-            <label>Deductible ($)</label>
-            <input id="vobDeductible" type="number" min="0" step="0.01">
-          </div>
-
-          <div class="field">
-            <label>Deductible Met ($)</label>
-            <input id="vobDeductibleMet" type="number" min="0" step="0.01">
-          </div>
-
-          <div class="field">
-            <label>Deductible Remaining ($)</label>
-            <input id="vobDeductibleRemaining" type="number" min="0" step="0.01">
-          </div>
-
-          <div class="field">
-            <label>Prior Authorization Required?</label>
-            <select id="vobAuthorization">
-              <option value="Unknown">Unknown</option>
-              <option value="Yes">Yes</option>
-              <option value="No">No</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>Visit Limit</label>
-            <input id="vobVisitLimit" maxlength="100"
-              placeholder="e.g. 30 visits per year">
-          </div>
-
-        </div>
-
-        <div class="form-actions">
-          <button class="btn" type="submit">
-            Preview Verification
-          </button>
-          <button class="btn btn-light" type="reset">
-            Clear Form
-          </button>
-        </div>
-
-      </form>
-    </div>
-
-    <div id="vobPreview"></div>
-    <div id="vobHistory" class="panel section-gap">
-      Loading verification history...
-    </div>
-  `;
-
-  const form = document.getElementById("vobForm");
-
-  function getValue(id) {
-    return document.getElementById(id).value.trim();
-  }
-
-  function getNumber(id) {
-    const value = getValue(id);
-    return value === "" ? null : Number(value);
-  }
-
-  function collectVOBReport() {
-    return {
-      reference: getValue("vobReference"),
-      patient_name: getValue("vobPatientName"),
-      patient_dob: getValue("vobPatientDob"),
-      member_id: getValue("vobMemberId"),
-      payer: getValue("vobPayer"),
-      status: getValue("vobStatus"),
-      effective_date: getValue("vobEffectiveDate"),
-      termination_date: getValue("vobTerminationDate"),
-      network: getValue("vobNetwork"),
-      copay: getNumber("vobCopay"),
-      deductible: getNumber("vobDeductible"),
-      deductible_met: getNumber("vobDeductibleMet"),
-      deductible_remaining: getNumber("vobDeductibleRemaining"),
-      authorization: getValue("vobAuthorization"),
-      visit_limit: getValue("vobVisitLimit")
-    };
-  }
-
-  function renderVOBPreview(report) {
-
-    const fields = [
-      ["Reference ID", report.reference],
-      ["Patient Name", report.patient_name],
-      ["Date of Birth", report.patient_dob],
-      ["Member ID", report.member_id],
-      ["Insurance Payer", report.payer],
-      ["Coverage Status", report.status],
-      ["Effective Date", report.effective_date],
-      ["Termination Date", report.termination_date],
-      ["Provider In-Network", report.network],
-      ["Copay", report.copay],
-      ["Deductible", report.deductible],
-      ["Deductible Met", report.deductible_met],
-      ["Deductible Remaining", report.deductible_remaining],
-      ["Prior Authorization", report.authorization],
-      ["Visit Limit", report.visit_limit]
-    ];
-
-    const rows = fields.map(([label, value]) => `
-      <tr>
-        <td><strong>${escapeHTML(label)}</strong></td>
-        <td>${escapeHTML(value ?? "Not provided")}</td>
-      </tr>
-    `).join("");
-
-    document.getElementById("vobPreview").innerHTML = `
-      <div class="panel">
-        <h3>Verification Preview</h3>
-
-        <div class="notice">
-          Manual entry — not payer-verified.
-          Confirm all information with the authorized payer.
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <tbody>${rows}</tbody>
-          </table>
-        </div>
-
-        <div class="form-actions">
-          <button class="btn btn-success"
-            id="vobSaveButton" type="button">
-            Save Verification
-          </button>
-        </div>
-
-        <p id="vobSaveMessage" class="message"></p>
-      </div>
-    `;
-
-    document.getElementById("vobSaveButton").onclick =
-      saveVOBRecord;
-  }
-
-  form.addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    if (!form.reportValidity()) return;
-
-    vobCurrentReport = collectVOBReport();
-
-    renderVOBPreview(vobCurrentReport);
+  const { data, error } = await query.order("created_at", {
+    ascending: false
   });
 
-  form.addEventListener("reset", function() {
-    vobCurrentReport = null;
-    document.getElementById("vobPreview").innerHTML = "";
-  });
-
-})();
-
-/* SAVE VOB RECORD */
-
-async function saveVOBRecord() {
-
-  const message = document.getElementById("vobSaveMessage");
-  const button = document.getElementById("vobSaveButton");
-
-  if (!vobCurrentReport) {
-    message.textContent = "Please preview the verification first.";
+  if (error) {
+    body.innerHTML = `<tr><td colspan="6">${escapeDashboardText(error.message)}</td></tr>`;
     return;
   }
 
-  if (!currentUser || !currentProfile) {
-    message.textContent = "Please log in before saving.";
-    return;
-  }
-
-  button.disabled = true;
-  message.textContent = "Saving record...";
-
-  try {
-
-    const report = vobCurrentReport;
-
-    const record = {
-      organization_id: currentProfile.organization_id || null,
-      reference_id: report.reference,
-      patient_name: report.patient_name,
-      patient_dob: report.patient_dob || null,
-      member_id: report.member_id,
-      payer_name: report.payer,
-      payer_id: null,
-      plan_name: null,
-      service_type: "Manual VOB Entry",
-      provider_name: null,
-      verification_status: "manual_entry",
-      verification_report: report
-    };
-
-    const { error } = await db
-      .from("vob_verifications")
-      .insert(record);
-
-    if (error) throw error;
-
-    message.textContent =
-      "Record saved successfully. Manual entry — not payer-verified.";
-
-    message.className = "message success";
-
-    vobCurrentReport = null;
-
-    await loadVOBHistory();
-
-  } catch (error) {
-
-    message.textContent = "Save failed: " + error.message;
-    message.className = "message error";
-
-  } finally {
-
-    button.disabled = false;
-
-  }
+  vobPatients = data || [];
+  displayVobnexaPatients(vobPatients);
 }
 
-/* LOAD VOB HISTORY */
+function displayVobnexaPatients(records) {
 
-async function loadVOBHistory() {
+  const body = document.getElementById("patientsTableBody");
 
-  const history = document.getElementById("vobHistory");
-
-  if (!history) return;
-
-  if (!currentUser) {
-    history.textContent = "Please log in to view saved records.";
+  if (!records.length) {
+    body.innerHTML = "<tr><td colspan='6'>No patients found.</td></tr>";
     return;
   }
 
-  history.textContent = "Loading verification history...";
-
-  const { data, error } = await db
-    .from("vob_verifications")
-    .select("id,reference_id,patient_name,payer_name,verification_status,created_at")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    history.textContent =
-      "Could not load records: " + error.message;
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    history.innerHTML = `
-      <h3>Saved Verification History</h3>
-      <p>No saved VOB records yet.</p>
-    `;
-    return;
-  }
-
-  const rows = data.map(record => `
+  body.innerHTML = records.map(patient => `
     <tr>
-      <td>${escapeHTML(record.reference_id || "")}</td>
-      <td>${escapeHTML(record.patient_name || "")}</td>
-      <td>${escapeHTML(record.payer_name || "")}</td>
-      <td>Manual entry — not payer-verified</td>
-      <td>${escapeHTML(
-        record.created_at
-          ? new Date(record.created_at).toLocaleString()
-          : ""
-      )}</td>
+      <td>${escapeDashboardText(patient.full_name || "")}</td>
+      <td>${escapeDashboardText(patient.date_of_birth || "")}</td>
+      <td>${escapeDashboardText(patient.member_id || "")}</td>
+      <td>${escapeDashboardText(patient.payer_name || "")}</td>
+      <td>${escapeDashboardText(patient.phone || "")}</td>
+      <td>
+        <button class="secondary-btn"
+          onclick="editVobnexaPatient('${patient.id}')">Edit</button>
+        <button class="danger-btn"
+          onclick="deleteVobnexaPatient('${patient.id}')">Delete</button>
+      </td>
     </tr>
   `).join("");
-
-  history.innerHTML = `
-    <h3>Saved Verification History</h3>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Reference</th>
-            <th>Patient</th>
-            <th>Payer</th>
-            <th>Status</th>
-            <th>Date Saved</th>
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
-    </div>
-  `;
 }
-      /* =========================================
-   VOBNEXA — PART 4
-   PATIENT MANAGEMENT SYSTEM
-========================================= */
 
-(function () {
+function filterVobnexaPatients() {
 
-  const workspace = document.getElementById("patientsWorkspace");
-  if (!workspace) return;
+  const search = document.getElementById("patientSearch").value.toLowerCase();
 
-  workspace.innerHTML = `
-    <div class="panel">
-      <h3>Add New Patient</h3>
+  const filtered = vobPatients.filter(patient =>
+    String(patient.full_name || "").toLowerCase().includes(search) ||
+    String(patient.member_id || "").toLowerCase().includes(search) ||
+    String(patient.payer_name || "").toLowerCase().includes(search)
+  );
 
-      <form id="patientForm">
-        <div class="form-grid">
+  displayVobnexaPatients(filtered);
+}
 
-          <div class="field">
-            <label>Patient ID</label>
-            <input id="patientId" maxlength="100"
-              placeholder="Enter patient ID" required>
-          </div>
+async function saveVobnexaPatient() {
 
-          <div class="field">
-            <label>Full Name</label>
-            <input id="patientName" maxlength="150"
-              placeholder="Patient full name" required>
-          </div>
+  const full_name = document.getElementById("patientName").value.trim();
+  const date_of_birth = document.getElementById("patientDOB").value;
+  const member_id = document.getElementById("patientMemberID").value.trim();
+  const payer_name = document.getElementById("patientPayer").value.trim();
+  const phone = document.getElementById("patientPhone").value.trim();
 
-          <div class="field">
-            <label>Date of Birth</label>
-            <input id="patientDob" type="date">
-          </div>
-
-          <div class="field">
-            <label>Gender</label>
-            <select id="patientGender">
-              <option value="">Select Gender</option>
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-              <option value="Other">Other</option>
-              <option value="Prefer not to say">Prefer not to say</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>Phone</label>
-            <input id="patientPhone" type="tel" maxlength="30">
-          </div>
-
-          <div class="field">
-            <label>Email</label>
-            <input id="patientEmail" type="email" maxlength="254">
-          </div>
-
-          <div class="field">
-            <label>Insurance Provider</label>
-            <input id="patientInsurance" maxlength="150">
-          </div>
-
-          <div class="field">
-            <label>Member ID</label>
-            <input id="patientMemberId" maxlength="100">
-          </div>
-
-        </div>
-
-        <div class="form-actions">
-          <button class="btn" type="submit" id="patientSaveButton">
-            Save Patient
-          </button>
-          <button class="btn btn-light" type="reset">
-            Clear Form
-          </button>
-        </div>
-
-        <p id="patientMessage" class="message"></p>
-      </form>
-    </div>
-
-    <div class="panel section-gap">
-      <div class="row-between">
-        <h3>Patient Records</h3>
-        <button class="btn btn-light" type="button"
-          id="patientRefreshButton">
-          Refresh Records
-        </button>
-      </div>
-
-      <div class="field">
-        <label>Search Patients</label>
-        <input id="patientSearch"
-          placeholder="Search by name, patient ID, or member ID">
-      </div>
-
-      <div id="patientsTable">
-        Loading patient records...
-      </div>
-    </div>
-  `;
-
-  const patientForm = document.getElementById("patientForm");
-
-  patientForm.addEventListener("submit", async function(event) {
-    event.preventDefault();
-
-    await savePatient();
-  });
-
-  patientForm.addEventListener("reset", function() {
-    document.getElementById("patientMessage").textContent = "";
-  });
-
-  document.getElementById("patientRefreshButton")
-    .addEventListener("click", loadPatients);
-
-  document.getElementById("patientSearch")
-    .addEventListener("input", function() {
-      renderPatients(window.vobnexaPatients || [], this.value);
-    });
-
-})();
-
-/* =========================================
-   SAVE PATIENT
-========================================= */
-
-async function savePatient() {
-
-  const message = document.getElementById("patientMessage");
-  const button = document.getElementById("patientSaveButton");
-
-  if (!currentUser || !currentProfile) {
-    message.textContent = "Please log in first.";
+  if (!full_name) {
+    alert("Patient name is required.");
     return;
   }
 
   if (!currentProfile.organization_id) {
-    message.textContent =
-      "Your account is not linked to an organization.";
+    alert("Your account is not linked to an organization.");
     return;
   }
 
-  const patient = {
-    patient_id: document.getElementById("patientId").value.trim(),
-    full_name: document.getElementById("patientName").value.trim(),
-    date_of_birth:
-      document.getElementById("patientDob").value || null,
-    gender:
-      document.getElementById("patientGender").value || null,
-    phone:
-      document.getElementById("patientPhone").value.trim() || null,
-    email:
-      document.getElementById("patientEmail").value.trim() || null,
-    insurance_provider:
-      document.getElementById("patientInsurance").value.trim() || null,
-    member_id:
-      document.getElementById("patientMemberId").value.trim() || null,
+  const { error } = await db.from("patients").insert([{
+    full_name,
+    date_of_birth: date_of_birth || null,
+    member_id,
+    payer_name,
+    phone,
     organization_id: currentProfile.organization_id
-  };
+  }]);
 
-  if (!patient.patient_id || !patient.full_name) {
-    message.textContent = "Patient ID and full name are required.";
+  if (error) {
+    alert("Patient save failed: " + error.message);
     return;
   }
 
-  button.disabled = true;
-  message.textContent = "Saving patient...";
-
-  try {
-
-    const { error } = await db
-      .from("patients")
-      .insert(patient);
-
-    if (error) throw error;
-
-    message.textContent = "Patient saved successfully.";
-    message.className = "message success";
-
-    document.getElementById("patientForm").reset();
-
-    await loadPatients();
-
-  } catch (error) {
-
-    message.textContent = "Save failed: " + error.message;
-    message.className = "message error";
-
-  } finally {
-
-    button.disabled = false;
-
-  }
+  alert("Patient saved successfully.");
+  renderVobnexaPatients();
 }
 
-/* =========================================
-   LOAD PATIENTS
-========================================= */
+async function editVobnexaPatient(id) {
 
-async function loadPatients() {
+  const patient = vobPatients.find(item => String(item.id) === String(id));
 
-  const table = document.getElementById("patientsTable");
+  if (!patient) return;
 
-  if (!currentUser) return;
+  const full_name = prompt("Patient name:", patient.full_name || "");
+  if (full_name === null || !full_name.trim()) return;
 
-  if (!currentProfile || !currentProfile.organization_id) {
-    if (table) {
-      table.innerHTML = `
-        <div class="notice">
-          Your account is not linked to an organization.
-          Please contact your administrator.
-        </div>
-      `;
-    }
+  const { error } = await db.from("patients")
+    .update({ full_name: full_name.trim() })
+    .eq("id", id);
+
+  if (error) {
+    alert(error.message);
     return;
   }
 
-  if (table) table.textContent = "Loading patient records...";
-
-  try {
-
-    const { data, error } = await db
-      .from("patients")
-      .select("*")
-      .eq("organization_id", currentProfile.organization_id)
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    window.vobnexaPatients = data || [];
-
-    renderPatients(window.vobnexaPatients);
-
-  } catch (error) {
-
-    if (table) {
-      table.innerHTML =
-        `<div class="notice">Unable to load patients: ${escapeHTML(error.message)}</div>`;
-    }
-
-  }
+  renderVobnexaPatients();
 }
 
-/* =========================================
-   RENDER PATIENT TABLE
-========================================= */
+async function deleteVobnexaPatient(id) {
 
-function renderPatients(patients, searchTerm = "") {
+  if (!confirm("Are you sure you want to delete this patient?")) return;
 
-  const table = document.getElementById("patientsTable");
+  const { error } = await db.from("patients")
+    .delete()
+    .eq("id", id);
 
-  if (!table) return;
-
-  const term = String(searchTerm).toLowerCase().trim();
-
-  const filtered = patients.filter(patient => {
-
-    return [
-      patient.patient_id,
-      patient.full_name,
-      patient.member_id,
-      patient.insurance_provider,
-      patient.phone
-    ].some(value =>
-      String(value || "").toLowerCase().includes(term)
-    );
-
-  });
-
-  if (!filtered.length) {
-
-    table.innerHTML = `
-      <p>No patient records found.</p>
-    `;
-
+  if (error) {
+    alert(error.message);
     return;
   }
 
-  const rows = filtered.map(patient => `
-    <tr>
-      <td>${escapeHTML(patient.patient_id || "")}</td>
-      <td>${escapeHTML(patient.full_name || "")}</td>
-      <td>${escapeHTML(patient.date_of_birth || "")}</td>
-      <td>${escapeHTML(patient.gender || "")}</td>
-      <td>${escapeHTML(patient.phone || "")}</td>
-      <td>${escapeHTML(patient.insurance_provider || "")}</td>
-      <td>${escapeHTML(patient.member_id || "")}</td>
-    </tr>
-  `).join("");
-
-  table.innerHTML = `
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Patient ID</th>
-            <th>Full Name</th>
-            <th>Date of Birth</th>
-            <th>Gender</th>
-            <th>Phone</th>
-            <th>Insurance Provider</th>
-            <th>Member ID</th>
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
-    </div>
-
-    <p class="muted">
-      Showing ${filtered.length} of ${patients.length} patient records.
-    </p>
-  `;
+  renderVobnexaPatients();
 }
 
+document.querySelector('[data-page="patients"]')
+  .addEventListener("click", renderVobnexaPatients);
+
+console.log("VOBNEXA Part 4 patient management initialized.");
+</script>
+
+<script>
 /* =========================================
-   END PART 4
-========================================= */
-      /* =========================================
-   VOBNEXA — PART 5
-   CLAIMS MANAGEMENT SYSTEM
+   VOBNEXA PART 5 — CLAIMS MANAGEMENT UI
 ========================================= */
 
-(function () {
+let vobClaims = [];
 
+function renderVobnexaClaims() {
   const workspace = document.getElementById("claimsWorkspace");
-  if (!workspace) return;
 
   workspace.innerHTML = `
     <div class="panel">
-      <h3>Add New Claim</h3>
+      <h3>Create New Claim</h3>
 
-      <form id="claimForm">
-
-        <div class="form-grid">
-
-          <div class="field">
-            <label>Claim ID</label>
-            <input id="claimId" required maxlength="100"
-              placeholder="Enter claim ID">
-          </div>
-
-          <div class="field">
-            <label>Patient ID</label>
-            <input id="claimPatientId" maxlength="100"
-              placeholder="Enter patient ID">
-          </div>
-
-          <div class="field">
-            <label>Patient Name</label>
-            <input id="claimPatientName" required maxlength="150"
-              placeholder="Patient full name">
-          </div>
-
-          <div class="field">
-            <label>Insurance Provider</label>
-            <input id="claimInsurance" maxlength="150"
-              placeholder="Insurance company">
-          </div>
-
-          <div class="field">
-            <label>Member ID</label>
-            <input id="claimMemberId" maxlength="100">
-          </div>
-
-          <div class="field">
-            <label>Service Date</label>
-            <input id="claimServiceDate" type="date" required>
-          </div>
-
-          <div class="field">
-            <label>Billed Amount ($)</label>
-            <input id="claimBilledAmount" type="number"
-              min="0" step="0.01" required>
-          </div>
-
-          <div class="field">
-            <label>Insurance Paid Amount ($)</label>
-            <input id="claimPaidAmount" type="number"
-              min="0" step="0.01" value="0" required>
-          </div>
-
-          <div class="field">
-            <label>Claim Status</label>
-            <select id="claimStatus">
-              <option value="Submitted">Submitted</option>
-              <option value="Pending">Pending</option>
-              <option value="Paid">Paid</option>
-              <option value="Partially Paid">Partially Paid</option>
-              <option value="Denied">Denied</option>
-              <option value="Rejected">Rejected</option>
-              <option value="Under Review">Under Review</option>
-            </select>
-          </div>
-
-        </div>
-
-        <div class="panel section-gap">
-          <h3>Outstanding Balance</h3>
-          <h2 id="claimBalancePreview">$0.00</h2>
-          <p class="muted">
-            Automatically calculated: Billed Amount − Insurance Paid.
-          </p>
-        </div>
-
-        <div class="form-actions">
-          <button class="btn" type="submit" id="claimSaveButton">
-            Save Claim
-          </button>
-
-          <button class="btn btn-light" type="reset">
-            Clear Form
-          </button>
-        </div>
-
-        <p id="claimMessage" class="message"></p>
-
-      </form>
-    </div>
-
-    <div class="panel section-gap">
-
-      <div class="row-between">
-        <h3>Claims Records</h3>
-
-        <button class="btn btn-light" type="button"
-          id="claimRefreshButton">
-          Refresh Records
-        </button>
+      <div class="field">
+        <label>Patient Name</label>
+        <input id="claimPatient" placeholder="Patient name">
       </div>
 
       <div class="field">
-        <label>Search Claims</label>
-        <input id="claimSearch"
-          placeholder="Search claim ID, patient or insurance">
-      </div>
-
-      <div id="claimsTable">
-        Loading claims...
-      </div>
-
-    </div>
-  `;
-
-  const form = document.getElementById("claimForm");
-
-  const billedInput = document.getElementById("claimBilledAmount");
-  const paidInput = document.getElementById("claimPaidAmount");
-
-  function updateBalance() {
-
-    const billed = Number(billedInput.value) || 0;
-    const paid = Number(paidInput.value) || 0;
-
-    const balance = billed - paid;
-
-    document.getElementById("claimBalancePreview").textContent =
-      "$" + balance.toFixed(2);
-  }
-
-  billedInput.addEventListener("input", updateBalance);
-  paidInput.addEventListener("input", updateBalance);
-
-  form.addEventListener("submit", async function(event) {
-    event.preventDefault();
-    await saveClaim();
-  });
-
-  form.addEventListener("reset", function() {
-    setTimeout(updateBalance, 0);
-    document.getElementById("claimMessage").textContent = "";
-  });
-
-  document.getElementById("claimRefreshButton")
-    .addEventListener("click", loadClaims);
-
-  document.getElementById("claimSearch")
-    .addEventListener("input", function() {
-      renderClaims(window.vobnexaClaims || [], this.value);
-    });
-
-})();
-
-/* =========================================
-   SAVE CLAIM
-========================================= */
-
-async function saveClaim() {
-
-  const message = document.getElementById("claimMessage");
-  const button = document.getElementById("claimSaveButton");
-
-  if (!currentUser || !currentProfile) {
-    message.textContent = "Please log in first.";
-    return;
-  }
-
-  if (!currentProfile.organization_id) {
-    message.textContent =
-      "Your account is not linked to an organization.";
-    return;
-  }
-
-  const claimId =
-    document.getElementById("claimId").value.trim();
-
-  const patientName =
-    document.getElementById("claimPatientName").value.trim();
-
-  const billed =
-    Number(document.getElementById("claimBilledAmount").value);
-
-  const paid =
-    Number(document.getElementById("claimPaidAmount").value);
-
-  if (!claimId || !patientName) {
-    message.textContent = "Claim ID and Patient Name are required.";
-    return;
-  }
-
-  if (
-    !Number.isFinite(billed) ||
-    !Number.isFinite(paid) ||
-    billed < 0 ||
-    paid < 0
-  ) {
-    message.textContent = "Enter valid claim amounts.";
-    return;
-  }
-
-  if (paid > billed) {
-    message.textContent =
-      "Insurance paid amount cannot exceed billed amount.";
-    return;
-  }
-
-  const claim = {
-
-    claim_id: claimId,
-
-    patient_id:
-      document.getElementById("claimPatientId").value.trim() || null,
-
-    patient_name: patientName,
-
-    insurance_provider:
-      document.getElementById("claimInsurance").value.trim() || null,
-
-    member_id:
-      document.getElementById("claimMemberId").value.trim() || null,
-
-    service_date:
-      document.getElementById("claimServiceDate").value,
-
-    billed_amount: billed,
-
-    insurance_paid_amount: paid,
-
-    claim_status:
-      document.getElementById("claimStatus").value,
-
-    organization_id: currentProfile.organization_id
-
-  };
-
-  button.disabled = true;
-  message.textContent = "Saving claim...";
-
-  try {
-
-    const { error } = await db
-      .from("claims")
-      .insert(claim);
-
-    if (error) throw error;
-
-    message.textContent = "Claim saved successfully.";
-    message.className = "message success";
-
-    document.getElementById("claimForm").reset();
-
-    await loadClaims();
-
-  } catch (error) {
-
-    message.textContent = "Save failed: " + error.message;
-    message.className = "message error";
-
-  } finally {
-
-    button.disabled = false;
-
-  }
-
-}
-
-/* =========================================
-   LOAD CLAIMS
-========================================= */
-
-async function loadClaims() {
-
-  const table = document.getElementById("claimsTable");
-
-  if (!currentUser) return;
-
-  if (!currentProfile || !currentProfile.organization_id) {
-
-    if (table) {
-      table.innerHTML = `
-        <div class="notice">
-          Your account is not linked to an organization.
-          Please contact your administrator.
-        </div>
-      `;
-    }
-
-    return;
-  }
-
-  if (table) table.textContent = "Loading claims...";
-
-  try {
-
-    const { data, error } = await db
-      .from("claims")
-      .select("*")
-      .eq("organization_id", currentProfile.organization_id)
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    window.vobnexaClaims = data || [];
-
-    renderClaims(window.vobnexaClaims);
-
-  } catch (error) {
-
-    if (table) {
-      table.innerHTML =
-        `<div class="notice">Unable to load claims: ${escapeHTML(error.message)}</div>`;
-    }
-
-  }
-
-}
-
-/* =========================================
-   RENDER CLAIMS
-========================================= */
-
-function renderClaims(claims, searchTerm = "") {
-
-  const table = document.getElementById("claimsTable");
-
-  if (!table) return;
-
-  const term = String(searchTerm).toLowerCase().trim();
-
-  const filtered = claims.filter(claim => {
-
-    return [
-      claim.claim_id,
-      claim.patient_name,
-      claim.patient_id,
-      claim.insurance_provider,
-      claim.member_id,
-      claim.claim_status
-    ].some(value =>
-      String(value || "").toLowerCase().includes(term)
-    );
-
-  });
-
-  if (!filtered.length) {
-
-    table.innerHTML = "<p>No claims records found.</p>";
-    return;
-
-  }
-
-  const rows = filtered.map(claim => {
-
-    const billed = Number(claim.billed_amount) || 0;
-    const paid = Number(claim.insurance_paid_amount) || 0;
-    const balance = billed - paid;
-
-    return `
-      <tr>
-        <td>${escapeHTML(claim.claim_id || "")}</td>
-        <td>${escapeHTML(claim.patient_name || "")}</td>
-        <td>${escapeHTML(claim.insurance_provider || "")}</td>
-        <td>${escapeHTML(claim.service_date || "")}</td>
-        <td>$${billed.toFixed(2)}</td>
-        <td>$${paid.toFixed(2)}</td>
-        <td>$${balance.toFixed(2)}</td>
-        <td>${escapeHTML(claim.claim_status || "")}</td>
-      </tr>
-    `;
-
-  }).join("");
-
-  table.innerHTML = `
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Claim ID</th>
-            <th>Patient</th>
-            <th>Insurance</th>
-            <th>Service Date</th>
-            <th>Billed</th>
-            <th>Paid</th>
-            <th>Balance</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-
-        <tbody>${rows}</tbody>
-      </table>
-    </div>
-
-    <p class="muted">
-      Showing ${filtered.length} of ${claims.length} claims.
-    </p>
-  `;
-
-}
-
-/* =========================================
-   END PART 5
-========================================= */
-      /* =========================================
-   VOBNEXA — PART 6
-   DENIAL MANAGEMENT SYSTEM
-========================================= */
-
-(function () {
-
-  const workspace = document.getElementById("denialsWorkspace");
-  if (!workspace) return;
-
-  workspace.innerHTML = `
-    <div class="panel">
-      <h3>Add New Denial Record</h3>
-
-      <form id="denialForm">
-
-        <div class="form-grid">
-
-          <div class="field">
-            <label>Denial ID</label>
-            <input id="denialId" required maxlength="100"
-              placeholder="Enter denial ID">
-          </div>
-
-          <div class="field">
-            <label>Claim ID</label>
-            <input id="denialClaimId" required maxlength="100"
-              placeholder="Enter claim ID">
-          </div>
-
-          <div class="field">
-            <label>Patient Name</label>
-            <input id="denialPatientName" required maxlength="150">
-          </div>
-
-          <div class="field">
-            <label>Denial Date</label>
-            <input id="denialDate" type="date" required>
-          </div>
-
-          <div class="field">
-            <label>Denial Amount ($)</label>
-            <input id="denialAmount" type="number"
-              min="0" step="0.01" required>
-          </div>
-
-          <div class="field">
-            <label>CARC Code</label>
-            <input id="denialCarc" maxlength="50"
-              placeholder="e.g. CO-16">
-          </div>
-
-          <div class="field">
-            <label>RARC Code</label>
-            <input id="denialRarc" maxlength="50"
-              placeholder="e.g. N290">
-          </div>
-
-          <div class="field">
-            <label>Appeal Status</label>
-            <select id="denialAppealStatus">
-              <option value="Not Started">Not Started</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Submitted">Submitted</option>
-              <option value="Approved">Approved</option>
-              <option value="Rejected">Rejected</option>
-              <option value="Closed">Closed</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>Appeal Deadline</label>
-            <input id="denialAppealDeadline" type="date">
-          </div>
-
-        </div>
-
-        <div class="field">
-          <label>Denial Reason</label>
-          <textarea id="denialReason" rows="3"
-            placeholder="Enter denial reason"></textarea>
-        </div>
-
-        <div class="field">
-          <label>Denial Notes</label>
-          <textarea id="denialNotes" rows="4"
-            placeholder="Enter additional notes"></textarea>
-        </div>
-
-        <div class="form-actions">
-          <button class="btn" type="submit" id="denialSaveButton">
-            Save Denial
-          </button>
-
-          <button class="btn btn-light" type="reset">
-            Clear Form
-          </button>
-        </div>
-
-        <p id="denialMessage" class="message"></p>
-
-      </form>
-    </div>
-
-    <div class="panel section-gap">
-
-      <div class="row-between">
-        <h3>Denial Records</h3>
-
-        <button class="btn btn-light" type="button"
-          id="denialRefreshButton">
-          Refresh Records
-        </button>
+        <label>Claim Number</label>
+        <input id="claimNumber" placeholder="Claim number">
       </div>
 
       <div class="field">
-        <label>Search Denials</label>
-        <input id="denialSearch"
-          placeholder="Search denial ID, claim ID or patient">
-      </div>
-
-      <div id="denialsTable">
-        Loading denial records...
-      </div>
-
-    </div>
-  `;
-
-  const form = document.getElementById("denialForm");
-
-  form.addEventListener("submit", async function(event) {
-    event.preventDefault();
-    await saveDenial();
-  });
-
-  form.addEventListener("reset", function() {
-    document.getElementById("denialMessage").textContent = "";
-  });
-
-  document.getElementById("denialRefreshButton")
-    .addEventListener("click", loadDenials);
-
-  document.getElementById("denialSearch")
-    .addEventListener("input", function() {
-      renderDenials(window.vobnexaDenials || [], this.value);
-    });
-
-})();
-
-/* =========================================
-   SAVE DENIAL
-========================================= */
-
-async function saveDenial() {
-
-  const message = document.getElementById("denialMessage");
-  const button = document.getElementById("denialSaveButton");
-
-  if (!currentUser || !currentProfile) {
-    message.textContent = "Please log in first.";
-    return;
-  }
-
-  if (!currentProfile.organization_id) {
-    message.textContent =
-      "Your account is not linked to an organization.";
-    return;
-  }
-
-  const denialId =
-    document.getElementById("denialId").value.trim();
-
-  const claimId =
-    document.getElementById("denialClaimId").value.trim();
-
-  const patientName =
-    document.getElementById("denialPatientName").value.trim();
-
-  const amount =
-    Number(document.getElementById("denialAmount").value);
-
-  if (!denialId || !claimId || !patientName) {
-    message.textContent =
-      "Denial ID, Claim ID and Patient Name are required.";
-    return;
-  }
-
-  if (!Number.isFinite(amount) || amount < 0) {
-    message.textContent = "Enter a valid denial amount.";
-    return;
-  }
-
-  const denial = {
-
-    denial_id: denialId,
-
-    claim_id: claimId,
-
-    patient_name: patientName,
-
-    denial_date:
-      document.getElementById("denialDate").value,
-
-    denial_amount: amount,
-
-    carc_code:
-      document.getElementById("denialCarc").value.trim() || null,
-
-    rarc_code:
-      document.getElementById("denialRarc").value.trim() || null,
-
-    denial_reason:
-      document.getElementById("denialReason").value.trim() || null,
-
-    appeal_status:
-      document.getElementById("denialAppealStatus").value,
-
-    appeal_deadline:
-      document.getElementById("denialAppealDeadline").value || null,
-
-    denial_notes:
-      document.getElementById("denialNotes").value.trim() || null,
-
-    organization_id: currentProfile.organization_id
-
-  };
-
-  button.disabled = true;
-  message.textContent = "Saving denial record...";
-
-  try {
-
-    const { error } = await db
-      .from("denials")
-      .insert(denial);
-
-    if (error) throw error;
-
-    message.textContent = "Denial record saved successfully.";
-    message.className = "message success";
-
-    document.getElementById("denialForm").reset();
-
-    await loadDenials();
-
-  } catch (error) {
-
-    message.textContent = "Save failed: " + error.message;
-    message.className = "message error";
-
-  } finally {
-
-    button.disabled = false;
-
-  }
-
-}
-
-/* =========================================
-   LOAD DENIALS
-========================================= */
-
-async function loadDenials() {
-
-  const table = document.getElementById("denialsTable");
-
-  if (!currentUser) return;
-
-  if (!currentProfile || !currentProfile.organization_id) {
-
-    if (table) {
-      table.innerHTML = `
-        <div class="notice">
-          Your account is not linked to an organization.
-          Please contact your administrator.
-        </div>
-      `;
-    }
-
-    return;
-  }
-
-  if (table) table.textContent = "Loading denial records...";
-
-  try {
-
-    const { data, error } = await db
-      .from("denials")
-      .select("*")
-      .eq("organization_id", currentProfile.organization_id)
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    window.vobnexaDenials = data || [];
-
-    renderDenials(window.vobnexaDenials);
-
-  } catch (error) {
-
-    if (table) {
-      table.innerHTML =
-        `<div class="notice">Unable to load denials: ${escapeHTML(error.message)}</div>`;
-    }
-
-  }
-
-}
-
-/* =========================================
-   RENDER DENIALS
-========================================= */
-
-function renderDenials(denials, searchTerm = "") {
-
-  const table = document.getElementById("denialsTable");
-
-  if (!table) return;
-
-  const term = String(searchTerm).toLowerCase().trim();
-
-  const filtered = denials.filter(denial => {
-
-    return [
-      denial.denial_id,
-      denial.claim_id,
-      denial.patient_name,
-      denial.carc_code,
-      denial.rarc_code,
-      denial.denial_reason,
-      denial.appeal_status
-    ].some(value =>
-      String(value || "").toLowerCase().includes(term)
-    );
-
-  });
-
-  if (!filtered.length) {
-
-    table.innerHTML = "<p>No denial records found.</p>";
-    return;
-
-  }
-
-  const rows = filtered.map(denial => {
-
-    const amount = Number(denial.denial_amount) || 0;
-
-    return `
-      <tr>
-        <td>${escapeHTML(denial.denial_id || "")}</td>
-        <td>${escapeHTML(denial.claim_id || "")}</td>
-        <td>${escapeHTML(denial.patient_name || "")}</td>
-        <td>${escapeHTML(denial.denial_date || "")}</td>
-        <td>$${amount.toFixed(2)}</td>
-        <td>${escapeHTML(denial.carc_code || "")}</td>
-        <td>${escapeHTML(denial.rarc_code || "")}</td>
-        <td>${escapeHTML(denial.appeal_status || "")}</td>
-        <td>${escapeHTML(denial.appeal_deadline || "")}</td>
-      </tr>
-    `;
-
-  }).join("");
-
-  table.innerHTML = `
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Denial ID</th>
-            <th>Claim ID</th>
-            <th>Patient</th>
-            <th>Denial Date</th>
-            <th>Amount</th>
-            <th>CARC</th>
-            <th>RARC</th>
-            <th>Appeal Status</th>
-            <th>Deadline</th>
-          </tr>
-        </thead>
-
-        <tbody>${rows}</tbody>
-      </table>
-    </div>
-
-    <p class="muted">
-      Showing ${filtered.length} of ${denials.length} denial records.
-    </p>
-  `;
-
-}
-
-/* =========================================
-   END PART 6
-========================================= */
-    /* =========================================
-   VOBNEXA — PART 7
-   AUTHORIZATION MANAGEMENT SYSTEM
-========================================= */
-
-(function () {
-
-  const workspace = document.getElementById("authorizationWorkspace");
-  if (!workspace) return;
-
-  workspace.innerHTML = `
-    <div class="panel">
-      <h3>Add New Authorization</h3>
-
-      <form id="authorizationForm">
-
-        <div class="form-grid">
-
-          <div class="field">
-            <label>Authorization ID</label>
-            <input id="authId" required maxlength="100"
-              placeholder="Enter authorization ID">
-          </div>
-
-          <div class="field">
-            <label>Patient ID</label>
-            <input id="authPatientId" maxlength="100">
-          </div>
-
-          <div class="field">
-            <label>Patient Name</label>
-            <input id="authPatientName" required maxlength="150">
-          </div>
-
-          <div class="field">
-            <label>Insurance Provider</label>
-            <input id="authInsurance" maxlength="150">
-          </div>
-
-          <div class="field">
-            <label>Member ID</label>
-            <input id="authMemberId" maxlength="100">
-          </div>
-
-          <div class="field">
-            <label>Service / Procedure</label>
-            <input id="authProcedure" required maxlength="200">
-          </div>
-
-          <div class="field">
-            <label>Request Date</label>
-            <input id="authRequestDate" type="date" required>
-          </div>
-
-          <div class="field">
-            <label>Effective Date</label>
-            <input id="authEffectiveDate" type="date">
-          </div>
-
-          <div class="field">
-            <label>Expiry Date</label>
-            <input id="authExpiryDate" type="date">
-          </div>
-
-          <div class="field">
-            <label>Authorization Number</label>
-            <input id="authNumber" maxlength="100">
-          </div>
-
-          <div class="field">
-            <label>Approved Visits</label>
-            <input id="authVisits" type="number" min="0" step="1">
-          </div>
-
-          <div class="field">
-            <label>Authorization Status</label>
-            <select id="authStatus">
-              <option value="Pending">Pending</option>
-              <option value="Submitted">Submitted</option>
-              <option value="Approved">Approved</option>
-              <option value="Denied">Denied</option>
-              <option value="Expired">Expired</option>
-              <option value="Cancelled">Cancelled</option>
-            </select>
-          </div>
-
-        </div>
-
-        <div class="field">
-          <label>Additional Notes</label>
-          <textarea id="authNotes" rows="4"
-            placeholder="Enter authorization notes"></textarea>
-        </div>
-
-        <div class="form-actions">
-          <button class="btn" type="submit" id="authSaveButton">
-            Save Authorization
-          </button>
-
-          <button class="btn btn-light" type="reset">
-            Clear Form
-          </button>
-        </div>
-
-        <p id="authMessage" class="message"></p>
-
-      </form>
-    </div>
-
-    <div class="panel section-gap">
-
-      <div class="row-between">
-        <h3>Authorization Records</h3>
-
-        <button class="btn btn-light" type="button"
-          id="authRefreshButton">
-          Refresh Records
-        </button>
+        <label>Service Date</label>
+        <input id="claimDate" type="date">
       </div>
 
       <div class="field">
-        <label>Search Authorizations</label>
-        <input id="authSearch"
-          placeholder="Search authorization ID, patient or provider">
-      </div>
-
-      <div id="authorizationTable">
-        Loading authorization records...
-      </div>
-
-    </div>
-  `;
-
-  const form = document.getElementById("authorizationForm");
-
-  form.addEventListener("submit", async function(event) {
-    event.preventDefault();
-    await saveAuthorization();
-  });
-
-  form.addEventListener("reset", function() {
-    document.getElementById("authMessage").textContent = "";
-  });
-
-  document.getElementById("authRefreshButton")
-    .addEventListener("click", loadAuthorizations);
-
-  document.getElementById("authSearch")
-    .addEventListener("input", function() {
-      renderAuthorizations(
-        window.vobnexaAuthorizations || [],
-        this.value
-      );
-    });
-
-})();
-
-/* =========================================
-   SAVE AUTHORIZATION
-========================================= */
-
-async function saveAuthorization() {
-
-  const message = document.getElementById("authMessage");
-  const button = document.getElementById("authSaveButton");
-
-  if (!currentUser || !currentProfile) {
-    message.textContent = "Please log in first.";
-    return;
-  }
-
-  if (!currentProfile.organization_id) {
-    message.textContent =
-      "Your account is not linked to an organization.";
-    return;
-  }
-
-  const authorizationId =
-    document.getElementById("authId").value.trim();
-
-  const patientName =
-    document.getElementById("authPatientName").value.trim();
-
-  const procedure =
-    document.getElementById("authProcedure").value.trim();
-
-  const visitsValue =
-    document.getElementById("authVisits").value.trim();
-
-  const visits =
-    visitsValue === "" ? null : Number(visitsValue);
-
-  if (!authorizationId || !patientName || !procedure) {
-    message.textContent =
-      "Authorization ID, Patient Name and Procedure are required.";
-    return;
-  }
-
-  if (
-    visits !== null &&
-    (!Number.isInteger(visits) || visits < 0)
-  ) {
-    message.textContent =
-      "Approved visits must be a valid non-negative whole number.";
-    return;
-  }
-
-  const effectiveDate =
-    document.getElementById("authEffectiveDate").value || null;
-
-  const expiryDate =
-    document.getElementById("authExpiryDate").value || null;
-
-  if (effectiveDate && expiryDate && expiryDate < effectiveDate) {
-    message.textContent =
-      "Expiry date cannot be earlier than effective date.";
-    return;
-  }
-
-  const authorization = {
-
-    authorization_id: authorizationId,
-
-    patient_id:
-      document.getElementById("authPatientId").value.trim() || null,
-
-    patient_name: patientName,
-
-    insurance_provider:
-      document.getElementById("authInsurance").value.trim() || null,
-
-    member_id:
-      document.getElementById("authMemberId").value.trim() || null,
-
-    service_procedure: procedure,
-
-    request_date:
-      document.getElementById("authRequestDate").value,
-
-    effective_date: effectiveDate,
-
-    expiry_date: expiryDate,
-
-    authorization_number:
-      document.getElementById("authNumber").value.trim() || null,
-
-    approved_visits: visits,
-
-    authorization_status:
-      document.getElementById("authStatus").value,
-
-    notes:
-      document.getElementById("authNotes").value.trim() || null,
-
-    organization_id: currentProfile.organization_id
-
-  };
-
-  button.disabled = true;
-  message.textContent = "Saving authorization...";
-
-  try {
-
-    const { error } = await db
-      .from("authorizations")
-      .insert(authorization);
-
-    if (error) throw error;
-
-    message.textContent =
-      "Authorization saved successfully.";
-
-    message.className = "message success";
-
-    document.getElementById("authorizationForm").reset();
-
-    await loadAuthorizations();
-
-  } catch (error) {
-
-    message.textContent =
-      "Save failed: " + error.message;
-
-    message.className = "message error";
-
-  } finally {
-
-    button.disabled = false;
-
-  }
-
-}
-
-/* =========================================
-   LOAD AUTHORIZATIONS
-========================================= */
-
-async function loadAuthorizations() {
-
-  const table = document.getElementById("authorizationTable");
-
-  if (!currentUser) return;
-
-  if (!currentProfile || !currentProfile.organization_id) {
-
-    if (table) {
-      table.innerHTML = `
-        <div class="notice">
-          Your account is not linked to an organization.
-          Please contact your administrator.
-        </div>
-      `;
-    }
-
-    return;
-  }
-
-  if (table) {
-    table.textContent = "Loading authorization records...";
-  }
-
-  try {
-
-    const { data, error } = await db
-      .from("authorizations")
-      .select("*")
-      .eq("organization_id", currentProfile.organization_id)
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    window.vobnexaAuthorizations = data || [];
-
-    renderAuthorizations(window.vobnexaAuthorizations);
-
-  } catch (error) {
-
-    if (table) {
-      table.innerHTML =
-        `<div class="notice">Unable to load authorizations: ${escapeHTML(error.message)}</div>`;
-    }
-
-  }
-
-}
-
-/* =========================================
-   RENDER AUTHORIZATIONS
-========================================= */
-
-function renderAuthorizations(authorizations, searchTerm = "") {
-
-  const table = document.getElementById("authorizationTable");
-
-  if (!table) return;
-
-  const term = String(searchTerm).toLowerCase().trim();
-
-  const filtered = authorizations.filter(auth => {
-
-    return [
-      auth.authorization_id,
-      auth.patient_id,
-      auth.patient_name,
-      auth.insurance_provider,
-      auth.member_id,
-      auth.authorization_number,
-      auth.service_procedure,
-      auth.authorization_status
-    ].some(value =>
-      String(value || "").toLowerCase().includes(term)
-    );
-
-  });
-
-  if (!filtered.length) {
-
-    table.innerHTML = "<p>No authorization records found.</p>";
-    return;
-
-  }
-
-  const rows = filtered.map(auth => `
-
-    <tr>
-      <td>${escapeHTML(auth.authorization_id || "")}</td>
-      <td>${escapeHTML(auth.patient_name || "")}</td>
-      <td>${escapeHTML(auth.insurance_provider || "")}</td>
-      <td>${escapeHTML(auth.service_procedure || "")}</td>
-      <td>${escapeHTML(auth.authorization_number || "")}</td>
-      <td>${escapeHTML(auth.effective_date || "")}</td>
-      <td>${escapeHTML(auth.expiry_date || "")}</td>
-      <td>${escapeHTML(auth.approved_visits ?? "Not provided")}</td>
-      <td>${escapeHTML(auth.authorization_status || "")}</td>
-    </tr>
-
-  `).join("");
-
-  table.innerHTML = `
-    <div class="table-wrap">
-      <table>
-
-        <thead>
-          <tr>
-            <th>Authorization ID</th>
-            <th>Patient</th>
-            <th>Insurance</th>
-            <th>Procedure</th>
-            <th>Auth Number</th>
-            <th>Effective Date</th>
-            <th>Expiry Date</th>
-            <th>Approved Visits</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-
-        <tbody>${rows}</tbody>
-
-      </table>
-    </div>
-
-    <p class="muted">
-      Showing ${filtered.length} of ${authorizations.length} authorization records.
-    </p>
-  `;
-
-}
-
-/* =========================================
-   END PART 7
-========================================= */
-    /* =========================================
-   VOBNEXA — PART 8
-   PAYER DIRECTORY MANAGEMENT
-========================================= */
-
-(function () {
-
-  const workspace = document.getElementById("payerWorkspace");
-  if (!workspace) return;
-
-  workspace.innerHTML = `
-    <div class="panel">
-      <h3>Add Insurance Payer</h3>
-
-      <form id="payerForm">
-
-        <div class="form-grid">
-
-          <div class="field">
-            <label>Payer Name</label>
-            <input id="payerName" required maxlength="150"
-              placeholder="Enter insurance company name">
-          </div>
-
-          <div class="field">
-            <label>Payer ID</label>
-            <input id="payerId" maxlength="100"
-              placeholder="Enter payer ID">
-          </div>
-
-          <div class="field">
-            <label>Insurance Type</label>
-            <select id="payerInsuranceType">
-              <option value="">Select Insurance Type</option>
-              <option value="Commercial">Commercial</option>
-              <option value="Medicare">Medicare</option>
-              <option value="Medicaid">Medicaid</option>
-              <option value="Medicare Advantage">Medicare Advantage</option>
-              <option value="Workers Compensation">Workers Compensation</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>Network Name</label>
-            <input id="payerNetwork" maxlength="150">
-          </div>
-
-          <div class="field">
-            <label>Provider Phone</label>
-            <input id="payerPhone" type="tel" maxlength="40"
-              placeholder="Provider services phone">
-          </div>
-
-          <div class="field">
-            <label>Provider Portal</label>
-            <input id="payerPortal" type="url" maxlength="500"
-              placeholder="https://example.com">
-          </div>
-
-          <div class="field">
-            <label>Payer Status</label>
-            <select id="payerStatus">
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-              <option value="Pending">Pending</option>
-            </select>
-          </div>
-
-        </div>
-
-        <div class="form-actions">
-          <button class="btn" type="submit" id="payerSaveButton">
-            Save Payer
-          </button>
-
-          <button class="btn btn-light" type="reset">
-            Clear Form
-          </button>
-        </div>
-
-        <p id="payerMessage" class="message"></p>
-
-      </form>
-    </div>
-
-    <div class="panel section-gap">
-
-      <div class="row-between">
-        <h3>Payer Directory</h3>
-
-        <button class="btn btn-light" type="button"
-          id="payerRefreshButton">
-          Refresh Directory
-        </button>
+        <label>Claim Amount</label>
+        <input id="claimAmount" type="number" min="0" step="0.01">
       </div>
 
       <div class="field">
-        <label>Search Payers</label>
-        <input id="payerSearch"
-          placeholder="Search payer name, ID or insurance type">
-      </div>
-
-      <div id="payerTable">
-        Loading payer directory...
-      </div>
-
-    </div>
-  `;
-
-  const form = document.getElementById("payerForm");
-
-  form.addEventListener("submit", async function(event) {
-    event.preventDefault();
-    await savePayer();
-  });
-
-  form.addEventListener("reset", function() {
-    document.getElementById("payerMessage").textContent = "";
-  });
-
-  document.getElementById("payerRefreshButton")
-    .addEventListener("click", loadPayers);
-
-  document.getElementById("payerSearch")
-    .addEventListener("input", function() {
-      renderPayers(window.vobnexaPayers || [], this.value);
-    });
-
-})();
-
-/* =========================================
-   SAVE PAYER
-========================================= */
-
-async function savePayer() {
-
-  const message = document.getElementById("payerMessage");
-  const button = document.getElementById("payerSaveButton");
-
-  if (!currentUser || !currentProfile) {
-    message.textContent = "Please log in first.";
-    return;
-  }
-
-  if (!currentProfile.organization_id) {
-    message.textContent =
-      "Your account is not linked to an organization.";
-    return;
-  }
-
-  const payerName =
-    document.getElementById("payerName").value.trim();
-
-  if (!payerName) {
-    message.textContent = "Payer name is required.";
-    return;
-  }
-
-  const portal =
-    document.getElementById("payerPortal").value.trim();
-
-  if (portal) {
-    try {
-      const parsedURL = new URL(portal);
-
-      if (!["http:", "https:"].includes(parsedURL.protocol)) {
-        throw new Error("Invalid protocol");
-      }
-
-    } catch {
-      message.textContent =
-        "Please enter a valid provider portal URL.";
-      return;
-    }
-  }
-
-  const payer = {
-
-    payer_name: payerName,
-
-    payer_id:
-      document.getElementById("payerId").value.trim() || null,
-
-    insurance_type:
-      document.getElementById("payerInsuranceType").value || null,
-
-    network_name:
-      document.getElementById("payerNetwork").value.trim() || null,
-
-    provider_phone:
-      document.getElementById("payerPhone").value.trim() || null,
-
-    provider_portal: portal || null,
-
-    payer_status:
-      document.getElementById("payerStatus").value,
-
-    organization_id: currentProfile.organization_id
-
-  };
-
-  button.disabled = true;
-  message.textContent = "Saving payer...";
-
-  try {
-
-    const { error } = await db
-      .from("payers")
-      .insert(payer);
-
-    if (error) throw error;
-
-    message.textContent = "Payer saved successfully.";
-    message.className = "message success";
-
-    document.getElementById("payerForm").reset();
-
-    await loadPayers();
-
-  } catch (error) {
-
-    message.textContent = "Save failed: " + error.message;
-    message.className = "message error";
-
-  } finally {
-
-    button.disabled = false;
-
-  }
-
-}
-
-/* =========================================
-   LOAD PAYERS
-========================================= */
-
-async function loadPayers() {
-
-  const table = document.getElementById("payerTable");
-
-  if (!currentUser) return;
-
-  if (!currentProfile || !currentProfile.organization_id) {
-
-    if (table) {
-      table.innerHTML = `
-        <div class="notice">
-          Your account is not linked to an organization.
-          Please contact your administrator.
-        </div>
-      `;
-    }
-
-    return;
-  }
-
-  if (table) table.textContent = "Loading payer directory...";
-
-  try {
-
-    const { data, error } = await db
-      .from("payers")
-      .select("*")
-      .eq("organization_id", currentProfile.organization_id)
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    window.vobnexaPayers = data || [];
-
-    renderPayers(window.vobnexaPayers);
-
-  } catch (error) {
-
-    if (table) {
-      table.innerHTML =
-        `<div class="notice">Unable to load payers: ${escapeHTML(error.message)}</div>`;
-    }
-
-  }
-
-}
-
-/* =========================================
-   RENDER PAYERS
-========================================= */
-
-function renderPayers(payers, searchTerm = "") {
-
-  const table = document.getElementById("payerTable");
-
-  if (!table) return;
-
-  const term = String(searchTerm).toLowerCase().trim();
-
-  const filtered = payers.filter(payer => {
-
-    return [
-      payer.payer_name,
-      payer.payer_id,
-      payer.insurance_type,
-      payer.network_name,
-      payer.provider_phone,
-      payer.payer_status
-    ].some(value =>
-      String(value || "").toLowerCase().includes(term)
-    );
-
-  });
-
-  if (!filtered.length) {
-
-    table.innerHTML = "<p>No payer records found.</p>";
-    return;
-
-  }
-
-  const rows = filtered.map(payer => {
-
-    const portal = payer.provider_portal
-      ? `<a href="${escapeHTML(payer.provider_portal)}"
-           target="_blank" rel="noopener noreferrer">
-           Open Portal
-         </a>`
-      : "Not provided";
-
-    return `
-      <tr>
-        <td>${escapeHTML(payer.payer_name || "")}</td>
-        <td>${escapeHTML(payer.payer_id || "")}</td>
-        <td>${escapeHTML(payer.insurance_type || "")}</td>
-        <td>${escapeHTML(payer.network_name || "")}</td>
-        <td>${escapeHTML(payer.provider_phone || "")}</td>
-        <td>${portal}</td>
-        <td>${escapeHTML(payer.payer_status || "")}</td>
-      </tr>
-    `;
-
-  }).join("");
-
-  table.innerHTML = `
-    <div class="table-wrap">
-      <table>
-
-        <thead>
-          <tr>
-            <th>Payer Name</th>
-            <th>Payer ID</th>
-            <th>Insurance Type</th>
-            <th>Network</th>
-            <th>Provider Phone</th>
-            <th>Portal</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-
-        <tbody>${rows}</tbody>
-
-      </table>
-    </div>
-
-    <p class="muted">
-      Showing ${filtered.length} of ${payers.length} payer records.
-    </p>
-  `;
-
-}
-
-/* =========================================
-   END PART 8
-========================================= */
-    /* =========================================
-   VOBNEXA — PART 9
-   BUSINESS MARKETPLACE
-========================================= */
-
-(function () {
-
-  const workspace = document.getElementById("marketplaceWorkspace");
-  if (!workspace) return;
-
-  workspace.innerHTML = `
-    <div class="panel">
-      <h3>Create Business Listing</h3>
-
-      <form id="listingForm">
-
-        <div class="form-grid">
-
-          <div class="field">
-            <label>Listing Name</label>
-            <input id="listingName" required maxlength="180"
-              placeholder="Enter business or service name">
-          </div>
-
-          <div class="field">
-            <label>Category</label>
-            <select id="listingCategory" required>
-              <option value="">Select Category</option>
-              <option value="Medical Billing">Medical Billing</option>
-              <option value="Healthcare Provider">Healthcare Provider</option>
-              <option value="Insurance Services">Insurance Services</option>
-              <option value="RCM Services">RCM Services</option>
-              <option value="Credentialing">Credentialing</option>
-              <option value="VOB Services">VOB Services</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>Contact Email</label>
-            <input id="listingEmail" type="email" maxlength="254"
-              placeholder="business@example.com">
-          </div>
-
-          <div class="field">
-            <label>Listing Status</label>
-            <select id="listingStatus">
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </select>
-          </div>
-
-        </div>
-
-        <div class="field">
-          <label>Business Description</label>
-          <textarea id="listingDescription" rows="5"
-            maxlength="3000"
-            placeholder="Describe your business and services..."></textarea>
-        </div>
-
-        <div class="form-actions">
-          <button class="btn" type="submit" id="listingSaveButton">
-            Publish Listing
-          </button>
-
-          <button class="btn btn-light" type="reset">
-            Clear Form
-          </button>
-        </div>
-
-        <p id="listingMessage" class="message"></p>
-
-      </form>
-    </div>
-
-    <div class="panel section-gap">
-
-      <div class="row-between">
-        <h3>Marketplace Listings</h3>
-
-        <button class="btn btn-light" type="button"
-          id="listingRefreshButton">
-          Refresh Listings
-        </button>
-      </div>
-
-      <div class="field">
-        <label>Search Marketplace</label>
-        <input id="listingSearch"
-          placeholder="Search listing name or category">
-      </div>
-
-      <div class="field">
-        <label>Filter by Status</label>
-        <select id="listingFilter">
-          <option value="All">All Listings</option>
-          <option value="Active">Active</option>
-          <option value="Inactive">Inactive</option>
+        <label>Status</label>
+        <select id="claimStatus">
+          <option value="pending">Pending</option>
+          <option value="submitted">Submitted</option>
+          <option value="approved">Approved</option>
+          <option value="denied">Denied</option>
         </select>
       </div>
 
-      <div id="marketplaceTable">
-        Loading marketplace...
-      </div>
+      <button class="primary-btn" onclick="saveVobnexaClaim()">
+        Add Claim
+      </button>
+    </div>
 
+    <div class="panel">
+      <h3>Claims Records</h3>
+
+      <input id="claimSearch"
+        placeholder="Search claims..."
+        oninput="filterVobnexaClaims()"
+        style="width:100%;padding:11px;margin-bottom:15px;border:1px solid #dce5ef;border-radius:7px">
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Claim Number</th>
+              <th>Service Date</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="claimsTableBody"></tbody>
+        </table>
+      </div>
     </div>
   `;
 
-  const form = document.getElementById("listingForm");
-
-  form.addEventListener("submit", async function(event) {
-    event.preventDefault();
-    await saveMarketplaceListing();
-  });
-
-  form.addEventListener("reset", function() {
-    document.getElementById("listingMessage").textContent = "";
-  });
-
-  document.getElementById("listingRefreshButton")
-    .addEventListener("click", loadMarketplaceListings);
-
-  document.getElementById("listingSearch")
-    .addEventListener("input", renderCurrentListings);
-
-  document.getElementById("listingFilter")
-    .addEventListener("change", renderCurrentListings);
-
-})();
-
-/* =========================================
-   SAVE MARKETPLACE LISTING
-========================================= */
-
-async function saveMarketplaceListing() {
-
-  const message = document.getElementById("listingMessage");
-  const button = document.getElementById("listingSaveButton");
-
-  if (!currentUser || !currentProfile) {
-    message.textContent = "Please log in first.";
-    return;
-  }
-
-  if (!currentProfile.organization_id) {
-    message.textContent =
-      "Your account is not linked to an organization.";
-    return;
-  }
-
-  const name =
-    document.getElementById("listingName").value.trim();
-
-  const category =
-    document.getElementById("listingCategory").value;
-
-  if (!name || !category) {
-    message.textContent =
-      "Listing name and category are required.";
-    return;
-  }
-
-  const email =
-    document.getElementById("listingEmail").value.trim();
-
-  const description =
-    document.getElementById("listingDescription").value.trim();
-
-  const listing = {
-
-    listing_name: name,
-
-    category: category,
-
-    contact_email: email || null,
-
-    listing_status:
-      document.getElementById("listingStatus").value,
-
-    description: description || null,
-
-    organization_id: currentProfile.organization_id
-
-  };
-
-  button.disabled = true;
-  message.textContent = "Publishing listing...";
-
-  try {
-
-    const { error } = await db
-      .from("marketplace_listings")
-      .insert(listing);
-
-    if (error) throw error;
-
-    message.textContent = "Marketplace listing saved successfully.";
-    message.className = "message success";
-
-    document.getElementById("listingForm").reset();
-
-    await loadMarketplaceListings();
-
-  } catch (error) {
-
-    message.textContent =
-      "Save failed: " + error.message;
-
-    message.className = "message error";
-
-  } finally {
-
-    button.disabled = false;
-
-  }
-
+  displayVobnexaClaims(vobClaims);
 }
 
-/* =========================================
-   LOAD MARKETPLACE LISTINGS
-========================================= */
+function displayVobnexaClaims(records) {
+  const body = document.getElementById("claimsTableBody");
 
-async function loadMarketplaceListings() {
-
-  const table = document.getElementById("marketplaceTable");
-
-  if (!currentUser) return;
-
-  if (!currentProfile || !currentProfile.organization_id) {
-
-    if (table) {
-      table.innerHTML = `
-        <div class="notice">
-          Your account is not linked to an organization.
-          Please contact your administrator.
-        </div>
-      `;
-    }
-
+  if (!records.length) {
+    body.innerHTML = "<tr><td colspan='6'>No claims found.</td></tr>";
     return;
   }
 
-  if (table) table.textContent = "Loading marketplace listings...";
-
-  try {
-
-    const { data, error } = await db
-      .from("marketplace_listings")
-      .select("*")
-      .eq("organization_id", currentProfile.organization_id)
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    window.vobnexaListings = data || [];
-
-    renderCurrentListings();
-
-  } catch (error) {
-
-    if (table) {
-      table.innerHTML =
-        `<div class="notice">Unable to load listings: ${escapeHTML(error.message)}</div>`;
-    }
-
-  }
-
-}
-
-/* =========================================
-   RENDER CURRENT LISTINGS
-========================================= */
-
-function renderCurrentListings() {
-
-  const search =
-    document.getElementById("listingSearch");
-
-  const filter =
-    document.getElementById("listingFilter");
-
-  renderMarketplaceListings(
-    window.vobnexaListings || [],
-    search ? search.value : "",
-    filter ? filter.value : "All"
-  );
-
-}
-
-/* =========================================
-   RENDER MARKETPLACE
-========================================= */
-
-function renderMarketplaceListings(
-  listings,
-  searchTerm = "",
-  statusFilter = "All"
-) {
-
-  const table = document.getElementById("marketplaceTable");
-
-  if (!table) return;
-
-  const term = String(searchTerm).toLowerCase().trim();
-
-  const filtered = listings.filter(listing => {
-
-    const matchesSearch = [
-      listing.listing_name,
-      listing.category,
-      listing.contact_email,
-      listing.description
-    ].some(value =>
-      String(value || "").toLowerCase().includes(term)
-    );
-
-    const matchesStatus =
-      statusFilter === "All" ||
-      listing.listing_status === statusFilter;
-
-    return matchesSearch && matchesStatus;
-
-  });
-
-  if (!filtered.length) {
-
-    table.innerHTML = "<p>No marketplace listings found.</p>";
-    return;
-
-  }
-
-  const rows = filtered.map(listing => `
-
+  body.innerHTML = records.map((claim, index) => `
     <tr>
-      <td>${escapeHTML(listing.listing_name || "")}</td>
-      <td>${escapeHTML(listing.category || "")}</td>
-      <td>${escapeHTML(listing.contact_email || "")}</td>
-      <td>${escapeHTML(listing.listing_status || "")}</td>
-      <td>${escapeHTML(listing.description || "")}</td>
+      <td>${escapeDashboardText(claim.patient)}</td>
+      <td>${escapeDashboardText(claim.number)}</td>
+      <td>${escapeDashboardText(claim.date)}</td>
+      <td>$${Number(claim.amount || 0).toFixed(2)}</td>
+      <td>${escapeDashboardText(claim.status)}</td>
+      <td>
+        <button class="secondary-btn"
+          onclick="editVobnexaClaim(${index})">Edit</button>
+        <button class="danger-btn"
+          onclick="deleteVobnexaClaim(${index})">Delete</button>
+      </td>
     </tr>
-
   `).join("");
-
-  table.innerHTML = `
-    <div class="table-wrap">
-      <table>
-
-        <thead>
-          <tr>
-            <th>Listing Name</th>
-            <th>Category</th>
-            <th>Contact Email</th>
-            <th>Status</th>
-            <th>Description</th>
-          </tr>
-        </thead>
-
-        <tbody>${rows}</tbody>
-
-      </table>
-    </div>
-
-    <p class="muted">
-      Showing ${filtered.length} of ${listings.length} listings.
-    </p>
-  `;
-
 }
 
-/* =========================================
-   END PART 9
-========================================= */
-    /* =========================================
-   VOBNEXA — PART 10
-   BUSINESS CONNECTIONS MANAGEMENT
-========================================= */
+function saveVobnexaClaim() {
+  const patient = document.getElementById("claimPatient").value.trim();
+  const number = document.getElementById("claimNumber").value.trim();
+  const date = document.getElementById("claimDate").value;
+  const amount = document.getElementById("claimAmount").value;
+  const status = document.getElementById("claimStatus").value;
 
-(function () {
-
-  const workspace = document.getElementById("connectionsWorkspace");
-  if (!workspace) return;
-
-  workspace.innerHTML = `
-    <div class="panel">
-      <h3>Find Companies</h3>
-
-      <p class="muted">
-        Discover active organizations and send business connection requests.
-      </p>
-
-      <div class="field">
-        <label>Search Company</label>
-        <input id="connectionCompanySearch"
-          placeholder="Search company by name...">
-      </div>
-
-      <div id="connectionCompanies">
-        Loading companies...
-      </div>
-    </div>
-
-    <div class="panel section-gap">
-      <div class="row-between">
-        <h3>Incoming Requests</h3>
-        <button class="btn btn-light" type="button"
-          id="incomingRequestsRefresh">
-          Refresh
-        </button>
-      </div>
-
-      <div id="incomingRequests">
-        Loading incoming requests...
-      </div>
-    </div>
-
-    <div class="panel section-gap">
-      <div class="row-between">
-        <h3>Sent Requests</h3>
-        <button class="btn btn-light" type="button"
-          id="sentRequestsRefresh">
-          Refresh
-        </button>
-      </div>
-
-      <div id="sentRequests">
-        Loading sent requests...
-      </div>
-    </div>
-
-    <div class="panel section-gap">
-      <div class="row-between">
-        <h3>My Connections</h3>
-        <button class="btn btn-light" type="button"
-          id="myConnectionsRefresh">
-          Refresh
-        </button>
-      </div>
-
-      <div id="myConnections">
-        Loading connections...
-      </div>
-    </div>
-
-    <p id="connectionMessage" class="message"></p>
-  `;
-
-  document.getElementById("connectionCompanySearch")
-    .addEventListener("input", function() {
-      renderConnectionCompanies(
-        window.vobnexaOrganizations || [],
-        this.value
-      );
-    });
-
-  document.getElementById("incomingRequestsRefresh")
-    .addEventListener("click", loadBusinessConnections);
-
-  document.getElementById("sentRequestsRefresh")
-    .addEventListener("click", loadBusinessConnections);
-
-  document.getElementById("myConnectionsRefresh")
-    .addEventListener("click", loadBusinessConnections);
-
-  document.getElementById("connectionCompanies")
-    .addEventListener("click", async function(event) {
-      const button = event.target.closest("[data-connect-org]");
-      if (!button) return;
-
-      await sendBusinessConnectionRequest(button.dataset.connectOrg);
-    });
-
-  document.getElementById("incomingRequests")
-    .addEventListener("click", async function(event) {
-
-      const button = event.target.closest("[data-connection-action]");
-      if (!button) return;
-
-      await respondToBusinessConnection(
-        button.dataset.connectionId,
-        button.dataset.connectionAction
-      );
-
-    });
-
-  loadConnectionOrganizations();
-  loadBusinessConnections();
-
-})();
-
-/* =========================================
-   LOAD ORGANIZATIONS
-========================================= */
-
-async function loadConnectionOrganizations() {
-
-  const container = document.getElementById("connectionCompanies");
-
-  if (!container || !currentUser) return;
-
-  if (!currentProfile || !currentProfile.organization_id) {
-    container.innerHTML = `
-      <div class="notice">
-        Your account is not linked to an organization.
-        Please contact your administrator.
-      </div>
-    `;
+  if (!patient || !number) {
+    alert("Patient name and claim number are required.");
     return;
   }
 
-  container.textContent = "Loading companies...";
-
-  try {
-
-    const { data, error } = await db
-      .from("organizations")
-      .select("id,name,status")
-      .eq("status", "Active")
-      .neq("id", currentProfile.organization_id)
-      .order("name", { ascending: true });
-
-    if (error) throw error;
-
-    window.vobnexaOrganizations = data || [];
-
-    renderConnectionCompanies(window.vobnexaOrganizations);
-
-  } catch (error) {
-
-    container.innerHTML =
-      `<div class="notice">Unable to load companies: ${escapeHTML(error.message)}</div>`;
-
-  }
-
-}
-
-/* =========================================
-   RENDER COMPANIES
-========================================= */
-
-function renderConnectionCompanies(organizations, searchTerm = "") {
-
-  const container = document.getElementById("connectionCompanies");
-
-  if (!container) return;
-
-  const term = String(searchTerm).toLowerCase().trim();
-
-  const filtered = organizations.filter(org =>
-    String(org.name || "").toLowerCase().includes(term)
-  );
-
-  if (!filtered.length) {
-    container.innerHTML = "<p>No companies found.</p>";
-    return;
-  }
-
-  container.innerHTML = `
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Company Name</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          ${filtered.map(org => `
-            <tr>
-              <td>${escapeHTML(org.name || "")}</td>
-              <td>${escapeHTML(org.status || "")}</td>
-              <td>
-                <button
-                  class="btn"
-                  type="button"
-                  data-connect-org="${escapeHTML(org.id)}">
-                  Connect
-                </button>
-              </td>
-            </tr>
-          `).join("")}
-        </tbody>
-      </table>
-    </div>
-  `;
-
-}
-
-/* =========================================
-   SEND CONNECTION REQUEST
-========================================= */
-
-async function sendBusinessConnectionRequest(receiverOrgId) {
-
-  const message = document.getElementById("connectionMessage");
-
-  if (!currentUser || !currentProfile) {
-    message.textContent = "Please log in first.";
-    return;
-  }
-
-  const requesterOrgId = currentProfile.organization_id;
-
-  if (!requesterOrgId) {
-    message.textContent =
-      "Your account is not linked to an organization.";
-    return;
-  }
-
-  if (requesterOrgId === receiverOrgId) {
-    message.textContent =
-      "You cannot send a connection request to your own company.";
-    return;
-  }
-
-  const button = document.querySelector(
-    `[data-connect-org="${CSS.escape(receiverOrgId)}"]`
-  );
-
-  if (button) button.disabled = true;
-
-  message.textContent = "Sending connection request...";
-
-  try {
-
-    // Check whether a request or connection already exists.
-    const { data: existing, error: checkError } = await db
-      .from("business_connections")
-      .select("id,status")
-      .or(
-        `and(requester_org_id.eq.${requesterOrgId},receiver_org_id.eq.${receiverOrgId}),and(requester_org_id.eq.${receiverOrgId},receiver_org_id.eq.${requesterOrgId})`
-      );
-
-    if (checkError) throw checkError;
-
-    if (existing && existing.length > 0) {
-      message.textContent =
-        "A request or connection already exists between these companies.";
-      return;
-    }
-
-    const { error } = await db
-      .from("business_connections")
-      .insert({
-        requester_org_id: requesterOrgId,
-        receiver_org_id: receiverOrgId
-      });
-
-    if (error) throw error;
-
-    message.textContent =
-      "Connection request sent successfully.";
-
-    message.className = "message success";
-
-    await loadBusinessConnections();
-
-  } catch (error) {
-
-    message.textContent =
-      "Request failed: " + error.message;
-
-    message.className = "message error";
-
-  } finally {
-
-    if (button) button.disabled = false;
-
-  }
-
-}
-
-/* =========================================
-   LOAD BUSINESS CONNECTIONS
-========================================= */
-
-async function loadBusinessConnections() {
-
-  if (!currentUser) return;
-
-  const incoming = document.getElementById("incomingRequests");
-  const sent = document.getElementById("sentRequests");
-  const connected = document.getElementById("myConnections");
-
-  if (!currentProfile || !currentProfile.organization_id) {
-
-    const notice = `
-      <div class="notice">
-        Your account is not linked to an organization.
-        Please contact your administrator.
-      </div>
-    `;
-
-    if (incoming) incoming.innerHTML = notice;
-    if (sent) sent.innerHTML = notice;
-    if (connected) connected.innerHTML = notice;
-
-    return;
-  }
-
-  if (incoming) incoming.textContent = "Loading incoming requests...";
-  if (sent) sent.textContent = "Loading sent requests...";
-  if (connected) connected.textContent = "Loading connections...";
-
-  try {
-
-    const organizationId = currentProfile.organization_id;
-
-    const { data, error } = await db
-      .from("business_connections")
-      .select("*")
-      .or(
-        `requester_org_id.eq.${organizationId},receiver_org_id.eq.${organizationId}`
-      )
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    const connections = data || [];
-
-    const incomingRequests = connections.filter(item =>
-      item.receiver_org_id === organizationId &&
-      String(item.status || "pending").toLowerCase() === "pending"
-    );
-
-    const sentRequests = connections.filter(item =>
-      item.requester_org_id === organizationId &&
-      String(item.status || "pending").toLowerCase() === "pending"
-    );
-
-    const myConnections = connections.filter(item =>
-      String(item.status || "").toLowerCase() === "accepted"
-    );
-
-    renderIncomingRequests(incomingRequests);
-    renderSentRequests(sentRequests);
-    renderMyConnections(myConnections);
-
-  } catch (error) {
-
-    const errorHTML =
-      `<div class="notice">Unable to load connections: ${escapeHTML(error.message)}</div>`;
-
-    if (incoming) incoming.innerHTML = errorHTML;
-    if (sent) sent.innerHTML = errorHTML;
-    if (connected) connected.innerHTML = errorHTML;
-
-  }
-
-}
-
-/* =========================================
-   RENDER INCOMING REQUESTS
-========================================= */
-
-function renderIncomingRequests(requests) {
-
-  const container = document.getElementById("incomingRequests");
-
-  if (!container) return;
-
-  if (!requests.length) {
-    container.innerHTML = "<p>No incoming requests.</p>";
-    return;
-  }
-
-  container.innerHTML = `
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Requester Organization ID</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          ${requests.map(item => `
-            <tr>
-              <td>${escapeHTML(item.requester_org_id)}</td>
-              <td>${escapeHTML(item.status || "pending")}</td>
-              <td>
-                <button class="btn"
-                  type="button"
-                  data-connection-id="${escapeHTML(item.id)}"
-                  data-connection-action="accepted">
-                  Accept
-                </button>
-
-                <button class="btn btn-light"
-                  type="button"
-                  data-connection-id="${escapeHTML(item.id)}"
-                  data-connection-action="rejected">
-                  Reject
-                </button>
-              </td>
-            </tr>
-          `).join("")}
-        </tbody>
-      </table>
-    </div>
-  `;
-
-}
-
-/* =========================================
-   RENDER SENT REQUESTS
-========================================= */
-
-function renderSentRequests(requests) {
-
-  const container = document.getElementById("sentRequests");
-
-  if (!container) return;
-
-  if (!requests.length) {
-    container.innerHTML = "<p>No pending sent requests.</p>";
-    return;
-  }
-
-  container.innerHTML = `
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Receiving Organization ID</th>
-            <th>Status</th>
-            <th>Request Date</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          ${requests.map(item => `
-            <tr>
-              <td>${escapeHTML(item.receiver_org_id)}</td>
-              <td>${escapeHTML(item.status || "pending")}</td>
-              <td>${escapeHTML(
-                item.created_at
-                  ? new Date(item.created_at).toLocaleString()
-                  : ""
-              )}</td>
-            </tr>
-          `).join("")}
-        </tbody>
-      </table>
-    </div>
-  `;
-
-}
-
-/* =========================================
-   RENDER MY CONNECTIONS
-========================================= */
-
-function renderMyConnections(connections) {
-
-  const container = document.getElementById("myConnections");
-
-  if (!container) return;
-
-  if (!connections.length) {
-    container.innerHTML = "<p>No accepted connections yet.</p>";
-    return;
-  }
-
-  const organizationId = currentProfile.organization_id;
-
-  container.innerHTML = `
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Connected Organization ID</th>
-            <th>Status</th>
-            <th>Connected Date</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          ${connections.map(item => {
-
-            const otherOrg =
-              item.requester_org_id === organizationId
-                ? item.receiver_org_id
-                : item.requester_org_id;
-
-            return `
-              <tr>
-                <td>${escapeHTML(otherOrg)}</td>
-                <td>${escapeHTML(item.status || "")}</td>
-                <td>${escapeHTML(
-                  item.updated_at
-                    ? new Date(item.updated_at).toLocaleString()
-                    : item.created_at
-                      ? new Date(item.created_at).toLocaleString()
-                      : ""
-                )}</td>
-              </tr>
-            `;
-
-          }).join("")}
-        </tbody>
-      </table>
-    </div>
-  `;
-
-}
-
-/* =========================================
-   ACCEPT / REJECT CONNECTION REQUEST
-========================================= */
-
-async function respondToBusinessConnection(connectionId, newStatus) {
-
-  const message = document.getElementById("connectionMessage");
-
-  if (!currentUser || !currentProfile ||
-      !currentProfile.organization_id) {
-    message.textContent = "Your organization is not linked.";
-    return;
-  }
-
-  if (!["accepted", "rejected"].includes(newStatus)) {
-    message.textContent = "Invalid request action.";
-    return;
-  }
-
-  message.textContent = "Updating connection request...";
-
-  try {
-
-    // Only the receiving organization can respond.
-    const { data: request, error: readError } = await db
-      .from("business_connections")
-      .select("id,receiver_org_id,status")
-      .eq("id", connectionId)
-      .eq("receiver_org_id", currentProfile.organization_id)
-      .single();
-
-    if (readError) throw readError;
-
-    if (String(request.status || "pending").toLowerCase() !== "pending") {
-      throw new Error("This request is no longer pending.");
-    }
-
-    const { error } = await db
-      .from("business_connections")
-      .update({
-        status: newStatus,
-        updated_at: new Date().toISOString()
-      })
-      .eq("id", connectionId)
-      .eq("receiver_org_id", currentProfile.organization_id);
-
-    if (error) throw error;
-
-    message.textContent =
-      newStatus === "accepted"
-        ? "Connection request accepted."
-        : "Connection request rejected.";
-
-    message.className = "message success";
-
-    await loadBusinessConnections();
-
-  } catch (error) {
-
-    message.textContent =
-      "Could not update request: " + error.message;
-
-    message.className = "message error";
-
-  }
-
-}
-
-/* =========================================
-   END PART 10
-========================================= */
-    /* =========================================
-   VOBNEXA — PART 11
-   TEAM MANAGEMENT
-========================================= */
-
-(function () {
-
-  const workspace = document.getElementById("teamWorkspace");
-  if (!workspace) return;
-
-  workspace.innerHTML = `
-    <div class="panel">
-
-      <div class="row-between">
-        <div>
-          <h3>Team Management</h3>
-          <p class="muted">Manage your organization team members.</p>
-        </div>
-
-        <button class="btn btn-light" id="teamRefreshButton" type="button">
-          Refresh Team
-        </button>
-      </div>
-
-      <div class="section-gap">
-        <h3>Add New Team Member</h3>
-
-        <form id="teamInviteForm">
-
-          <div class="form-grid">
-
-            <div class="field">
-              <label>Full Name</label>
-              <input id="teamFullName" required maxlength="150"
-                placeholder="Enter full name">
-            </div>
-
-            <div class="field">
-              <label>Email Address</label>
-              <input id="teamEmail" type="email" required maxlength="254"
-                placeholder="employee@example.com">
-            </div>
-
-            <div class="field">
-              <label>Designation</label>
-              <select id="teamDesignation" required>
-                <option value="staff">Staff</option>
-                <option value="manager">Manager</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label>Department</label>
-              <input id="teamDepartment" maxlength="120"
-                placeholder="e.g. Medical Billing">
-            </div>
-
-            <div class="field" id="teamOrganizationField">
-              <label>Company Access</label>
-              <select id="teamOrganization" required>
-                <option value="">Loading companies...</option>
-              </select>
-            </div>
-
-          </div>
-
-          <div class="form-actions">
-            <button class="btn" type="submit" id="teamInviteButton">
-              Invite Team Member
-            </button>
-          </div>
-
-          <p id="teamInviteMessage" class="message"></p>
-
-        </form>
-      </div>
-
-    </div>
-
-    <div class="panel section-gap">
-
-      <div class="row-between">
-        <h3>Team Members</h3>
-        <span class="muted" id="teamMemberCount">0 Members</span>
-      </div>
-
-      <div class="field">
-        <label>Search Team</label>
-        <input id="teamSearch"
-          placeholder="Search by name or email">
-      </div>
-
-      <div class="field">
-        <label>Filter by Designation</label>
-        <select id="teamRoleFilter">
-          <option value="all">All Designations</option>
-          <option value="admin">Admin</option>
-          <option value="manager">Manager</option>
-          <option value="staff">Staff</option>
-          <option value="customer">Customer</option>
-        </select>
-      </div>
-
-      <div id="teamMembersTable">
-        Loading team members...
-      </div>
-
-    </div>
-  `;
-
-  document.getElementById("teamInviteForm")
-    .addEventListener("submit", inviteVobnexaTeamMember);
-
-  document.getElementById("teamRefreshButton")
-    .addEventListener("click", loadVobnexaTeam);
-
-  document.getElementById("teamSearch")
-    .addEventListener("input", renderVobnexaTeam);
-
-  document.getElementById("teamRoleFilter")
-    .addEventListener("change", renderVobnexaTeam);
-
-  // Only Super Admin can assign Admin designation.
-  if (currentProfile && currentProfile.role === "super_admin") {
-    const designation = document.getElementById("teamDesignation");
-
-    const adminOption = document.createElement("option");
-    adminOption.value = "admin";
-    adminOption.textContent = "Admin";
-
-    designation.insertBefore(adminOption, designation.firstChild);
-  }
-
-  loadVobnexaOrganizations();
-  loadVobnexaTeam();
-
-})();
-
-/* =========================================
-   LOAD ORGANIZATIONS
-========================================= */
-
-async function loadVobnexaOrganizations() {
-
-  const select = document.getElementById("teamOrganization");
-  if (!select || !currentProfile) return;
-
-  const role = currentProfile.role;
-
-  // Non-Super Admin users can only use their own organization.
-  if (role !== "super_admin") {
-
-    if (!currentProfile.organization_id) {
-      select.innerHTML = '<option value="">No company linked</option>';
-      return;
-    }
-
-    select.innerHTML = '<option value="' +
-      escapeHTML(currentProfile.organization_id) +
-      '">My Organization</option>';
-
-    select.value = currentProfile.organization_id;
-    select.disabled = true;
-    return;
-  }
-
-  try {
-
-    const { data, error } = await db
-      .from("organizations")
-      .select("id,name,status")
-      .eq("status", "Active")
-      .order("name");
-
-    if (error) throw error;
-
-    select.innerHTML = '<option value="">Select Company</option>';
-
-    (data || []).forEach(org => {
-
-      const option = document.createElement("option");
-      option.value = org.id;
-      option.textContent = org.name;
-
-      select.appendChild(option);
-
-    });
-
-  } catch (error) {
-
-    select.innerHTML = '<option value="">Unable to load companies</option>';
-    console.error("Organization loading error:", error);
-
-  }
-
-}
-
-/* =========================================
-   INVITE TEAM MEMBER
-========================================= */
-
-async function inviteVobnexaTeamMember(event) {
-
-  event.preventDefault();
-
-  const message = document.getElementById("teamInviteMessage");
-  const button = document.getElementById("teamInviteButton");
-
-  if (!currentUser || !currentProfile) {
-    message.textContent = "Please log in first.";
-    return;
-  }
-
-  const role = currentProfile.role;
-
-  if (!["super_admin", "admin"].includes(role)) {
-    message.textContent = "You do not have permission to invite team members.";
-    return;
-  }
-
-  const full_name =
-    document.getElementById("teamFullName").value.trim();
-
-  const email =
-    document.getElementById("teamEmail").value.trim();
-
-  const designation =
-    document.getElementById("teamDesignation").value;
-
-  const department =
-    document.getElementById("teamDepartment").value.trim();
-
-  const organization_id =
-    document.getElementById("teamOrganization").value;
-
-  if (!full_name || !email || !organization_id) {
-    message.textContent = "Please complete all required fields.";
-    return;
-  }
-
-  // Frontend restriction: only Super Admin can request Admin designation.
-  if (designation === "admin" && role !== "super_admin") {
-    message.textContent = "Only Super Admin can assign Admin designation.";
-    return;
-  }
-
-  if (
-    role !== "super_admin" &&
-    organization_id !== currentProfile.organization_id
-  ) {
-    message.textContent = "You cannot invite members to another company.";
-    return;
-  }
-
-  button.disabled = true;
-  message.textContent = "Sending team invitation...";
-
-  try {
-
-    const { data, error } = await db.functions.invoke(
-      "invite-team-member",
-      {
-        body: {
-          full_name,
-          email,
-          designation,
-          department,
-          organization_id
-        }
-      }
-    );
-
-    if (error) throw error;
-
-    if (data && data.error) {
-      throw new Error(data.error);
-    }
-
-    message.textContent =
-      "Account invitation created successfully.";
-
-    message.className = "message success";
-
-    document.getElementById("teamInviteForm").reset();
-
-    await loadVobnexaOrganizations();
-    await loadVobnexaTeam();
-
-  } catch (error) {
-
-    message.textContent =
-      "Invitation failed: " + error.message;
-
-    message.className = "message error";
-
-  } finally {
-
-    button.disabled = false;
-
-  }
-
-}
-
-/* =========================================
-   LOAD TEAM MEMBERS
-========================================= */
-
-async function loadVobnexaTeam() {
-
-  const container = document.getElementById("teamMembersTable");
-
-  if (!container || !currentUser || !currentProfile) return;
-
-  container.textContent = "Loading team members...";
-
-  try {
-
-    let query = db
-      .from("profiles")
-      .select("id,email,full_name,role,organization_id");
-
-    if (currentProfile.role !== "super_admin") {
-
-      if (!currentProfile.organization_id) {
-        container.innerHTML =
-          '<div class="notice">Your account is not linked to an organization. Please contact admin.</div>';
-        return;
-      }
-
-      query = query.eq(
-        "organization_id",
-        currentProfile.organization_id
-      );
-
-    }
-
-    const { data, error } = await query.order("full_name");
-
-    if (error) throw error;
-
-    window.vobnexaTeamMembers = data || [];
-
-    renderVobnexaTeam();
-
-  } catch (error) {
-
-    container.innerHTML =
-      '<div class="notice">Unable to load team: ' +
-      escapeHTML(error.message) +
-      '</div>';
-
-  }
-
-}
-
-/* =========================================
-   RENDER TEAM MEMBERS
-========================================= */
-
-function renderVobnexaTeam() {
-
-  const container = document.getElementById("teamMembersTable");
-  if (!container) return;
-
-  const members = window.vobnexaTeamMembers || [];
-
-  const searchInput = document.getElementById("teamSearch");
-  const roleFilter = document.getElementById("teamRoleFilter");
-
-  const search = searchInput
-    ? searchInput.value.toLowerCase().trim()
-    : "";
-
-  const selectedRole = roleFilter
-    ? roleFilter.value
-    : "all";
-
-  const filtered = members.filter(member => {
-
-    const name = String(member.full_name || "").toLowerCase();
-    const email = String(member.email || "").toLowerCase();
-
-    const matchesSearch =
-      name.includes(search) || email.includes(search);
-
-    const matchesRole =
-      selectedRole === "all" || member.role === selectedRole;
-
-    return matchesSearch && matchesRole;
-
+  vobClaims.push({
+    patient,
+    number,
+    date,
+    amount: Number(amount || 0),
+    status
   });
 
-  const count = document.getElementById("teamMemberCount");
-
-  if (count) {
-    count.textContent = filtered.length + " Members";
-  }
-
-  if (!filtered.length) {
-    container.innerHTML = "<p>No team members found.</p>";
-    return;
-  }
-
-  const rows = filtered.map(member => {
-
-    const designation = String(member.role || "staff")
-      .replace(/_/g, " ")
-      .replace(/\b\w/g, char => char.toUpperCase());
-
-    return `
-      <tr>
-        <td>${escapeHTML(member.full_name || "Not provided")}</td>
-        <td>${escapeHTML(member.email || "Not provided")}</td>
-        <td>${escapeHTML(designation)}</td>
-        <td>${escapeHTML(member.organization_id || "Not linked")}</td>
-      </tr>
-    `;
-
-  }).join("");
-
-  container.innerHTML = `
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Full Name</th>
-            <th>Email</th>
-            <th>Designation</th>
-            <th>Company ID</th>
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
-    </div>
-  `;
-
+  renderVobnexaClaims();
 }
 
-/* =========================================
-   END PART 11
-========================================= */
-    /* =========================================
-   VOBNEXA — PART 12-B
-   TEAM MANAGEMENT ACTIONS
-========================================= */
+function filterVobnexaClaims() {
+  const search = document.getElementById("claimSearch").value.toLowerCase();
 
-async function manageVobnexaTeamMember(action, memberId, extra = {}) {
-
-  if (!currentUser || !currentProfile) {
-    alert("Please log in first.");
-    return;
-  }
-
-  if (!["super_admin", "admin"].includes(currentProfile.role)) {
-    alert("Permission denied.");
-    return;
-  }
-
-  if (action === "remove") {
-    if (!confirm("Are you sure you want to permanently remove this team member?")) {
-      return;
-    }
-  }
-
-  if (action === "deactivate") {
-    if (!confirm("Deactivate this team member's account?")) {
-      return;
-    }
-  }
-
-  if (action === "activate") {
-    if (!confirm("Activate this team member's account?")) {
-      return;
-    }
-  }
-
-  try {
-
-    const { data, error } = await db.functions.invoke(
-      "manage-team-member",
-      {
-        body: {
-          action,
-          member_id: memberId,
-          ...extra
-        }
-      }
-    );
-
-    if (error) throw error;
-    if (data && data.error) throw new Error(data.error);
-
-    alert(data.message || "Action completed successfully.");
-
-    await loadVobnexaTeam();
-
-  } catch (error) {
-
-    alert("Team action failed: " + error.message);
-
-  }
-
-}
-
-/* =========================================
-   EDIT TEAM MEMBER
-========================================= */
-
-function editVobnexaTeamMember(memberId) {
-
-  const member = (window.vobnexaTeamMembers || [])
-    .find(item => item.id === memberId);
-
-  if (!member) {
-    alert("Team member not found.");
-    return;
-  }
-
-  const name = prompt("Enter full name:", member.full_name || "");
-
-  if (name === null) return;
-
-  if (!name.trim()) {
-    alert("Full name is required.");
-    return;
-  }
-
-  const isSuperAdmin = currentProfile.role === "super_admin";
-
-  const allowedRoles = isSuperAdmin
-    ? ["staff", "manager", "admin"]
-    : ["staff", "manager"];
-
-  const roleText = allowedRoles.join(", ");
-
-  const designation = prompt(
-    "Enter designation (" + roleText + "):",
-    member.role
+  const filtered = vobClaims.filter(claim =>
+    claim.patient.toLowerCase().includes(search) ||
+    claim.number.toLowerCase().includes(search) ||
+    claim.status.toLowerCase().includes(search)
   );
 
-  if (designation === null) return;
+  displayVobnexaClaims(filtered);
+}
 
-  const normalizedRole = designation.trim().toLowerCase();
+function editVobnexaClaim(index) {
+  const claim = vobClaims[index];
+  if (!claim) return;
 
-  if (!allowedRoles.includes(normalizedRole)) {
-    alert("Invalid designation.");
+  const status = prompt(
+    "Enter status: pending, submitted, approved, denied",
+    claim.status
+  );
+
+  if (!status) return;
+
+  const allowed = ["pending", "submitted", "approved", "denied"];
+
+  if (!allowed.includes(status.toLowerCase())) {
+    alert("Invalid claim status.");
     return;
   }
 
-  const extra = {
-    full_name: name.trim(),
-    designation: normalizedRole
-  };
-
-  if (isSuperAdmin) {
-
-    const newOrganization = prompt(
-      "Enter Company ID to change company access, or leave blank to keep current:",
-      member.organization_id || ""
-    );
-
-    if (newOrganization === null) return;
-
-    if (newOrganization.trim()) {
-      extra.organization_id = newOrganization.trim();
-    }
-
-  }
-
-  manageVobnexaTeamMember("edit", memberId, extra);
-
+  claim.status = status.toLowerCase();
+  displayVobnexaClaims(vobClaims);
 }
 
-/* =========================================
-   ADD TEAM ACTION BUTTONS
-========================================= */
+function deleteVobnexaClaim(index) {
+  if (!confirm("Delete this claim?")) return;
 
-function renderVobnexaTeamActions() {
-
-  const container = document.getElementById("teamMembersTable");
-  if (!container) return;
-
-  const members = window.vobnexaTeamMembers || [];
-
-  const searchInput = document.getElementById("teamSearch");
-  const roleFilter = document.getElementById("teamRoleFilter");
-
-  const search = searchInput
-    ? searchInput.value.toLowerCase().trim()
-    : "";
-
-  const selectedRole = roleFilter
-    ? roleFilter.value
-    : "all";
-
-  const filtered = members.filter(member => {
-
-    const matchesSearch =
-      String(member.full_name || "").toLowerCase().includes(search) ||
-      String(member.email || "").toLowerCase().includes(search);
-
-    const matchesRole =
-      selectedRole === "all" || member.role === selectedRole;
-
-    return matchesSearch && matchesRole;
-
-  });
-
-  if (!filtered.length) {
-    container.innerHTML = "<p>No team members found.</p>";
-    return;
-  }
-
-  const isSuperAdmin = currentProfile.role === "super_admin";
-
-  const rows = filtered.map(member => {
-
-    const canManage =
-      member.id !== currentProfile.id &&
-      member.role !== "super_admin" &&
-      (isSuperAdmin ||
-        (member.organization_id === currentProfile.organization_id &&
-         member.role !== "admin"));
-
-    const designation = String(member.role || "staff")
-      .replace(/_/g, " ")
-      .replace(/\b\w/g, c => c.toUpperCase());
-
-    const buttons = canManage ? `
-      <button class="btn btn-light" type="button"
-        onclick="editVobnexaTeamMember('${escapeHTML(member.id)}')">
-        Edit
-      </button>
-
-      <button class="btn btn-light" type="button"
-        onclick="manageVobnexaTeamMember('deactivate','${escapeHTML(member.id)}')">
-        Deactivate
-      </button>
-
-      <button class="btn btn-light" type="button"
-        onclick="manageVobnexaTeamMember('activate','${escapeHTML(member.id)}')">
-        Activate
-      </button>
-
-      <button class="btn btn-light" type="button"
-        onclick="manageVobnexaTeamMember('remove','${escapeHTML(member.id)}')">
-        Remove
-      </button>
-    ` : '<span class="muted">Restricted</span>';
-
-    return `
-      <tr>
-        <td>${escapeHTML(member.full_name || "")}</td>
-        <td>${escapeHTML(member.email || "")}</td>
-        <td>${escapeHTML(designation)}</td>
-        <td>${escapeHTML(member.organization_id || "Not linked")}</td>
-        <td>${buttons}</td>
-      </tr>
-    `;
-
-  }).join("");
-
-  container.innerHTML = `
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Full Name</th>
-            <th>Email</th>
-            <th>Designation</th>
-            <th>Company ID</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
-    </div>
-  `;
-
+  vobClaims.splice(index, 1);
+  displayVobnexaClaims(vobClaims);
 }
 
-/* =========================================
-   OVERRIDE TEAM RENDERER
-========================================= */
+document.querySelector('[data-page="claims"]')
+  .addEventListener("click", renderVobnexaClaims);
 
-renderVobnexaTeam = function () {
-
-  renderVobnexaTeamActions();
-
-  const count = document.getElementById("teamMemberCount");
-
-  if (count) {
-    const search = document.getElementById("teamSearch");
-    const roleFilter = document.getElementById("teamRoleFilter");
-
-    const term = search ? search.value.toLowerCase().trim() : "";
-    const role = roleFilter ? roleFilter.value : "all";
-
-    const total = (window.vobnexaTeamMembers || []).filter(member => {
-
-      const matchesSearch =
-        String(member.full_name || "").toLowerCase().includes(term) ||
-        String(member.email || "").toLowerCase().includes(term);
-
-      return matchesSearch &&
-        (role === "all" || member.role === role);
-
-    }).length;
-
-    count.textContent = total + " Members";
-  }
-
-};
-
-/* =========================================
-   END PART 12-B
+console.log("VOBNEXA Part 5 initialized.");
 </script>
-    /* =========================================
-   VOBNEXA — PART 12-C
-   TEAM PROFILE UPDATE FIX
-========================================= */
-
-async function updateVobnexaTeamProfile(memberId, changes) {
-
-  if (!currentUser || !currentProfile) {
-    alert("Please log in first.");
-    return;
-  }
-
-  const allowedFields = [
-    "full_name",
-    "role",
-    "designation",
-    "department",
-    "organization_id"
-  ];
-
-  const safeChanges = {};
-
-  for (const field of allowedFields) {
-    if (Object.prototype.hasOwnProperty.call(changes, field)) {
-      safeChanges[field] = changes[field];
-    }
-  }
-
-  if (!Object.keys(safeChanges).length) {
-    alert("No valid changes provided.");
-    return;
-  }
-
-  try {
-
-    const { data, error } = await db.functions.invoke(
-      "manage-team-member",
-      {
-        body: {
-          action: "edit",
-          member_id: memberId,
-          ...safeChanges
-        }
-      }
-    );
-
-    if (error) throw error;
-    if (data && data.error) throw new Error(data.error);
-
-    alert("Team member updated successfully.");
-
-    await loadVobnexaTeam();
-
-  } catch (error) {
-
-    alert("Update failed: " + error.message);
-
-  }
-
-}
-
-/* =========================================
-   EDIT TEAM MEMBER — UPDATED VERSION
-========================================= */
-
-editVobnexaTeamMember = async function(memberId) {
-
-  const member = (window.vobnexaTeamMembers || [])
-    .find(item => item.id === memberId);
-
-  if (!member) {
-    alert("Team member not found.");
-    return;
-  }
-
-  const isSuperAdmin = currentProfile.role === "super_admin";
-
-  const name = prompt(
-    "Full Name:",
-    member.full_name || ""
-  );
-
-  if (name === null) return;
-
-  if (!name.trim()) {
-    alert("Full name is required.");
-    return;
-  }
-
-  const department = prompt(
-    "Department:",
-    member.department || ""
-  );
-
-  if (department === null) return;
-
-  const allowedRoles = isSuperAdmin
-    ? ["staff", "manager", "admin"]
-    : ["staff", "manager"];
-
-  const designation = prompt(
-    "Designation (" + allowedRoles.join("/") + "):",
-    member.designation || member.role || "staff"
-  );
-
-  if (designation === null) return;
-
-  const selectedRole = designation.trim().toLowerCase();
-
-  if (!allowedRoles.includes(selectedRole)) {
-    alert("Invalid designation.");
-    return;
-  }
-
-  const changes = {
-    full_name: name.trim(),
-    designation: selectedRole,
-    role: selectedRole,
-    department: department.trim()
-  };
-
-  if (isSuperAdmin) {
-
-    const organizationId = prompt(
-      "Company ID (leave blank to keep current):",
-      member.organization_id || ""
-    );
-
-    if (organizationId === null) return;
-
-    if (organizationId.trim()) {
-      changes.organization_id = organizationId.trim();
-    }
-
-  }
-
-  await updateVobnexaTeamProfile(memberId, changes);
-
-};
-
-/* =========================================
-   END PART 12-C
-</script>
-   <!-- VOBNEXA AI ASSISTANT -->
-
-<style>
-#vobAiButton {
-  position: fixed;
-  right: 22px;
-  bottom: 22px;
-  width: 62px;
-  height: 62px;
-  border: none;
-  border-radius: 50%;
-  background: #1769aa;
-  color: white;
-  font-size: 27px;
-  cursor: pointer;
-  z-index: 9999;
-  box-shadow: 0 5px 18px rgba(0,0,0,.25);
-}
-
-#vobAiWindow {
-  display: none;
-  position: fixed;
-  right: 22px;
-  bottom: 96px;
-  width: 350px;
-  height: 480px;
-  max-width: calc(100vw - 30px);
-  max-height: calc(100vh - 120px);
-  background: white;
-  border-radius: 15px;
-  box-shadow: 0 8px 30px rgba(0,0,0,.22);
-  z-index: 9999;
-  overflow: hidden;
-  flex-direction: column;
-  font-family: Arial, sans-serif;
-}
-
-#vobAiHeader {
-  background: #102b50;
-  color: white;
-  padding: 15px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-#vobAiHeader small {
-  display: block;
-  margin-top: 4px;
-  opacity: .8;
-}
-
-#vobAiClose {
-  background: transparent;
-  border: none;
-  color: white;
-  font-size: 23px;
-  cursor: pointer;
-}
-
-#vobAiMessages {
-  flex: 1;
-  overflow-y: auto;
-  padding: 13px;
-  background: #f2f6fc;
-}
-
-.vob-ai-message {
-  padding: 10px 12px;
-  margin-bottom: 10px;
-  border-radius: 12px;
-  max-width: 85%;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.vob-ai-bot {
-  background: white;
-  color: #24364b;
-}
-
-.vob-ai-user {
-  background: #1769aa;
-  color: white;
-  margin-left: auto;
-}
-
-#vobAiSuggestions {
-  padding: 8px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  background: white;
-}
-
-#vobAiSuggestions button {
-  border: 1px solid #1769aa;
-  background: white;
-  color: #1769aa;
-  padding: 6px 9px;
-  border-radius: 15px;
-  font-size: 11px;
-  cursor: pointer;
-}
-
-#vobAiInputArea {
-  display: flex;
-  padding: 10px;
-  gap: 7px;
-  border-top: 1px solid #ddd;
-}
-
-#vobAiInput {
-  flex: 1;
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 20px;
-  outline: none;
-}
-
-#vobAiSend {
-  border: none;
-  background: #1769aa;
-  color: white;
-  padding: 0 15px;
-  border-radius: 20px;
-  cursor: pointer;
-}
-</style>
-
-<button id="vobAiButton" type="button">✦</button>
-
-<div id="vobAiWindow">
-
-  <div id="vobAiHeader">
-    <div>
-      <strong>VOBNEXA AI</strong>
-      <small>Client Support Assistant</small>
-    </div>
-    <button id="vobAiClose" type="button">×</button>
-  </div>
-
-  <div id="vobAiMessages">
-    <div class="vob-ai-message vob-ai-bot">
-      Welcome to VOBNEXA! Hello! I'm your VOBNEXA Assistant. How can I help you today?
-    </div>
-  </div>
-
-  <div id="vobAiSuggestions">
-    <button type="button" data-question="About VOBNEXA">About VOBNEXA</button>
-    <button type="button" data-question="VOBNEXA Services">Services</button>
-    <button type="button" data-question="VOB Guide">VOB Guide</button>
-    <button type="button" data-question="Pricing">Pricing</button>
-  </div>
-
-  <div id="vobAiInputArea">
-    <input id="vobAiInput" type="text"
-      placeholder="Ask me anything..." />
-    <button id="vobAiSend" type="button">Send</button>
-  </div>
-
-</div>
 </body>
 </html>
